@@ -11,5 +11,5 @@
     </svg>
     <span class="login-transition-glow" id="loginTransitionGlow"></span>
     <img class="login-transition-logo" id="loginTransitionLogo" src="<?= base_url('assets/images/peanut-kisses.png') ?>"
-        width="452" height="195" alt="" decoding="async" fetchpriority="high">
+        width="800" height="395" alt="" decoding="async" fetchpriority="high">
 </div>

@@ -77,10 +77,12 @@ a {
 }
 
 .brand img {
-  width: 40px;
+  width: 72px;
   height: 40px;
-  border-radius: 12px;
-  object-fit: fill;
+  flex: none;
+  padding: 3px 4px;
+  border-radius: 10px;
+  object-fit: contain;
   background: var(--ui-white);
 }
 

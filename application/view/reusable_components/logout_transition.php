@@ -6,5 +6,5 @@
      <span class="logout-transition-glow" id="logoutTransitionGlow"></span>
      <?php for ($i = 0; $i < 4; $i++): ?><span class="logout-shape"></span><?php endfor; ?>
      <img class="logout-transition-logo" id="logoutTransitionLogo"
-          src="<?= base_url('assets/images/peanut-kisses.png') ?>" width="452" height="195" alt="" decoding="async">
+          src="<?= base_url('assets/images/peanut-kisses.png') ?>" width="800" height="395" alt="" decoding="async">
 </div>
