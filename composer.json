@@ -22,6 +22,9 @@
       "@php tools/tests/workflow_document_lock.php",
       "@php tools/tests/workflow_final_file_step.php",
       "@php tools/tests/backup_rotation.php",
+      "@php tools/tests/audit_file_append.php",
+      "@php tools/tests/session_destroy_in_use.php",
+      "@php tools/tests/schema_baseline.php",
       "@php tools/tests/orphan_file_cleanup.php",
       "@php tools/tests/scanned_integration.php"
     ]
