@@ -176,9 +176,8 @@ def main():
     server = None
     first_test_file = None
     try:
+        # The baseline already contains every migration; applying them again would fail.
         sql((ROOT / 'database/pk_dts.sql').read_text(encoding='utf-8'))
-        sql((ROOT / 'database/migrations/20261112_file_lifecycle_stage.sql').read_text(encoding='utf-8'))
-        sql((ROOT / 'database/migrations/20261118_softcopy_revision_template.sql').read_text(encoding='utf-8'))
         password_hash = subprocess.check_output(
             [PHP, '-r', f"echo password_hash('{PASSWORD}', PASSWORD_DEFAULT);"], text=True)
         sql(f"""

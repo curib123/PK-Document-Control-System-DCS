@@ -76,9 +76,9 @@ def seed(site):
     static = re.findall(r'^INSERT INTO `(roles|permissions|role_permissions|settings)`\s+.*?;\s*$', source, re.M | re.S)
     assert set(static) == {'roles', 'permissions', 'role_permissions', 'settings'}
     for statement in re.finditer(r'^INSERT INTO `(?:roles|permissions|role_permissions|settings)`\s+.*?;\s*$', source, re.M | re.S):
-        sql(statement.group(0))
-    for migration in ['20261013_user_role_assignments', '20261112_file_lifecycle_stage']:
-        sql((ROOT / 'database/migrations' / (migration + '.sql')).read_text(encoding='utf-8'))
+        # The dump lists tables alphabetically, so a child table can precede its parent.
+        sql('SET FOREIGN_KEY_CHECKS=0;\n' + statement.group(0))
+    # The baseline already contains every migration, so none are applied here.
     hashed = subprocess.run([PHP, '-r', "echo password_hash(getenv('PK_CAPTURE_PASSWORD'), PASSWORD_DEFAULT);"],
                             env=ENV, capture_output=True, check=True).stdout.decode()
     # Ids 1-6 in this order. Josephine (Staff 1) requests; Arnel (Staff 2) is her leader (Noted By).

@@ -116,8 +116,12 @@ fully offline browser database.
 
 4. Create an empty `pk_dts` database using `utf8mb4`. Review and import
    [database/pk_dts.sql](database/pk_dts.sql) with phpMyAdmin or the MySQL client.
-   **The export includes existing data. Import it only into the intended empty
-   database.** For an existing installation, use the upgrade notes below.
+   The file is a complete baseline: it already contains every migration in
+   [database/migrations](database/migrations), so **do not run the migrations
+   after importing it**. It includes sample accounts and records. Import it only
+   into the intended empty database; there are no `DROP` statements, so a
+   populated database is refused rather than overwritten. For an existing
+   installation, use the upgrade notes below.
 5. Set the database configuration below if your connection differs from the
    local defaults.
 6. If needed, create an Administrator account:
@@ -128,7 +132,9 @@ fully offline browser database.
 
    Enter the requested name, position and password. Password input is visible,
    and the password needs at least 9 characters. An active Administrator role
-   must already exist in the database.
+   must already exist in the database (the baseline provides it). The baseline's
+   sample accounts have passwords you do not know: deactivate them under
+   Administration → Users before real use.
 7. Open the [local dashboard](http://localhost/pk_document_tracking_system/dashboard)
    and sign in.
 
@@ -173,6 +179,24 @@ updates address these cases:
 | `storage/` | Private files, sessions, logs, audits, and generated artifacts |
 | `tools/tests/` | PHP and browser regression checks |
 | `tools/` | Administrator, backup, asset, and local synchronization utilities |
+
+### Rebuild the baseline
+
+Every new file in [database/migrations](database/migrations) must also be folded
+into [database/pk_dts.sql](database/pk_dts.sql), so new installations match
+upgraded ones. After adding a migration:
+
+```powershell
+C:\xampp\php\php.exe tools/build_baseline.php
+C:\xampp\php\php.exe tools/tests/schema_baseline.php
+```
+
+`build_baseline.php` imports the current baseline into a throwaway database,
+applies the migrations, and writes the result back over `pk_dts.sql`; it never
+touches your `pk_dts` database. `schema_baseline.php` (also part of
+`composer test`) fails if the baseline is behind the migrations. Use
+`DB_HOST`, `DB_PORT`, `DB_USERNAME` and `DB_PASSWORD` if your connection differs
+from the defaults, and `PK_MYSQLDUMP` to point at a specific `mysqldump`.
 
 Shared colors are defined in [public/assets/css/colors.css](public/assets/css/colors.css). Theme behavior lives in [public/assets/js/theme.js](public/assets/js/theme.js), and document View rendering lives in [public/assets/js/document-view.js](public/assets/js/document-view.js).
 
