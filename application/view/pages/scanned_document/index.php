@@ -23,6 +23,12 @@ foreach ($rows as $row) {
                 ];
             }
         }
+        if ($can('dispose')) {
+            $buttons[] = [
+                'type' => 'action', 'url' => 'documents/scanned/dispose', 'label' => 'Dispose', 'disposal' => TRUE,
+                'description' => 'Choose a disposal reason and confirm this action.', 'icon' => 'fa-solid fa-trash-can'
+            ];
+        }
     }
     $dt_rows[] = [
         'id' => $row['id'], 'record_path' => ['category_id' => (int) $row['category_id']], 'cells' => [
@@ -46,7 +52,7 @@ $dt_columns = ['title' => 'Title', 'category' => 'Category / Folder', 'created_a
 $dt_path = 'documents/scanned'; $dt_q = $table['q']; $dt_filter = $table['status']; $dt_page = $table['page'];
 $dt_limit = $table['limit']; $dt_total = $total; $dt_sort = $table['sort']; $dt_dir = strtolower($table['dir']);
 $dt_sortable = ['title', 'created_at', 'updated_at', 'retention_end_date']; $dt_create = '';
-$dt_filters = ['status' => ['active' => 'Active', 'deleted' => 'Deleted after approval'], 'category' => ['' => 'All Approved Folders'] + $paths];
+$dt_filters = ['status' => ['active' => 'Active', 'deleted' => 'Deleted after approval', 'disposed' => 'Disposed'], 'category' => ['' => 'All Approved Folders'] + $paths];
 $dt_filter_values = ['status' => $table['status'], 'category' => $selected_category];
 $dt_folder_browser = $folder_browser; $dt_folder_domain = 'scanned';
 $activeLayout = $table['layout'] === 'folder' ? 'folder' : 'table';

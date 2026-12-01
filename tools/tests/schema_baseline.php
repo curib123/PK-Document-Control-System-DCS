@@ -77,7 +77,8 @@ try {
     $admin = $db->query("SELECT COUNT(*) FROM roles WHERE name='Administrator' AND active=1")->fetch_row()[0];
     $permissions = $db->query('SELECT COUNT(*) FROM permissions')->fetch_row()[0];
     check_baseline((int) $admin === 1 && (int) $permissions > 100, 'baseline seeds the Administrator role and permission catalogue');
-    foreach ([['files', 'download_locked'], ['documents', 'hard_delete'], ['softcopy', 'request_revision_template']] as [$module, $action]) {
+    foreach ([['files', 'download_locked'], ['documents', 'hard_delete'], ['softcopy', 'request_revision_template'],
+        ['scanned_documents', 'dispose']] as [$module, $action]) {
         $found = $db->query("SELECT COUNT(*) FROM permissions WHERE module_key='$module' AND action_key='$action'")->fetch_row()[0];
         check_baseline((int) $found === 1, "baseline seeds permission $module.$action");
     }

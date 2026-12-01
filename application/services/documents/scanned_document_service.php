@@ -175,6 +175,47 @@ class Scanned_document_service
         return $items;
     }
 
+    /**
+     * Direct disposal without a request. Requires the scanned_documents "dispose" permission and
+     * the same document access as an update or deletion request. The reason is kept in disposals.
+     */
+    public function dispose_direct(int $documentId, int $actorId, string $reason, string $action): void
+    {
+        $this->ci->load->model('Identity_model');
+        $this->ci->load->model('Permission_model');
+        $actor = $this->ci->Identity_model->active_user($actorId);
+        if (!$actor || !empty($actor['require_password_change']) ||
+            !$this->ci->Permission_model->allowed($actor, 'scanned_documents', 'dispose'))
+            throw new DomainException('Permission to dispose of scanned documents is required.');
+
+        $this->ci->db->trans_begin();
+        try {
+            $document = $this->ci->db->query('SELECT * FROM scanned_documents WHERE id=? FOR UPDATE', [$documentId])->row_array();
+            if (!$document || $document['status'] !== 'active' ||
+                ((int) $document['created_by'] !== $actorId && !$this->global_access($actor)))
+                throw new DomainException('Active scanned document is not available for disposal.');
+            $this->ci->db->where('id', $documentId)->update('scanned_documents', [
+                'status' => 'disposed', 'version' => (int) $document['version'] + 1
+            ]);
+            $this->ci->db->insert('disposals', [
+                'domain' => 'scanned', 'document_id' => $documentId, 'previous_status' => $document['status'],
+                'previous_state' => json_encode($document, JSON_UNESCAPED_UNICODE),
+                'disposal_action' => $action, 'remarks' => trim($reason), 'disposed_by' => $actorId
+            ]);
+            $this->ci->db->insert('status_history', [
+                'domain' => 'scanned', 'document_id' => $documentId, 'previous_status' => $document['status'],
+                'new_status' => 'disposed', 'action' => 'direct_dispose', 'user_id' => $actorId, 'remarks' => trim($reason)
+            ]);
+            if ($this->ci->db->trans_status() === FALSE || $this->ci->db->trans_commit() === FALSE)
+                throw new DomainException('Scanned document disposal could not be recorded.');
+        } catch (Throwable $error) {
+            $this->ci->db->trans_rollback();
+            if ($error instanceof DomainException) throw $error;
+            log_message('error', 'Scanned document disposal failed: ' . $error->getMessage());
+            throw new DomainException('Scanned document disposal could not be recorded. Refresh and try again.');
+        }
+    }
+
     /** Called only within the request engine's locked final-approval transaction. */
     public function apply(array $request, int $actor): array
     {

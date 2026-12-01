@@ -11,7 +11,7 @@ class Scanned_documents extends MY_Controller
         $this->load->model('Folder_model');
         $state = $this->table_state('updated_at');
         $category = max(0, (int) $this->input->get('category'));
-        $status = in_array($state['status'], ['active', 'deleted'], TRUE) ? $state['status'] : 'active';
+        $status = in_array($state['status'], ['active', 'deleted', 'disposed'], TRUE) ? $state['status'] : 'active';
         $folder = trim((string) $this->input->get('folder', TRUE));
         if (strlen($folder) > 100) { show_404(); return; }
         // Keep allocated upload folders and paths to the user's existing documents.
@@ -58,6 +58,33 @@ class Scanned_documents extends MY_Controller
             'rows' => $rows, 'table' => $state, 'total' => $total, 'files' => $files,
             'categories' => $service->categories(), 'selected_category' => $category, 'folder_browser' => $browser
         ]);
+    }
+
+    /** Direct disposal (table, grid and folder layouts share this action). */
+    public function dispose()
+    {
+        $this->require_permission('scanned_documents', 'dispose');
+        $this->confirmed();
+        try {
+            require_once APPPATH . 'services/documents/disposal_service.php';
+            $payload = [
+                'disposal_reason' => $this->input->post('disposal_reason', TRUE),
+                'disposal_other' => $this->input->post('disposal_other', TRUE)
+            ];
+            $reason = (new Disposal_service())->reason($payload);
+            (new Scanned_document_service())->dispose_direct(
+                (int) $this->input->post('id'), (int) $this->user['id'], $reason, $payload['disposal_reason']);
+            $this->notice('Scanned document disposed and history recorded.');
+        } catch (Throwable $error) {
+            $this->error_notice($error);
+        }
+        // Stay on the same view (status filter, layout, open folder).
+        $allowed = ['q', 'page', 'limit', 'sort', 'dir', 'folder', 'layout', 'status', 'category'];
+        $query = [];
+        parse_str((string) $this->input->post('return_query'), $query);
+        $query = array_filter(array_intersect_key($query, array_flip($allowed)),
+            static fn($value) => is_string($value) && strlen($value) <= 100);
+        redirect('documents/scanned' . ($query ? '?' . http_build_query($query) : ''));
     }
 
     /** Current approved files or the requester's/active approver's proposal only. */

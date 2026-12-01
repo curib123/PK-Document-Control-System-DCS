@@ -60,6 +60,9 @@ migrate($fixture, $allocationMigration); migrate($fixture, $allocationMigration)
 $descriptionMigration = file_get_contents($root . '/database/migrations/20261117_scanned_document_descriptions.sql');
 migrate($fixture, $descriptionMigration); migrate($fixture, $descriptionMigration);
 $fixture->query("INSERT IGNORE INTO role_permissions(role_id,permission_id) SELECT 3,id FROM permissions WHERE module_key='scanned_documents'");
+// Disposal is a separate grant: run after the blanket grant above so the uploader starts without it.
+$disposeMigration = file_get_contents($root . '/database/migrations/20261201_scanned_document_dispose_permission.sql');
+migrate($fixture, $disposeMigration); migrate($fixture, $disposeMigration);
 putenv('PK_TEST_DB=1'); putenv('DB_DATABASE=' . $name);
 define('PK_ROOT', $root); define('APPPATH', $root . '/application/');
 require APPPATH . 'bootstrap.php';
@@ -156,6 +159,43 @@ try {
     verify($fixture->query('SELECT status FROM scanned_documents')->fetch_row()[0] === 'deleted', 'DCO deletion applied');
     verify($fixture->query("SELECT status FROM files WHERE id=$file")->fetch_row()[0] === 'deleted', 'deleted files no longer approved');
     verify(count($scanned->alerts($uploader, new DateTimeImmutable('2026-11-18 16:00:00', new DateTimeZone('Asia/Manila')))) === 1, 'deleted document excluded from reminders');
+    // Direct disposal: its own permission, owner or global scope, recorded reason, active documents only.
+    verify((int) $fixture->query("SELECT COUNT(*) FROM permissions WHERE module_key='scanned_documents' AND action_key='dispose'")->fetch_row()[0] === 1,
+        'dispose permission exists once after the migration is rerun');
+    $newDocument = static function (string $title) use ($fixture, $category): int {
+        $fixture->query("INSERT INTO scanned_documents(title,category_id,retention_start_date,retention_end_date,created_by,approved_by)
+            VALUES('" . $fixture->real_escape_string($title) . "',$category,'2026-01-01','2026-12-31',3,2)");
+        return (int) $fixture->insert_id;
+    };
+    $docA = $newDocument('Disposal fixture A'); $docB = $newDocument('Disposal fixture B');
+    denied(fn() => $scanned->dispose_direct($docA, 3, 'Shred', 'shred'), 'uploader without the dispose permission cannot dispose');
+    verify($fixture->query("SELECT status FROM scanned_documents WHERE id=$docA")->fetch_row()[0] === 'active', 'refused disposal leaves the document active');
+    $fixture->query("INSERT INTO role_permissions(role_id,permission_id) SELECT 3,id FROM permissions WHERE module_key='scanned_documents' AND action_key='dispose'");
+    unset($ci->Permission_model); // permissions are cached per request; the grant changed
+    $scanned->dispose_direct($docA, 3, 'Shred', 'shred');
+    $disposed = $fixture->query("SELECT status,version FROM scanned_documents WHERE id=$docA")->fetch_assoc();
+    verify($disposed['status'] === 'disposed' && (int) $disposed['version'] === 2, 'owner with the permission disposes the document and bumps its version');
+    $record = $fixture->query("SELECT disposal_action,remarks,disposed_by,previous_status,JSON_VALUE(previous_state,'$.title') AS title FROM disposals WHERE domain='scanned' AND document_id=$docA")->fetch_assoc();
+    verify($record && $record['disposal_action'] === 'shred' && $record['remarks'] === 'Shred' && (int) $record['disposed_by'] === 3 &&
+        $record['previous_status'] === 'active' && $record['title'] === 'Disposal fixture A', 'disposal record keeps the reason, actor and prior state');
+    verify((int) $fixture->query("SELECT COUNT(*) FROM status_history WHERE domain='scanned' AND document_id=$docA AND new_status='disposed' AND action='direct_dispose'")->fetch_row()[0] === 1,
+        'status history records the disposal');
+    denied(fn() => $scanned->dispose_direct($docA, 3, 'Again', 'other'), 'an already disposed document cannot be disposed again');
+    verify((int) $fixture->query("SELECT COUNT(*) FROM disposals WHERE domain='scanned' AND document_id=$docA")->fetch_row()[0] === 1, 'repeat attempt adds no second disposal record');
+    $fixture->query("INSERT INTO roles(id,name) VALUES(7,'Other Disposer')");
+    $fixture->query("INSERT INTO users(id,username,first_name,last_name,role_id,password_hash,require_password_change) VALUES(7,'disposer','Disposer','Fixture',7,'$password',0)");
+    $fixture->query("INSERT INTO role_permissions(role_id,permission_id) SELECT 7,id FROM permissions WHERE module_key='scanned_documents' AND action_key IN ('view','dispose')");
+    denied(fn() => $scanned->dispose_direct($docB, 7, 'Shred', 'shred'), 'dispose permission alone does not reach another user\'s document');
+    $scanned->dispose_direct($docB, 1, 'Retention ended and approved for scratching.', 'other');
+    verify($fixture->query("SELECT status FROM scanned_documents WHERE id=$docB")->fetch_row()[0] === 'disposed', 'administrator disposes any active document');
+    verify($fixture->query("SELECT remarks FROM disposals WHERE domain='scanned' AND document_id=$docB")->fetch_row()[0] === 'Retention ended and approved for scratching.', 'free-text reason is stored for "other"');
+    denied(fn() => $scanned->dispose_direct(999999, 1, 'Shred', 'shred'), 'a missing document cannot be disposed');
+    $registered = static function (string $status) use ($scanned, $uploader, $ci): array {
+        $scanned->register_query($uploader, $status);
+        return array_column($ci->db->select('d.id')->get()->result_array(), 'id');
+    };
+    verify(!in_array((string) $docA, array_map('strval', $registered('active')), TRUE) && in_array((string) $docA, array_map('strval', $registered('disposed')), TRUE),
+        'disposed documents leave the active list and appear under the Disposed filter');
     require_once APPPATH . 'services/places/scanned_category_service.php';
     $folders = new Scanned_category_service();
     $rootFolder = $folders->save(['name'=>'Allocated Root', 'save_allocations'=>'1', 'user_ids'=>[3]], $dco);

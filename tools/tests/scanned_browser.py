@@ -322,6 +322,42 @@ try:
         page.wait_for_timeout(300)
         assert page.locator('#retentionNotificationModal.show').count() == 0
 
+        # Direct disposal needs its own permission and is offered in the folder and table layouts.
+        # The integration fixture grants it to the uploader role only.
+        page.unroute('**/notifications/retention')
+        page.goto(base + '/documents/scanned?layout=folder&folder=all&q=Browser+Scanned+Document')
+        dismiss(page)
+        page.get_by_role('button', name='Expand all').click()
+        tree_row = page.locator('.doc-tree-file').filter(has_text='Browser Scanned Document')
+        expect(tree_row.get_by_role('button', name='Dispose', exact=True)).to_be_visible()
+        page.goto(base + '/documents/scanned?layout=table&folder=all')
+        dismiss(page)
+        row = page.locator('tbody tr').filter(has_text='Browser Scanned Document')
+        row.get_by_role('button', name='Dispose', exact=True).click()
+        action = page.locator('#actionModal')
+        expect(action).to_be_visible()
+        expect(action.locator('#actionTitle')).to_have_text('Dispose')
+        action.get_by_role('button', name='Continue').click()
+        expect(action).to_be_visible()  # a disposal reason is required; the form does not submit without it
+        action.locator('[data-disposal-reason]').select_option('other')
+        action.locator('[data-disposal-other]').get_by_role('textbox').fill('Retention ended; shredded on site')
+        action.get_by_role('button', name='Continue').click()
+        expect(page.locator('#appAlertMessage')).to_contain_text('Scanned document disposed and history recorded.')
+        dismiss(page)
+        expect(page.locator('tbody tr').filter(has_text='Browser Scanned Document')).to_have_count(0)
+        page.goto(base + '/documents/scanned?layout=table&folder=all&status=disposed')
+        dismiss(page)
+        row = page.locator('tbody tr').filter(has_text='Browser Scanned Document')
+        expect(row).to_have_count(1)
+        expect(row.get_by_role('button', name='Dispose', exact=True)).to_have_count(0)
+        csrf = next(c['value'] for c in uploader.cookies() if c['name'] == 'pk_csrf_cookie')
+        assert uploader.request.post(base + '/documents/scanned/dispose', max_redirects=0, form={
+            'pk_csrf_token': csrf, 'confirmed': 'yes', 'id': document_id, 'disposal_reason': 'shred'}).status in (302, 303)
+        # A role without the dispose permission is refused outright.
+        csrf = next(c['value'] for c in outside.cookies() if c['name'] == 'pk_csrf_cookie')
+        assert outside.request.post(base + '/documents/scanned/dispose', max_redirects=0, form={
+            'pk_csrf_token': csrf, 'confirmed': 'yes', 'id': document_id, 'disposal_reason': 'shred'}).status == 403
+
         _, admin_page = login('admin')
         admin_page.goto(base + '/my-requests')
         dismiss(admin_page)
