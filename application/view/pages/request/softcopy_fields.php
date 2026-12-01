@@ -122,7 +122,7 @@ if ($softcopyDirect && !isset($signatory_options)) {
         accept=".pdf,.txt,.png,.jpg,.jpeg,.docx,.xlsx" autocomplete="off">
     <small class="text-secondary">
         <?= $softcopyDirect
-            ? 'Required for direct creation or revision; the Document Fileis approved as part of the transaction.'
+            ? 'Required for direct creation or revision; the Document File is approved as part of the transaction.'
             : 'Attach the file for approver review. An existing uploaded file can be retained when editing the draft.' ?>
     </small>
     <small class="form-text" data-file-autofill-note hidden></small>

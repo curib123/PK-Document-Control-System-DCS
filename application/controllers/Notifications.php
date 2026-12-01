@@ -93,14 +93,14 @@ class Notifications extends MY_Controller
     public function retention()
     {
         if (!$this->user || !empty($this->user['require_password_change']))
-            return $this->output->set_status_header(401)->set_header('Cache-Control', 'no-store, private')
+            return $this->output->set_status_header(401)->set_header('Cache-Control: no-store, private')
                 ->set_content_type('application/json')->set_output('{"items":[]}');
         $this->releaseSessionLock();
         $this->load->model('Document_model');
         $items = $this->Document_model->retention_alerts($this->user);
         require_once APPPATH . 'services/documents/scanned_document_service.php';
         $items = array_merge($items, (new Scanned_document_service())->alerts($this->user));
-        return $this->output->set_header('Cache-Control', 'no-store, private')
+        return $this->output->set_header('Cache-Control: no-store, private')
             ->set_content_type('application/json')
             ->set_output(json_encode(['items' => $items]));
     }

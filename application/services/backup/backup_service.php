@@ -13,6 +13,7 @@ final class Backup_service
     private $timezone;
     private $maxUpload = 2147483648; // PHP upload_max_filesize may be lower.
     private $maxExpanded = 21474836480; // 20 GiB defensive ZIP ceiling.
+    private const MAINTENANCE_LOCK_WAIT = 3600; // seconds a scheduled task may queue behind a backup.
 
     public function __construct($root)
     {
@@ -105,7 +106,9 @@ final class Backup_service
     }
     public function with_maintenance_lock(callable $operation)
     {
-        $lock=$this->lock();
+        // Scheduled maintenance (4:45 PM) and backup (5:00 PM) both catch up at
+        // startup after a missed run. Wait for the backup instead of failing.
+        $lock=$this->lock(self::MAINTENANCE_LOCK_WAIT);
         try {
             if (file_exists($this->root.'/storage/.restore-in-progress'))
                 throw new DomainException('Daily maintenance is paused during restore.');
@@ -543,11 +546,18 @@ final class Backup_service
         if (!mkdir($dir,0700)) throw new DomainException('Cannot allocate private temporary storage.');
         return $dir;
     }
-    private function lock()
+    private function lock(int $waitSeconds=0)
     {
         $fp=fopen($this->directory.'/.backup.lock','c');
-        if (!$fp || !flock($fp,LOCK_EX|LOCK_NB))
-            throw new DomainException('A backup or restore is already running.');
+        if (!$fp) throw new DomainException('A backup or restore is already running.');
+        $deadline=time()+$waitSeconds;
+        while (!flock($fp,LOCK_EX|LOCK_NB)) {
+            if (time()>=$deadline) {
+                fclose($fp);
+                throw new DomainException('A backup or restore is already running.');
+            }
+            sleep(2);
+        }
         return $fp;
     }
     private function unlock($fp): void { flock($fp,LOCK_UN);fclose($fp); }

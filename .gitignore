@@ -16,3 +16,6 @@ __pycache__/
 *.bak.sql
 .env
 .env.*
+
+# Office/PowerPoint owner lock files (open documents)
+~$*

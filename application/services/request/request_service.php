@@ -639,7 +639,7 @@ class Request_service
                     'purpose' => $creation ? 'creation' : 'revision'
                 ])->get('files')->result_array() : [];
                 if (!$fileIds || count($files) !== count($fileIds))
-                    throw new DomainException('Upload a Document Filefor review before submitting.');
+                    throw new DomainException('Upload a Document File for review before submitting.');
             }
             if (in_array($r['type'], ['hardcopy_create', 'hardcopy_update'], TRUE)) {
                 require_once APPPATH . 'services/documents/document_service.php';

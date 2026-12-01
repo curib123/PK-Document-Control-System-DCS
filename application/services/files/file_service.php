@@ -15,7 +15,7 @@ class File_service
         $this->ci =& get_instance();
     }
 
-    /** A replacement must be usable before the current Document Fileis retired. */
+    /** A replacement must be usable before the current Document File is retired. */
     public function require_stored_file(array $file): void
     {
         $path = $this->controlled_path((string) ($file['storage_name'] ?? ''));
@@ -116,12 +116,12 @@ class File_service
                     Pdf_preview_service::forget((string) $file['storage_name']);
                     $removed++;
                 } else
-                    log_message('error', 'Retired Document Filecleanup failed for file ' . (int) $file['id'] . '.');
+                    log_message('error', 'Retired Document File cleanup failed for file ' . (int) $file['id'] . '.');
             }
         } catch (Throwable $error) {
             // A committed approval cannot be rolled back after filesystem I/O.
             // Superseded rows remain unavailable for download and eligible for retry.
-            log_message('error', 'Retired Document Filecleanup failed for document ' . $documentId . '.');
+            log_message('error', 'Retired Document File cleanup failed for document ' . $documentId . '.');
         }
         return $removed;
     }
@@ -181,7 +181,7 @@ class File_service
         if (is_file($marker) && trim((string) file_get_contents($marker)) === $day) return TRUE;
         $lock = @fopen($marker, 'c+');
         if (!$lock) {
-            log_message('error', 'Daily Document Filecleanup could not open its checkpoint; it will be retried.');
+            log_message('error', 'Daily Document File cleanup could not open its checkpoint; it will be retried.');
             return FALSE;
         }
         $locked = FALSE;
@@ -193,12 +193,12 @@ class File_service
             $clean();
             rewind($lock);
             if (!ftruncate($lock, 0) || fwrite($lock, $day) === FALSE || !fflush($lock)) {
-                log_message('error', 'Daily Document Filecleanup could not update its checkpoint; it will be retried.');
+                log_message('error', 'Daily Document File cleanup could not update its checkpoint; it will be retried.');
                 return FALSE;
             }
             return TRUE;
         } catch (Throwable $error) {
-            log_message('error', 'Daily Document Filecleanup failed; it will be retried.');
+            log_message('error', 'Daily Document File cleanup failed; it will be retried.');
             return FALSE;
         } finally {
             if ($locked) flock($lock, LOCK_UN);
@@ -434,11 +434,11 @@ class File_service
             !is_array($upload) || (int) ($upload['error'] ?? -1) !== UPLOAD_ERR_OK ||
             empty($upload['tmp_name']) || !is_uploaded_file($upload['tmp_name'])
         ) {
-            throw new DomainException('A Document Fileis required for Create and Revise.');
+            throw new DomainException('A Document File is required for Create and Revise.');
         }
         $size = (int) ($upload['size'] ?? 0);
         if ($size < 1 || $size > 15 * 1024 * 1024) {
-            throw new DomainException('Document Filemust be between 1 byte and 15 MB.');
+            throw new DomainException('Document File must be between 1 byte and 15 MB.');
         }
         $name = preg_replace(
             '/[^a-zA-Z0-9._ -]/',
@@ -463,7 +463,7 @@ class File_service
         if ($purpose === 'revision_template' && (!$validType || !$this->is_editable_template($ext, $upload['tmp_name'])))
             throw new DomainException('Upload an editable Word (.docx), Excel (.xlsx), or text (.txt) file.');
         if (!$name || strlen($name) > 255 || !$validType) {
-            throw new DomainException('Unsupported Document Fileformat.');
+            throw new DomainException('Unsupported Document File format.');
         }
         $directory = PK_ROOT . '/storage/documents';
         if (!is_dir($directory) && !mkdir($directory, 0700, TRUE)) {

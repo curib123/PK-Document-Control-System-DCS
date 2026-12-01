@@ -60,7 +60,7 @@ class Files extends MY_Controller
             (int) $this->input->get('file_id')
         );
         if (!$file) {
-            show_error('Document Fileis not available for your review.', 403);
+            show_error('Document File is not available for your review.', 403);
             return;
         }
         if ($this->input->get('download') === 'pdf') {
@@ -269,7 +269,7 @@ class Files extends MY_Controller
         $this->require_permission('files', 'print');
         $file = $this->File_model->approved_file((int) $id);
         if (!$file || !$this->File_model->allowed($this->user, $file)) {
-            show_error('Document Fileprinting is not permitted.', 403);
+            show_error('Document File printing is not permitted.', 403);
             return;
         }
         if ($this->locked_for_user($file)) {
@@ -302,7 +302,7 @@ class Files extends MY_Controller
         $this->require_permission('files', 'print');
         $file = $this->File_model->approved_file((int) $id);
         if (!$file || !$this->File_model->allowed($this->user, $file)) {
-            show_error('Document Fileprinting is not permitted.', 403);
+            show_error('Document File printing is not permitted.', 403);
             return;
         }
         if ($this->locked_for_user($file)) {

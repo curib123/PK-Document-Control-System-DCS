@@ -34,7 +34,13 @@ class Auth extends MY_Controller
             return redirect('login');
         }
         $user = $this->Identity_model->find_login($username);
-        if (!$user || !password_verify($password, $user['password_hash'])) {
+        // Always run one bcrypt verification so response time does not reveal
+        // whether the username exists.
+        $verified = password_verify(
+            $password,
+            $user ? (string) $user['password_hash'] : '$2y$10$..SIe3qYHc/wL0LZUcnykee.756kyRJDcMXTxzT1kaagXfdmNZyU2'
+        );
+        if (!$user || !$verified) {
             $this->audit_event('auth/login', NULL, [], 0, 'failed');
             if (!$attempt || strtotime($attempt['window_started']) <= time() - 900) {
                 $this->db->replace('login_attempts', [

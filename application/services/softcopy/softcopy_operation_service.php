@@ -189,7 +189,7 @@ class Softcopy_operation_service
                 'status' => 'pending'
             ])->row_array();
             if (!$file)
-                throw new DomainException('A pending Document Fileis required to create a softcopy.');
+                throw new DomainException('A pending Document File is required to create a softcopy.');
             $final = $this->final_file($payload, NULL);
             $revisionFileId = $final ? (int) $final['id'] : $fileId;
             $today = (new DateTimeImmutable('now', new DateTimeZone('Asia/Manila')))->format('Y-m-d');
