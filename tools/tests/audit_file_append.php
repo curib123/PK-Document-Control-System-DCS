@@ -1,0 +1,106 @@
+<?php
+/**
+ * Audit_file appends in place, keeps the on-disk format byte-for-byte, and
+ * recovers from damaged day files instead of failing for the rest of the day.
+ * Run: php tools/tests/audit_file_append.php
+ */
+define('BASEPATH', __DIR__ . '/');
+$root = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'pk-audit-test-' . bin2hex(random_bytes(4));
+define('PK_ROOT', str_replace('\\', '/', $root));
+mkdir($root . '/storage/audit', 0700, TRUE);
+require_once __DIR__ . '/../../application/libraries/Audit_file.php';
+require_once __DIR__ . '/../../application/services/audit/audit_service.php';
+date_default_timezone_set('Asia/Manila');
+
+$failures = 0;
+function check_audit(bool $ok, string $label): void
+{
+    global $failures;
+    echo ($ok ? 'PASS ' : 'FAIL ') . $label . "\n";
+    if (!$ok) $failures++;
+}
+function rrmdir_audit(string $dir): void
+{
+    foreach (scandir($dir) ?: [] as $item) {
+        if ($item === '.' || $item === '..') continue;
+        $p = $dir . '/' . $item;
+        is_dir($p) ? rrmdir_audit($p) : @unlink($p);
+    }
+    @rmdir($dir);
+}
+
+$dir = PK_ROOT . '/storage/audit';
+$path = $dir . '/' . date('Y-m-d') . '.json';
+$pretty = static fn(array $e): string => json_encode($e, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
+$audit = new Audit_file();
+
+try {
+    // 1. First write creates a valid array.
+    check_audit($audit->append(1, 'auth/login', 'users:1') === TRUE, 'first append succeeds');
+    $one = json_decode(file_get_contents($path), TRUE);
+    check_audit(is_array($one) && count($one) === 1 && $one[0]['action'] === 'auth/login', 'new file is a valid one-entry array');
+
+    // 2. Several appends stay valid, ordered, and byte-identical to a full pretty-print.
+    $audit->append(2, 'documents/save', 'softcopy:9', ['title' => "Ünï / \"quoted\"\nline", 'nested' => ['a' => [1, 2]]], 'success');
+    $audit->append(3, 'files/download', NULL, [], 'bogus-status');
+    $all = json_decode(file_get_contents($path), TRUE);
+    check_audit(count($all) === 3 && array_column($all, 'actor_id') === [1, 2, 3], 'three appends stay in order');
+    check_audit(file_get_contents($path) === $pretty($all), 'file is byte-identical to a full pretty-printed array');
+    check_audit($all[2]['status'] === 'failed', 'unknown status is stored as failed');
+    check_audit($all[1]['metadata']['title'] === "Ünï / \"quoted\"\nline", 'special characters round-trip');
+
+    // 3. The viewer reads the appended file without warnings.
+    $listing = (new Audit_service($dir))->listing(['limit' => 10, 'page' => 1, 'dir' => 'DESC']);
+    check_audit($listing['total'] === 3 && $listing['warnings'] === [], 'Audit_service lists appended entries cleanly');
+
+    // 4. A file in the old writer's format (written whole) is extended in place.
+    $legacy = $all;
+    file_put_contents($path, $pretty($legacy));
+    $audit->append(4, 'view/dashboard');
+    $after = json_decode(file_get_contents($path), TRUE);
+    check_audit(count($after) === 4 && file_get_contents($path) === $pretty($after), 'previously written file is extended in place');
+
+    // 5. A minified (valid but differently formatted) array is preserved and re-formatted.
+    file_put_contents($path, json_encode($legacy));
+    check_audit($audit->append(5, 'view/other') === TRUE, 'valid array in another layout accepts an append');
+    $after = json_decode(file_get_contents($path), TRUE);
+    check_audit(count($after) === 4 && $after[0]['actor_id'] === 1 && $after[3]['actor_id'] === 5, 'existing entries are kept when re-formatting');
+
+    // 6. A damaged file is set aside intact and logging continues.
+    $damaged = substr($pretty($legacy), 0, 120);
+    file_put_contents($path, $damaged);
+    check_audit($audit->append(6, 'view/after-damage') === TRUE, 'append succeeds after the day file is damaged');
+    $fresh = json_decode(file_get_contents($path), TRUE);
+    check_audit(is_array($fresh) && count($fresh) === 1 && $fresh[0]['actor_id'] === 6, 'a fresh valid file replaces the damaged one');
+    $aside = glob($path . '.damaged-*') ?: [];
+    check_audit(count($aside) === 1 && file_get_contents($aside[0]) === $damaged, 'the damaged bytes are preserved for inspection');
+    check_audit((new Audit_service($dir))->listing(['limit' => 10, 'page' => 1])['total'] === 1, 'quarantined files do not break the viewer');
+
+    // 7. A refused write leaves the existing file valid (closing bracket restored).
+    $before = file_get_contents($path);
+    $handle = fopen($path, 'rb');
+    $method = new ReflectionMethod(Audit_file::class, 'write_at');
+    $method->setAccessible(TRUE);
+    set_error_handler(static fn() => TRUE); // PHP reports the refused write as a notice.
+    $refused = $method->invoke($audit, $handle, strlen($before) - 3, ",\n    {}\n]\n", "\n]\n");
+    restore_error_handler();
+    fclose($handle);
+    check_audit($refused === FALSE, 'a write on a read-only handle is reported as failed');
+    check_audit(file_get_contents($path) === $before, 'file is unchanged after a failed write');
+
+    // 8. Many appends stay valid; report the time for a large day.
+    unlink($path);
+    foreach (glob($path . '.damaged-*') ?: [] as $f) unlink($f);
+    $started = microtime(TRUE);
+    for ($i = 1; $i <= 2000; $i++)
+        $audit->append(1, 'view/documents/softcopy', NULL, ['i' => $i]);
+    $elapsed = microtime(TRUE) - $started;
+    $big = json_decode(file_get_contents($path), TRUE);
+    check_audit(is_array($big) && count($big) === 2000 && $big[1999]['metadata']['i'] === 2000, '2000 appends stay valid and ordered');
+    printf("INFO 2000 appends took %.2fs (%.2f ms each)\n", $elapsed, $elapsed / 2000 * 1000);
+} finally {
+    rrmdir_audit($root);
+}
+
+echo $failures === 0 ? "Audit file append tests passed.\n" : "$failures audit file check(s) failed.\n";
+exit($failures === 0 ? 0 : 1);
