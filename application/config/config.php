@@ -24,7 +24,12 @@ $config['sess_expiration'] = 1800;
 $config['sess_save_path'] = PK_ROOT . '/storage/sessions';
 $config['sess_match_ip'] = FALSE;
 $config['sess_time_to_update'] = 300;
-$config['sess_regenerate_destroy'] = TRUE;
+// Periodic ID rotation (every sess_time_to_update seconds, on any request,
+// including background polls) must not delete the previous session file: on
+// Windows that races with concurrent requests that still have it open.
+// Login, password change and logout still destroy sessions explicitly, and
+// the old file simply expires with sess_expiration.
+$config['sess_regenerate_destroy'] = FALSE;
 $config['cookie_prefix'] = '';
 $config['cookie_domain'] = '';
 $config['cookie_path'] = '/';
