@@ -300,6 +300,53 @@ def check_contacts(browser, base, admin):
     staff.context.close()
 
 
+def check_request_notes(page, base):
+    page.goto(base + 'my-requests')
+    page.get_by_role('button', name='New Request').click()
+    modal = page.locator('#editModal')
+    picker = modal.locator('#requestActionPicker')
+    actions = picker.locator('option').evaluate_all('items => items.map(i => i.value).filter(Boolean)')
+    assert actions
+    for theme, color in [('light', 'rgb(190, 32, 38)'), ('dark', 'rgb(255, 133, 133)')]:
+        page.emulate_media(color_scheme=theme)
+        expect(page.locator('html')).to_have_attribute('data-theme', theme)
+        for action in actions:
+            picker.select_option(action)
+            form = modal.locator('form[data-request-form]:visible')
+            expect(form).to_have_count(1)
+            errors = form.evaluate(r"""(form, red) => {
+                const texts = document.createTreeWalker(form, NodeFilter.SHOW_TEXT);
+                const errors = [];
+                for (let text; (text = texts.nextNode());) {
+                    const parent = text.parentElement;
+                    if (!parent.getClientRects().length || parent.closest('select, textarea')) continue;
+                    const note = /\([^()]+\)/.test(text.data);
+                    const colored = getComputedStyle(parent).color === red;
+                    if (note !== colored || (colored && !/^\s*\([^()]+\)\s*$/.test(text.data)))
+                        errors.push(text.data);
+                }
+                return errors;
+            }""", color)
+            assert not errors, (theme, action, errors)
+        picker.select_option('scanned_create')
+        expect(modal.locator('label[for=scanDescription]')).to_have_text('Document Description (optional)')
+        expect(modal.locator('label[for=scanDescription] span')).to_have_css('color', color)
+        modal.locator('#scanDescription').fill('Read (before signing)')
+        expect(modal.locator('#scanDescription')).to_have_value('Read (before signing)')
+        capture(page, 'request-notes-' + theme)
+    page.emulate_media(color_scheme='light')
+    page.goto(base + 'my-requests?q=DEMO-TEMPLATE-002')
+    page.locator('tr[data-record-id] .js-view').first.click()
+    note = page.locator('#viewModal .request-note').filter(has_text='(Philippine time)')
+    expect(note).to_have_css('color', 'rgb(190, 32, 38)')
+    page.goto(base + 'my-tasks')
+    expect(page.locator('#actionModal [data-template-copy] .request-note')).to_have_text(['(.docx)', '(.xlsx)', '(.txt)'])
+    expect(page.locator('#actionRemarkFields .optional-label')).to_have_css('color', 'rgb(190, 32, 38)')
+    page.goto(base + 'documents/hardcopy')
+    expect(page.locator('#editModal .optional-label').first).not_to_have_css('color', 'rgb(190, 32, 38)')
+    print(f'PASS red notes across {len(actions)} request actions in both themes, request details and review labels')
+
+
 def check_registers(page, base):
     sql("UPDATE hardcopy_documents SET sequence_number='A01' WHERE id=1")
     page.goto(base + 'documents/hardcopy')
@@ -378,6 +425,7 @@ if __name__ == '__main__':
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.set_viewport_size({'width': 1366, 'height': 850})
         check_information(browser, base, page)
+        check_request_notes(page, base)
         check_registers(page, base)
         check_activity(page, base)
         check_contacts(browser, base, page)
