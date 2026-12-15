@@ -53,7 +53,9 @@ def check_information(browser, base, admin):
     for path in [url, url + '/about', guide_url, manage]:
         response = guest.request.get(path, max_redirects=0)
         assert response.status in (302, 303, 307) and response.headers['location'] == base + 'login', response.status
-    guest.close()
+    login = guest.new_page()
+    login.goto(base + 'login')
+    expect(login.locator('.login-contact .info-empty')).to_be_visible()
     menu = admin.locator('#appSidebar .side-section')
     menu.locator('summary').click()
     expect(menu.locator('a')).to_have_text(['Contact Us', 'About Us', 'User Guide', 'DFD (Data Flow Diagram)'])
@@ -69,6 +71,8 @@ def check_information(browser, base, admin):
     publish(admin, 'contact', {'contact_name': 'Records Office', 'email': 'records@example.org',
                                'phone': '555-0110', 'address': 'Main building, ground floor',
                                'office_hours': 'Monday to Friday, 8 am to 5 pm'})
+    login.reload()
+    expect(login.locator('.login-contact a[href="tel:5550110"]')).to_have_text('555-0110')
     publish(admin, 'contact', {'phone': '555-0111'})
     publish(admin, 'about', {'organization_name': 'Sample Cooperative',
                              'overview': 'Our records team maintains the document register.',
@@ -83,6 +87,31 @@ def check_information(browser, base, admin):
         assert 'no-store' in response.headers['cache-control']
     capture(admin, 'system-info-admin')
     print('PASS signed-in publication, contact edits, organization structure and both PDF uploads')
+
+    login.reload()
+    contact = login.locator('.login-card form + .login-contact')
+    expect(contact.locator('h3')).to_have_text('Contact Us')
+    expect(contact.locator('dd')).to_have_text(['Records Office', 'records@example.org', '555-0111',
+                                               'Monday to Friday, 8 am to 5 pm', 'Main building, ground floor'])
+    expect(contact.locator('a[href="mailto:records@example.org"]')).to_be_visible()
+    expect(contact.locator('a[href="tel:5550111"]')).to_be_visible()
+    expect(contact.locator('button,form,input,textarea,select')).to_have_count(0)
+    expect(login.locator('#org-data,[data-info-pdf],[id^="edit-"]')).to_have_count(0)
+    for private in ['Sample Cooperative','General Manager','Guide.pdf','Data Flow.pdf']:
+        assert private not in login.content()
+    for width, height in [(1366,768), (390,844)]:
+        login.set_viewport_size({'width':width, 'height':height})
+        login.evaluate('document.fonts.ready')
+        button = login.locator('.login-submit').bounding_box()
+        details = contact.bounding_box()
+        assert details['y'] >= button['y'] + button['height']
+        assert details['y'] + details['height'] <= height
+        if width >= 992:
+            assert login.evaluate('document.documentElement.scrollHeight <= innerHeight')
+        assert login.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        capture(login, 'login-contact-' + str(width))
+    guest.close()
+    print('PASS public contact details below Sign In, updated links, private sections excluded and mobile layout')
 
     # Delegating general settings access must not confer publishing rights.
     sql("""INSERT IGNORE INTO role_permissions (role_id, permission_id)
