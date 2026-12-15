@@ -2,7 +2,6 @@
 <dialog id="org-editor" class="org-dialog" aria-labelledby="org-editor-title">
     <form method="post" action="<?= site_url('admin/system-information/organization') ?>"
           data-csrf-name="<?= $this->security->get_csrf_token_name() ?>"
-          data-csrf-cookie="<?= html_escape(config_item('cookie_prefix') . config_item('csrf_cookie_name')) ?>"
           data-csrf-token="<?= $this->security->get_csrf_hash() ?>">
         <div class="org-dialog-heading">
             <h3 id="org-editor-title">Add member</h3>

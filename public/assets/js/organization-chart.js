@@ -299,13 +299,17 @@
     if (focusId && people.has(focusId) &&
         (tree.offsetWidth * scale > stage.clientWidth || tree.offsetHeight * scale > stage.clientHeight)) center(focusId);
   }
+  async function read(knownVersion) {
+    const response = await fetch(root.dataset.chartUrl + "?version=" + knownVersion, { cache: "no-store", redirect: "error" });
+    if (!response.ok) throw new Error("Unable to load the latest chart.");
+    return response.json();
+  }
   async function refresh() {
     if (refreshing || document.hidden || pointers.size || find("dialog[open]") || editor?.busy()) return;
     refreshing = true;
     try {
-      const response = await fetch(root.dataset.chartUrl + "?version=" + version, { cache: "no-store" });
-      if (!response.ok || response.redirected) throw new Error();
-      const chart = await response.json();
+      const chart = await read(version);
+      if (chart.csrf && !editor?.busy()) editor?.syncCsrf(chart.csrf);
       if (chart.members && chart.version > version && !find("dialog[open]") && !editor?.busy()) {
         display(chart);
         status("Chart updated.");
@@ -316,7 +320,7 @@
   if (channel) channel.onmessage = refresh;
   if (find("#org-editor")) {
     editor = window.PKOrganizationEditor({
-      stage, people, children, avatar, find, icon, status, refresh, pan,
+      stage, people, children, avatar, find, icon, status, refresh, read, pan,
       version: () => version,
       published(chart, id) {
         display(chart, id);

@@ -66,7 +66,14 @@ class System_information extends MY_Controller
     {
         $this->authenticate();
         $version = $this->input->get('version');
-        return $this->chart_response((new Organization_service())->chart(is_string($version) ? $version : NULL));
+        $data = (new Organization_service())->chart(is_string($version) ? $version : NULL);
+        if ($this->can('*', '*')) $data['csrf'] = $this->chart_token();
+        return $this->chart_response($data);
+    }
+
+    private function chart_token(): array
+    {
+        return ['name'=>$this->security->get_csrf_token_name(), 'value'=>$this->security->get_csrf_hash()];
     }
 
     public function photo($id = 0, $key = '')
@@ -88,7 +95,7 @@ class System_information extends MY_Controller
         if (!in_array($action, ['add','edit','move','remove'], TRUE)) { show_404(); return; }
         $this->confirmed();
         $route = 'admin/system-information/organization/' . $action;
-        $data = ['csrf'=>['name'=>$this->security->get_csrf_token_name(), 'value'=>$this->security->get_csrf_hash()]];
+        $data = ['csrf'=>$this->chart_token()];
         try {
             $result = (new Organization_service())->change($action, $this->input->post(), $_FILES['photo'] ?? []);
         } catch (Throwable $error) {

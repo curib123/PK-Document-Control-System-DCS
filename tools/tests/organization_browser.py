@@ -26,7 +26,7 @@ def check_service(browser, base, admin, staff):
     assert guest.request.get(url, max_redirects=0).status in (302, 307)
     guest.close()
     initial = staff.request.get(url).json()
-    assert initial['members'] == []
+    assert initial['members'] == [] and 'csrf' not in initial
     version = initial['version']
     sample = dict(name='Example', job_title='Director', department='Office', manager_id='')
     for action in ('add', 'edit', 'move', 'remove'):
@@ -128,7 +128,7 @@ def drag_member(page, source, target, fraction=.5, valid=True):
     page.mouse.move(end['x']+end['width']*fraction, end['y']+end['height']/2, steps=12)
     if valid:
         expect(destination).to_have_attribute('data-drop', 'before' if fraction < .25 else 'after' if fraction > .75 else 'inside')
-        with page.expect_response(lambda response: response.url.endswith(ADMIN + '/move')) as changed:
+        with page.expect_response(lambda response: response.url.endswith(ADMIN + '/move') and response.status != 403) as changed:
             page.mouse.up()
         assert changed.value.ok, changed.value.text()
         expect(page.locator('#org-status')).to_have_text('Member moved.')
@@ -146,7 +146,14 @@ def check_editor(browser, base, admin, staff):
     admin.goto(base + 'admin/system-information')
     admin.get_by_role('link', name='Edit chart').click()
     admin.wait_for_url(base + ADMIN)
+    # Rotate the HttpOnly form token outside the chart while retaining a valid chart version.
+    update(admin, base, 'add', 0, 409, name='Stale', job_title='Lead', department='Sample', manager_id='')
+    attempts = []
+    admin.on('response', lambda res: attempts.append(res.status) if res.url.endswith(ADMIN + '/add') else None)
     director = add_member(admin, 'Emma Flores', 'General Manager', 'Executive Office', image=True)
+    assert attempts == [403, 200], attempts
+    assert sql('SELECT COUNT(*) FROM organization_members') == '1'
+    print('PASS changed form token recovered once without duplicating the member')
     lead = add_member(admin, 'Miguel Torres', 'Finance Manager', 'Finance', director)
     operations = add_member(admin, 'Maya Santos', 'Operations Manager', 'Operations', director)
     clerk = add_member(admin, 'June Lim', 'Clerk', 'Finance', lead)
@@ -228,7 +235,7 @@ def check_touch_and_history(base, page, lead, clerk):
     touch('touchStart', clerk)
     touch('touchMove', lead)
     expect(page.locator('#org-drag-label')).to_contain_text('Report to Miguel Torres')
-    with page.expect_response(lambda response: response.url.endswith(ADMIN + '/move')) as response:
+    with page.expect_response(lambda response: response.url.endswith(ADMIN + '/move') and response.status != 403) as response:
         touch('touchEnd')
     assert response.value.ok
     expect(page.locator('#org-status')).to_have_text('Member moved.')

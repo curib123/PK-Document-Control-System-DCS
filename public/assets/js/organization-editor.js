@@ -15,11 +15,6 @@ window.PKOrganizationEditor = function (chart) {
     errors.textContent = message;
     errors.hidden = !message;
   }
-  function csrf(body) {
-    const prefix = form.dataset.csrfCookie + "=";
-    const cookie = document.cookie.split("; ").find(value => value.startsWith(prefix));
-    body.set(form.dataset.csrfName, cookie ? decodeURIComponent(cookie.slice(prefix.length)) : form.dataset.csrfToken);
-  }
   function syncCsrf(token) {
     form.dataset.csrfToken = token.value;
     document.getElementsByName(token.name).forEach(field => { field.value = token.value; });
@@ -31,10 +26,22 @@ window.PKOrganizationEditor = function (chart) {
     status("Saving…");
     body.set("confirmed", "yes");
     body.set("version", expectedVersion);
-    csrf(body);
+    const submit = () => {
+      body.set(form.dataset.csrfName, form.dataset.csrfToken);
+      return fetch(form.action + "/" + action, { method: "POST", body, redirect: "error" });
+    };
     let stale = false;
     try {
-      const response = await fetch(form.action + "/" + action, { method: "POST", body, redirect: "error" });
+      let response = await submit();
+      // Another tab may have rotated the HttpOnly CSRF cookie. Retry only an
+      // explicit refusal, once, with a fresh Administrator token and original version.
+      if (response.status === 403) {
+        const latest = await chart.read(expectedVersion);
+        if (latest.csrf && latest.csrf.value !== form.dataset.csrfToken) {
+          syncCsrf(latest.csrf);
+          response = await submit();
+        }
+      }
       if (!response.headers.get("content-type")?.includes("application/json"))
         throw new Error("Your session or permissions changed. Refresh and sign in again.");
       const data = await response.json();
@@ -320,5 +327,5 @@ window.PKOrganizationEditor = function (chart) {
       suppressClick = false;
     }
   }, true);
-  return { edit, busy: () => sending || !!drag, decorate };
+  return { edit, busy: () => sending || !!drag, decorate, syncCsrf };
 };
