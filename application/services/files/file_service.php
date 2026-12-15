@@ -283,6 +283,7 @@ class File_service
             ->where_in('status', ['rejected', 'cancelled'])->get('requests')->result_array();
         foreach ($requests as $request) $this->retire_request_attachment($request);
         $this->cleanup_retired();
+        $this->cleanup_retired(0, 0, ['superseded', 'deleted'], 'system');
         return $this->cleanup_retired(0, 0, ['deleted', 'rejected'], 'external');
     }
 
@@ -297,6 +298,35 @@ class File_service
     {
         return $this->stage_controlled($documentId, $actorId, $upload,
             $documentId === NULL ? 'creation' : 'revision', 'scanned');
+    }
+
+    /** Publish PDFs through the same private storage, integrity checks and cleanup as document files. */
+    public function publish_information_pdf(string $section, int $actorId, array $upload): int
+    {
+        if (!in_array($section, ['user-guide','dfd'], TRUE))
+            throw new DomainException('Choose a valid PDF section.');
+        $path = $upload['tmp_name'] ?? NULL;
+        if (($upload['error'] ?? NULL) !== UPLOAD_ERR_OK || !is_string($path) || !is_uploaded_file($path)
+            || !is_string($upload['name'] ?? NULL) || strtolower(pathinfo($upload['name'], PATHINFO_EXTENSION)) !== 'pdf'
+            || filesize($path) > 15 * 1024 * 1024 || file_get_contents($path, FALSE, NULL, 0, 5) !== '%PDF-')
+            throw new DomainException('Choose a PDF file up to 15 MB.');
+
+        require_once PK_ROOT . '/vendor/autoload.php';
+        try {
+            $reader = new \setasign\Fpdi\Fpdi();
+            if ($reader->setSourceFile($path) < 1) throw new DomainException('The PDF has no pages.');
+        } catch (\setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException $error) {
+            // PDF.js handles compressed cross-reference streams that the bundled FPDI parser identifies but cannot read.
+            if ($error->getCode() !== \setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException::COMPRESSED_XREF)
+                throw new DomainException('Choose a readable PDF without password protection.');
+        } catch (Throwable $error) {
+            throw new DomainException('Choose a readable PDF with at least one page.');
+        } finally {
+            unset($reader);
+        }
+        return $this->stage_controlled(NULL, $actorId, $upload, $section, 'system', [
+            'status'=>'approved', 'stage'=>'final', 'approved_by'=>$actorId, 'approved_at'=>date('Y-m-d H:i:s')
+        ]);
     }
 
     public function stage_external_creation($actorId, $uploads): array
