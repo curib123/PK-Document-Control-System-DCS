@@ -158,7 +158,7 @@
                 <section class="login-contact" aria-labelledby="login-contact-heading">
                     <h3 id="login-contact-heading">Contact Us</h3>
                     <?php $this->load->view('pages/system_information/contact_details', [
-                        'contact'=>$contact, 'compact'=>TRUE
+                        'contacts'=>$contacts, 'compact'=>TRUE
                     ]); ?>
                 </section>
 

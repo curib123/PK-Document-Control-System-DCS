@@ -26,7 +26,7 @@ $fields = System_information_service::FIELDS[$section] ?? [];
     </header>
     <?php if ($section === 'contact'): ?>
         <?php $this->load->view('pages/system_information/contact_details', [
-            'contact'=>$content, 'compact'=>FALSE
+            'contacts'=>$content, 'compact'=>FALSE
         ]); ?>
     <?php elseif (!$fields && !$content): ?>
         <p class="info-empty">No PDF has been published.</p>

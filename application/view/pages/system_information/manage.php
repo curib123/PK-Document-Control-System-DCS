@@ -47,6 +47,7 @@ $csrfValue = $this->security->get_csrf_hash();
 <?php foreach ($labels as $key=>$label):
     $pdf = !isset($fields[$key]);
     $content = $sections[$key]['content'] ?? [];
+    if ($key === 'contact') $content = reset($content) ?: [];
     $verb = !$pdf ? 'Edit' : ($content ? 'Manage' : 'Upload');
 ?>
     <div class="modal fade" id="edit-<?= $key ?>" tabindex="-1" data-bs-backdrop="static"

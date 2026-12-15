@@ -5,9 +5,10 @@ $icons = [
     'office_hours'=>'fa-clock', 'address'=>'fa-location-dot'
 ];
 ?>
-<?php if (!$contact): ?>
+<?php if (!$contacts): ?>
     <p class="info-empty">No contact details have been published.</p>
 <?php else: ?>
+    <?php foreach ($contacts as $contact): ?>
     <dl class="info-fields info-contact">
         <?php foreach (System_information_service::FIELDS['contact'] as $field=>[$label]):
             $value = $contact[$field] ?? '';
@@ -28,4 +29,5 @@ $icons = [
             </div>
         <?php endforeach; ?>
     </dl>
+    <?php endforeach; ?>
 <?php endif; ?>
