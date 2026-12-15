@@ -1,6 +1,6 @@
 -- PK DCS database baseline: schema plus seed data.
 --
--- Complete as of every migration in database/migrations, through 20261215_system_information.sql.
+-- Complete as of every migration in database/migrations, through 20261215_system_information_tree.sql.
 -- Import into an EMPTY utf8mb4 database (MariaDB 10.4+ or MySQL); there are no
 -- DROP statements, so importing into a populated database fails instead of
 -- overwriting it. Do NOT run the migrations after importing this file: they are
@@ -426,6 +426,27 @@ CREATE TABLE `notifications` (
 
 /*!40000 ALTER TABLE `notifications` DISABLE KEYS */;
 /*!40000 ALTER TABLE `notifications` ENABLE KEYS */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `organization_members` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `manager_id` int(10) unsigned DEFAULT NULL,
+  `sort_order` int(10) unsigned NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `job_title` varchar(150) NOT NULL,
+  `department` varchar(120) NOT NULL,
+  `photo` mediumblob DEFAULT NULL,
+  `photo_key` char(16) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `org_reports` (`manager_id`,`sort_order`,`id`),
+  CONSTRAINT `org_manager` FOREIGN KEY (`manager_id`) REFERENCES `organization_members` (`id`),
+  CONSTRAINT `org_required` CHECK (char_length(trim(`name`)) > 0 and char_length(trim(`job_title`)) > 0 and char_length(trim(`department`)) > 0 and `sort_order` > 0),
+  CONSTRAINT `org_photo` CHECK (`photo` is null and `photo_key` is null or `photo` is not null and `photo_key` is not null and octet_length(`photo`) between 1 and 262144)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+/*!40000 ALTER TABLE `organization_members` DISABLE KEYS */;
+/*!40000 ALTER TABLE `organization_members` ENABLE KEYS */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `permissions` (

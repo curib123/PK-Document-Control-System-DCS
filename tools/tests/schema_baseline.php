@@ -71,7 +71,7 @@ try {
     $tables = array_column($db->query('SHOW TABLES')->fetch_all(MYSQLI_NUM), 0);
     check_baseline(count($tables) >= 40, 'baseline creates the full table set (' . count($tables) . ' tables)');
     foreach (['user_roles', 'scanned_documents', 'scanned_categories', 'scanned_category_allocations',
-        'softcopy_signatory_references', 'task_notification_receipts', 'login_attempts'] as $required) {
+        'softcopy_signatory_references', 'task_notification_receipts', 'login_attempts', 'organization_members'] as $required) {
         check_baseline(in_array($required, $tables, TRUE), 'baseline includes table ' . $required);
     }
     $admin = $db->query("SELECT COUNT(*) FROM roles WHERE name='Administrator' AND active=1")->fetch_row()[0];
@@ -88,6 +88,15 @@ try {
     $sections = $db->query("SELECT COUNT(*) FROM settings WHERE setting_key IN
         ('system_information.contact','system_information.about','system_information.user-guide','system_information.dfd')")->fetch_row();
     check_baseline((int) $sections[0] === 4, 'system information sections have separate versioned settings');
+    $db->query("INSERT INTO organization_members (name,job_title,department,sort_order)
+        VALUES ('Sample lead','Director','Office',1)");
+    $lead = $db->insert_id;
+    $db->query("INSERT INTO organization_members (name,job_title,department,sort_order,manager_id)
+        VALUES ('Sample staff','Clerk','Office',1,$lead)");
+    check_baseline(run_script($db, "DELETE FROM organization_members WHERE id=$lead") !== NULL,
+        'a manager cannot be deleted while reports still reference them');
+    check_baseline(run_script($db, "UPDATE organization_members SET manager_id=999999 WHERE id=$lead") !== NULL,
+        'reporting relationships require an existing manager');
     $db->query("UPDATE settings SET value=JSON_OBJECT('phone','555-0101'), version=2 WHERE setting_key='system_information.contact'");
     $before = fingerprint($db, $name);
     $changed = [];
