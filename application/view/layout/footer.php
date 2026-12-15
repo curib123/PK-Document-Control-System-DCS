@@ -227,6 +227,17 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
                 <div id="viewDetails"></div>
             </div>
             <div class="modal-footer doc-modal-footer">
+                <?php if (($content_view ?? '') === 'pages/administration/audit'): ?>
+                    <nav class="activity-pager" aria-label="Activity records on this page" hidden>
+                        <button type="button" class="btn btn-light btn-sm" aria-label="Previous activity">
+                            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                        </button>
+                        <span aria-live="polite"></span>
+                        <button type="button" class="btn btn-light btn-sm" aria-label="Next activity">
+                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                        </button>
+                    </nav>
+                <?php endif; ?>
                 <p class="doc-modal-footnote" id="viewDocumentFootnote" hidden><i class="fa-solid fa-lock"
                         aria-hidden="true"></i> Read-only details within your access permissions</p>
                 <div id="viewReviewActions" role="group" aria-label="Review decision" hidden></div>

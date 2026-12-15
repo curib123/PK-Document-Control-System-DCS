@@ -7,7 +7,7 @@ require_once __DIR__ . '/audit_changes.php';
 final class Audit_describer
 {
     public const TYPES = [
-        '' => 'All activity types', 'changes' => 'With field changes', 'actions' => 'Exclude page views',
+        '' => 'All types', 'changes' => 'With field changes', 'actions' => 'Exclude page views',
         'views' => 'Page views', 'auth' => 'Sign-in and security', 'requests' => 'Requests and approvals',
         'documents' => 'Documents', 'files' => 'File access', 'places' => 'Places and categories',
         'system' => 'System Information', 'admin' => 'Administration', 'other' => 'Other activity'

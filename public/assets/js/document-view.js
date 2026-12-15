@@ -98,6 +98,11 @@
   }
 
   function reset() {
+    const pager = modal.querySelector(".activity-pager");
+    if (pager) {
+      pager.hidden = true;
+      pager.querySelectorAll("button").forEach((button) => { button.onclick = null; });
+    }
     modal.classList.remove("is-document-view");
     modal.classList.remove("is-external-document-view");
     modal.classList.remove("is-assignment-view");
@@ -342,7 +347,7 @@
           : "record";
     var title = document.getElementById("viewModalTitle");
     if (title) title.textContent = h.title || "Untitled document";
-    modal.setAttribute("data-view-domain", domain);
+    modal.setAttribute("data-view-domain", data.activity ? "activity" : domain);
 
     var documentNumber = document.getElementById("viewDocumentNumber");
     if (documentNumber && domain === "softcopy") {
@@ -412,7 +417,7 @@
             ? "storage"
             : domain === "softcopy"
               ? "files"
-              : "overview",
+              : data.activity ? "audit" : "overview",
         ),
       );
     }
@@ -445,6 +450,8 @@
         "approved",
         "rejected",
         "completed",
+        "success",
+        "failed",
         "draft",
       ];
       var label = String(h.status || "");
@@ -457,7 +464,7 @@
       status.hidden = !key;
     }
     var footnote = document.getElementById("viewDocumentFootnote");
-    if (footnote) footnote.hidden = false;
+    if (footnote) footnote.hidden = !!data.activity;
   }
 
   function emptyState(message) {
@@ -963,7 +970,7 @@
   function renderChanges(panel, section) {
     if (section.description) panel.append(node("p", "small", section.description));
     if (!section.records.length) {
-      panel.append(emptyState(section.empty));
+      panel.append(node("p", "activity-message", section.empty));
       return;
     }
     var table = node("table", "activity-changes");
@@ -976,17 +983,101 @@
     });
     section.records.forEach(function (record) {
       var body = table.createTBody();
-      var title = node("th", "", record.record + " · " + record.operation);
+      var title = node("th", "", record.record);
+      title.append(node("span", "activity-operation", record.operation));
       title.colSpan = 3;
       title.scope = "rowgroup";
       body.insertRow().append(title);
       record.fields.forEach(function (field) {
         var label = node("th", "", field.label);
         label.scope = "row";
-        body.insertRow().append(label, node("td", "", field.old), node("td", "", field.new));
+        body.insertRow().append(label, node("td", "activity-old", field.old), node("td", "activity-new", field.new));
       });
     });
     panel.append(table);
+  }
+
+  function renderActivity(container, data) {
+    const activity = data.activity;
+    const section = (key) => data.sections.find((item) => item.key === key);
+    const facts = node("dl", "activity-facts");
+    Object.entries(section("overview").fields).forEach(([label, value]) => {
+      const pair = node("div");
+      pair.append(node("dt", "", label), node("dd", "", value));
+      facts.append(pair);
+    });
+    container.append(facts);
+    const changes = section("changes");
+    const links = node("div", "activity-links");
+    const target = activity.name || activity.label;
+    if (target && (!changes?.records.length || !changes.records.some((row) =>
+      row.record === target || row.fields.some((field) => field.new === target || field.old === target)
+    ))) links.append(node("strong", "", target));
+    for (const [caption, url] of [["User activity", activity.actorUrl], ["Record history", activity.recordUrl]]) {
+      if (!url || !safeLink(url)) continue;
+      const link = node("a", "", caption);
+      link.href = safeLink(url);
+      links.append(link);
+    }
+    container.append(links);
+    if (data.header.status === "failed") {
+      const reason = node("div", "activity-failure");
+      reason.append(node("strong", "", "Failure reason"), node("p", "", activity.reason || "No reason was recorded."));
+      container.append(reason);
+    }
+    if (changes) {
+      const heading = node("div", "activity-change-heading");
+      heading.append(node("h3", "", "Changes"));
+      if (activity.count) heading.append(node("span", "", activity.count + (activity.count === 1 ? " field" : " fields")));
+      container.append(heading);
+      renderChanges(container, changes);
+      if (activity.count > 6) {
+        const filter = node("input", "form-control form-control-sm");
+        filter.type = "search";
+        filter.placeholder = "Find a field or value";
+        filter.setAttribute("aria-label", "Search changes");
+        heading.append(filter);
+        const groups = container.querySelectorAll(".activity-changes tbody");
+        const empty = node("p", "activity-message", "No fields match this search.");
+        empty.hidden = true;
+        container.append(empty);
+        filter.addEventListener("input", () => {
+          const query = filter.value.trim().toLowerCase();
+          let matches = 0;
+          for (const group of groups) {
+            const all = group.rows[0].textContent.toLowerCase().includes(query);
+            let visible = 0;
+            for (const row of Array.from(group.rows).slice(1)) {
+              row.hidden = !all && !Array.from(row.cells).some((cell) => cell.textContent.toLowerCase().includes(query));
+              if (!row.hidden) visible++;
+            }
+            matches += visible;
+            group.hidden = !visible;
+          }
+          empty.hidden = matches > 0;
+          heading.querySelector("span").textContent = query ? matches + " of " + activity.count : activity.count + " fields";
+        });
+      }
+    }
+    const technical = node("details", "activity-technical");
+    technical.append(node("summary", "", "Technical details"), makeGrid(Object.entries(section("technical").fields)));
+    container.append(technical);
+
+    const pager = modal.querySelector(".activity-pager");
+    const rows = Array.from(document.querySelectorAll(".activity-log tr[data-event-reference]"));
+    const index = rows.findIndex((row) => row.dataset.eventReference === activity.reference);
+    if (!pager || index < 0 || rows.length < 2) return;
+    pager.hidden = false;
+    pager.querySelector("span").textContent = (index + 1) + " / " + rows.length;
+    const buttons = pager.querySelectorAll("button");
+    buttons.forEach((button, i) => {
+      const adjacent = rows[index + (i ? 1 : -1)];
+      button.disabled = !adjacent;
+      button.onclick = () => {
+        render(container, JSON.parse(adjacent.dataset.rowView));
+        (button.disabled ? buttons[1 - i] : button).focus();
+      };
+    });
   }
 
   function renderSection(panel, section) {
@@ -1095,6 +1186,10 @@
     container.replaceChildren();
     var body = modal.querySelector(".doc-modal-body");
     if (body) body.scrollTop = 0;
+    if (data.domain === "activity" && data.activity) {
+      renderActivity(container, data);
+      return;
+    }
     // Historic or partially created request payloads can contain empty nodes.
     // Discard invalid sections rather than crashing the shared View modal.
     var sections = (Array.isArray(data.sections) ? data.sections : []).filter(function (section) {

@@ -111,7 +111,7 @@ $descending = $table['dir'] === 'DESC';
                 if ($extra) $technical['Details'] = $extra;
                 $sections = [[
                     'key'=>'overview',
-                    'fields'=>['User'=>$row['actor_name'], 'IP address'=>$address, 'When'=>$stamp->format('M j, Y · g:i:s A') . ' PHT']
+                    'fields'=>['User'=>$row['actor_name'], 'IP address'=>$address, 'Recorded'=>$stamp->format('M j, Y · g:i:s A') . ' PHT']
                 ]];
                 if ($event['changes']) $sections[] = $event['changes'];
                 $sections[] = ['key'=>'technical','title'=>'Technical details','fields'=>$technical];
