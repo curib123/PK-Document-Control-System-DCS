@@ -4,21 +4,27 @@ require_once APPPATH . 'services/administration/system_information_service.php';
 
 class System_information extends MY_Controller
 {
-    public function index()
+    public function index($section = '')
     {
         $this->authenticate();
-        $this->render('System Information', 'pages/system_information/index', [
-            'sections'=>(new System_information_service())->sections(),
-            'can_edit'=>FALSE
+        if ($section === '') {
+            redirect('system-information/contact');
+            return;
+        }
+        if (!isset(System_information_service::SECTIONS[$section])) { show_404(); return; }
+        $published = (new System_information_service())->sections($section);
+        $this->render(System_information_service::SECTIONS[$section], 'pages/system_information/index', [
+            'section'=>$section,
+            'content'=>$published[$section]['content'] ?? [],
+            'updated_at'=>$published[$section]['updated_at'] ?? NULL
         ]);
     }
 
     public function manage()
     {
         $this->require_permission('*', '*');
-        $this->render('Manage System Information', 'pages/system_information/index', [
-            'sections'=>(new System_information_service())->sections(),
-            'can_edit'=>TRUE
+        $this->render('Manage System Information', 'pages/system_information/manage', [
+            'sections'=>(new System_information_service())->sections()
         ]);
     }
 

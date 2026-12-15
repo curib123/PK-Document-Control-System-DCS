@@ -1,6 +1,5 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
-require_once APPPATH . 'services/files/file_service.php';
 
 final class System_information_service
 {
@@ -29,14 +28,16 @@ final class System_information_service
 
     public function __construct()
     {
+        require_once APPPATH . 'services/files/file_service.php';
         $this->db = get_instance()->db;
         $this->files = new File_service();
     }
 
-    public function sections(): array
+    public function sections(?string $only = NULL): array
     {
         $sections = [];
-        $keys = array_map(static fn($key) => self::PREFIX . $key, array_keys(self::SECTIONS));
+        if ($only !== NULL && !isset(self::SECTIONS[$only])) return [];
+        $keys = array_map(static fn($key) => self::PREFIX . $key, $only === NULL ? array_keys(self::SECTIONS) : [$only]);
         $rows = $this->db->where_in('setting_key', $keys)->get('settings')->result_array();
         foreach ($rows as $row) {
             $section = substr($row['setting_key'], strlen(self::PREFIX));

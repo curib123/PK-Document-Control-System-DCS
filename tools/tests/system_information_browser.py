@@ -41,15 +41,21 @@ def check_information(browser, base, admin):
     manage = base + 'admin/system-information'
     guide_url = url + '/user-guide/pdf'
     guest = browser.new_context(service_workers='block')
-    for path in [url, guide_url, manage]:
+    for path in [url, url + '/about', guide_url, manage]:
         response = guest.request.get(path, max_redirects=0)
         assert response.status in (302, 303, 307) and response.headers['location'] == base + 'login', response.status
     guest.close()
-    admin.goto(url)
-    expect(admin.locator('h1')).to_have_text('System Information')
+    menu = admin.locator('#appSidebar .side-section')
+    menu.locator('summary').click()
+    expect(menu.locator('a')).to_have_text(['Contact Us', 'About Us', 'User Guide', 'DFD (Data Flow Diagram)'])
+    menu.get_by_role('link', name='Contact Us').click()
+    expect(admin).to_have_url(url + '/contact')
+    expect(admin.locator('h1')).to_have_text('Contact Us')
+    expect(admin.locator('.info-empty')).to_be_visible()
     expect(admin.locator('[id^="edit-"]')).to_have_count(0)
     admin.locator('#appSidebar a[href$="admin/system-information"]').click()
     expect(admin.locator('h1')).to_have_text('Manage System Information')
+    expect(admin.locator('#appSidebar [aria-current=page]')).to_have_text('Manage System Information')
     assert admin.request.get(guide_url).status == 404
     publish(admin, 'contact', {'contact_name': 'Records Office', 'email': 'records@example.org',
                                'phone': '555-0110', 'address': 'Main building, ground floor',
@@ -74,29 +80,48 @@ def check_information(browser, base, admin):
            SELECT 5, id FROM permissions WHERE module_key='settings' AND action_key='edit'""")
     staff = signed_in(browser, base, 'staff')
     staff.goto(url)
+    expect(staff).to_have_url(url + '/contact')
+    expect(staff.locator('#appSidebar [aria-current=page]')).to_have_text('Contact Us')
+    expect(staff.locator('.topbar-module')).to_have_text('System Information')
     expect(staff.locator('.info-fields a[href^="mailto:"]')).to_have_text('records@example.org')
     expect(staff.locator('.system-info')).to_contain_text('555-0111')
-    expect(staff.locator('.system-info')).to_contain_text('General Manager')
+    expect(staff.locator('.system-info')).not_to_contain_text('General Manager')
     expect(staff.locator('.system-info button')).to_have_count(0)
     expect(staff.locator('#appSidebar a[href$="admin/system-information"]')).to_have_count(0)
     assert staff.request.get(manage).status == 403
     assert staff.request.get(base + 'admin/audit').status == 403
-    for key in ['user-guide', 'dfd']:
+    assert staff.request.get(url + '/unknown').status == 404
+    capture(staff, 'system-info-contact')
+    menu = staff.locator('#appSidebar .side-section')
+    menu.get_by_role('link', name='About Us').click()
+    expect(staff).to_have_url(url + '/about')
+    expect(staff.locator('h1')).to_have_text('About Us')
+    expect(staff.locator('.system-info')).to_contain_text('General Manager')
+    expect(staff.locator('.system-info')).not_to_contain_text('555-0111')
+    expect(staff.locator('[id^="edit-"]')).to_have_count(0)
+    staff.set_viewport_size({'width': 390, 'height': 844})
+    capture(staff, 'system-info-mobile')
+    for key, title in [('user-guide', 'User Guide'), ('dfd', 'DFD (Data Flow Diagram)')]:
+        staff.locator('#sidebarToggle').click()
+        menu.get_by_role('link', name=title).click()
+        staff.wait_for_url(url + '/' + key, wait_until='load')
+        expect(staff.locator('h1')).to_have_text(title)
+        expect(menu.locator('[aria-current=page]')).to_have_text(title)
+        expect(staff.locator('[id^="edit-"], input[name=pdf], form[action*="system-information"]')).to_have_count(0)
+        expect(staff.locator('a[data-info-pdf]')).to_have_count(1)
+        staff.evaluate('document.fonts.ready')
+        assert staff.evaluate('document.documentElement.scrollWidth <= innerWidth')
         staff.locator(f'a[href$="/{key}/pdf"]').click()
         expect(staff.locator('.pv-page canvas')).to_be_visible(timeout=10000)
         staff.locator('.pv-close').click()
         expect(staff.locator('.pv')).to_have_count(0)
-    staff.set_viewport_size({'width': 390, 'height': 844})
-    staff.evaluate('window.scrollTo(0, 0)')
-    capture(staff, 'system-info-mobile')
-    assert staff.evaluate('document.documentElement.scrollWidth <= innerWidth')
     post(staff, url + '/contact/save', statuses=(404,), version=3, phone='555-9999')
     post(staff, manage + '/contact/save', statuses=(403,), version=3, phone='555-9999')
     post(staff, manage + '/about/save', statuses=(403,), version=2, overview='Rejected')
     post(staff, manage + '/user-guide/save', statuses=(403,), version=2, remove=1)
     post(staff, manage + '/dfd/save', statuses=(403,), version=2, files={'pdf': guide})
     assert staff.request.get(guide_url).body() == guide['buffer']
-    print('PASS staff PDF viewing, mobile layout, editor and activity permissions')
+    print('PASS four read-only sidebar pages, mobile PDF viewing and Administrator-only changes')
 
     post(admin, manage + '/contact/save', version=2, phone='555-0000')
     post(admin, manage + '/contact/save', version=3, email='bad@')
@@ -115,6 +140,9 @@ def check_information(browser, base, admin):
     assert staff.request.get(url + '/dfd/pdf').body() == dfd['buffer']
     publish(admin, 'user-guide', remove=True)
     assert staff.request.get(guide_url).status == 404
+    staff.goto(url + '/user-guide')
+    expect(staff.locator('.info-empty')).to_have_text('No PDF has been published.')
+    expect(staff.locator('[data-info-pdf]')).to_have_count(0)
     assert sql("SELECT COUNT(*) FROM files WHERE domain='system' AND status='approved'") == '1'
     print('PASS invalid content and stale saves rejected, independent replacement and removal')
 
