@@ -49,7 +49,7 @@ ROLE_CAPABILITIES = [
     ('Manage user accounts', ['users.add', 'users.edit']),
     ('Manage roles and permissions', ['roles.add', 'roles.edit']),
     ('Change approval routes (Workflow Builder)', ['workflows.edit']),
-    ('Review the internal audit trail', ['audit.view']),
+    ('Review Activity Logs', ['audit.view']),
     ('Back up and restore', ['*']),
 ]
 
@@ -109,7 +109,7 @@ SECTIONS = [
                       do=['**Document Management** opens the Hardcopy, Softcopy, Scanned and External registers.',
                           '**Document Requests** holds **My Requests** and **My Tasks**. A count shows work waiting.',
                           '**Document Control** groups assignments, approval routes and **Master Data**.',
-                          '**System Administration** covers users, roles, the audit trail and backups.'],
+                          '**System Administration** covers users, roles, Activity Logs and backups.'],
                       box=('keep', 'You only see the menu items your role allows. Ask the Administrator if '
                                    'one you need is missing.')),
                  dict(title='Use the top bar', shot='topbar', marks=['theme', 'bell', 'account'],
@@ -817,9 +817,9 @@ SECTIONS = [
                       box=('important', 'Direct disposal takes effect immediately. Normal file downloads stop.')),
              ]),
         dict(id='hard-delete', title='Permanently delete a disposed document', who='Administrator or a role with Documents › Hard Delete',
-             intro='Hard delete removes a disposed document for good. The audit trail keeps a record.',
+             intro='Hard delete removes a disposed document for good. Activity Logs keep a record.',
              start='The register with the Disposed status filter, then **Hard Delete**.',
-             result='The document no longer exists. The audit trail records the deletion.',
+             result='The document no longer exists. Activity Logs record the deletion.',
              steps=[
                  dict(title='Permanently delete a disposed document', shot='hard-delete',
                       marks=['typed', 'password', 'continue'],
@@ -877,7 +877,7 @@ SECTIONS = [
                                         'allocation unless it has its own. Access to documents is controlled separately.')),
              ]),
     ]),
-    dict(title='Administration', summary='User accounts, roles, approval routes, the audit trail and backups. '
+    dict(title='Administration', summary='User accounts, roles, approval routes, Activity Logs and backups. '
                                          'For administrators.', tasks=[
         dict(id='users', title='Add or change a user account', who='Administrator (Users: Add / Edit)',
              intro='Give each person an individual account. Set the primary role, any other roles and the appropriate leader.',
@@ -962,9 +962,9 @@ SECTIONS = [
                       box=('next', 'Check that the new version is the published default. A submitted request keeps '
                                    'its original timeline.')),
              ]),
-        dict(id='audit', title='Review the internal audit trail', who='Administrator, Internal Auditor, Document Control Officer',
-             intro='The audit trail records who did what, and when.',
-             start='**Internal Audit Trail**',
+        dict(id='audit', title='Review Activity Logs', who='Administrator, Internal Auditor, Document Control Officer',
+             intro='Activity Logs record who did what, and when.',
+             start='**Activity Logs**',
              result='You have found the recorded actions you need.',
              steps=[
                  dict(title='Find the activity', shot='audit-page', marks=['search', 'view'],

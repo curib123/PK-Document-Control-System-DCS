@@ -12,7 +12,7 @@ final class Audit_describer
         'area' => 'areas', 'specific' => 'specific areas', 'location' => 'locations',
         'subsidiary' => 'subsidiaries', 'asset' => 'assets', 'users' => 'user accounts',
         'roles' => 'roles and permissions', 'workflows' => 'approval workflows',
-        'backups' => 'backups', 'audit' => 'the audit trail',
+        'backups' => 'backups', 'admin/audit' => 'Activity Logs', 'audit' => 'Activity Logs',
         'document-assignments' => 'document assignments',
         'user-assigned-documents' => 'documents assigned to the user'
     ];
@@ -37,7 +37,7 @@ final class Audit_describer
 
     private static function area(string $slug): string
     {
-        return self::AREAS[$slug] ?? str_replace('-', ' ', $slug);
+        return self::AREAS[$slug] ?? self::AREAS[basename($slug)] ?? str_replace('-', ' ', $slug);
     }
 
     private static function sentence(string $a, array $m, array $in): string

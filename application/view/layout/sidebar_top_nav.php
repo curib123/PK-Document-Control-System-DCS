@@ -219,7 +219,7 @@ $navPage = end($navParts);
                         href="<?= site_url('admin/audit') ?>"
                     >
                         <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
-                        Internal Audit Trail
+                        Activity Logs
                     </a>
                 <?php endif; ?>
 
