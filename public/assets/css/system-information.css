@@ -59,6 +59,25 @@
 .info-description p { margin: 5px 0 0; overflow-wrap: anywhere; }
 .info-controls { gap: 8px; }
 .info-controls button { min-width: 118px; }
+.contact-directory {
+  list-style: none;
+  padding: 0 14px;
+  margin: 14px 0 0 52px;
+  max-height: 19rem;
+  overflow-y: auto;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+}
+.contact-directory li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  font-size: .88rem;
+  overflow-wrap: anywhere;
+}
+.contact-directory li + li { border-top: 1px solid var(--ui-line); }
+.contact-directory p { margin-top: 3px; }
 #info-reader:not(:empty) {
   margin-top: 18px;
   height: clamp(350px, calc(100dvh - 260px), 1200px);
@@ -72,7 +91,11 @@
 }
 #info-reader .pv-title, #info-reader .pv-hint { display: none; }
 #info-reader .pv-page-label { margin-right: auto; }
+@media (max-width: 767.98px) {
+  #edit-contact .modal-footer [name=remove] { flex-basis: 100%; }
+}
 @media (max-width: 620px) {
+  .contact-directory { margin-left: 0; }
   .info-row, .system-info header { flex-wrap: wrap; }
   .system-info header .btn { flex-basis: 100%; }
   #info-reader .pv-toolbar { justify-content: center; }

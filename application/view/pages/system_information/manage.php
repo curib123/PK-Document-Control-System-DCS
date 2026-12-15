@@ -11,14 +11,16 @@ $csrfValue = $this->security->get_csrf_hash();
         $content = $sections[$key]['content'] ?? [];
         $pdf = !isset($fields[$key]);
         $published = $content || ($key === 'about' && $has_chart);
-        $verb = !$pdf ? ($key === 'about' ? 'Edit info' : 'Edit') : ($content ? 'Manage' : 'Upload PDF');
+        $verb = $pdf ? ($content ? 'Manage' : 'Upload PDF') : ($key === 'contact' ? 'Add contact' : 'Edit info');
+        $icon = $key === 'contact' ? 'fa-plus' : ($pdf && !$content ? 'fa-upload' : 'fa-pen');
     ?>
         <article class="info-row">
-            <span class="info-icon"><i class="fa-solid <?= $pdf ? 'fa-file-pdf' : 'fa-file-lines' ?>" aria-hidden="true"></i></span>
+            <span class="info-icon"><i class="fa-solid <?= $pdf ? 'fa-file-pdf' : ($key === 'contact' ? 'fa-address-book' : 'fa-building') ?>" aria-hidden="true"></i></span>
             <div class="info-description">
                 <h2><?= html_escape($label) ?></h2>
                 <p><?php if (!$published): ?>Not published<?php else: ?>
                     <?php if ($pdf): ?><?= html_escape($content['original_name']) ?> · <?php endif; ?>
+                    <?php if ($key === 'contact'): ?><?= count($content) === 1 ? '1 contact' : count($content) . ' contacts' ?> &middot; <?php endif; ?>
                     Updated <?= date('M j, Y', strtotime($sections[$key]['updated_at'])) ?>
                 <?php endif; ?></p>
             </div>
@@ -35,19 +37,42 @@ $csrfValue = $this->security->get_csrf_hash();
                     </a>
                 <?php endif; ?>
                 <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#edit-<?= $key ?>"
-                    aria-label="<?= $pdf ? $verb : 'Edit' ?> <?= html_escape($label) ?>">
-                    <i class="fa-solid <?= $pdf && !$content ? 'fa-upload' : 'fa-pen' ?> me-1" aria-hidden="true"></i>
+                    <?php if ($key === 'contact'): ?>
+                        data-contact-id="new"
+                    <?php else: ?>
+                        aria-label="<?= $pdf ? $verb : 'Edit' ?> <?= html_escape($label) ?>"
+                    <?php endif; ?>>
+                    <i class="fa-solid <?= $icon ?> me-1" aria-hidden="true"></i>
                     <?= $verb ?>
                 </button>
             </div>
         </article>
+        <?php if ($key === 'contact' && $content): ?>
+            <ul class="contact-directory" aria-label="Published contacts">
+                <?php foreach ($content as $id=>$entry):
+                    $name = $entry['contact_name'] ?? $entry['email'] ?? $entry['phone'] ?? $entry['address'] ?? $entry['office_hours'];
+                    $details = array_diff([$entry['email'] ?? '', $entry['phone'] ?? ''], ['', $name]);
+                ?>
+                    <li>
+                        <div class="info-description">
+                            <strong><?= html_escape($name) ?></strong>
+                            <?php if ($details): ?><p><?= html_escape(implode(' · ', $details)) ?></p><?php endif; ?>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#edit-contact"
+                            data-contact-id="<?= (int) $id ?>" data-contact="<?= html_escape(json_encode($entry, JSON_THROW_ON_ERROR)) ?>"
+                            aria-label="Edit <?= html_escape($name) ?>">
+                            <i class="fa-solid fa-pen me-1" aria-hidden="true"></i> Edit
+                        </button>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
     <?php endforeach; ?>
 </section>
 
 <?php foreach ($labels as $key=>$label):
     $pdf = !isset($fields[$key]);
-    $content = $sections[$key]['content'] ?? [];
-    if ($key === 'contact') $content = reset($content) ?: [];
+    $content = $key === 'contact' ? [] : ($sections[$key]['content'] ?? []);
     $verb = !$pdf ? 'Edit' : ($content ? 'Manage' : 'Upload');
 ?>
     <div class="modal fade" id="edit-<?= $key ?>" tabindex="-1" data-bs-backdrop="static"
@@ -65,6 +90,7 @@ $csrfValue = $this->security->get_csrf_hash();
                 </div>
                 <div class="modal-body">
                     <?php if ($key === 'contact'): ?>
+                        <input type="hidden" name="contact_id" value="">
                         <p class="form-text mt-0">Anyone who opens the sign-in page can see these contact details.</p>
                     <?php endif; ?>
                     <?php if ($pdf): ?>
@@ -101,6 +127,10 @@ $csrfValue = $this->security->get_csrf_hash();
                     <?php endif; ?>
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-primary"><?= !$pdf ? 'Save changes' : ($content ? 'Replace PDF' : 'Publish PDF') ?></button>
+                    <?php if ($key === 'contact'): ?>
+                        <button type="submit" name="remove" value="1" formnovalidate hidden disabled
+                            class="btn btn-outline-danger order-md-first me-auto">Remove contact</button>
+                    <?php endif; ?>
                 </div>
             </form>
         </div>

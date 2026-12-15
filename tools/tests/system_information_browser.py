@@ -31,8 +31,11 @@ def check_reader_fit(page):
     }""", timeout=4000)
 
 
-def publish(page, section, values=None, upload=None, remove=False):
-    page.locator(f'[data-bs-target="#edit-{section}"]').click()
+def publish(page, section, values=None, upload=None, remove=False, contact_id='new'):
+    trigger = f'[data-bs-target="#edit-{section}"]'
+    if section == 'contact':
+        trigger += f'[data-contact-id="{contact_id}"]'
+    page.locator(trigger).click()
     modal = page.locator('#edit-' + section)
     for field, value in (values or {}).items():
         modal.locator(f'[name="{field}"]').fill(value)
@@ -73,7 +76,7 @@ def check_information(browser, base, admin):
                                'office_hours': 'Monday to Friday, 8 am to 5 pm'})
     login.reload()
     expect(login.locator('.login-contact a[href="tel:5550110"]')).to_have_text('555-0110')
-    publish(admin, 'contact', {'phone': '555-0111'})
+    publish(admin, 'contact', {'phone': '555-0111'}, contact_id=1)
     publish(admin, 'about', {'organization_name': 'Sample Cooperative',
                              'overview': 'Our records team maintains the document register.',
                              'organizational_structure': 'General Manager\n    Document Control\n    Operations'})

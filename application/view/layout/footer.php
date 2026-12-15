@@ -266,6 +266,9 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
 <script defer src="<?= base_url('assets/js/dashboard.js?v=' . filemtime(FCPATH . 'assets/js/dashboard.js')) ?>"></script>
 <?php endif; ?>
 <script defer src="<?= base_url('assets/js/app.js?v=' . filemtime(FCPATH . 'assets/js/app.js')) ?>"></script>
+<?php if (($content_view ?? '') === 'pages/system_information/manage'): ?>
+    <script defer src="<?= base_url('assets/js/contact-editor.js?v=' . filemtime(FCPATH . 'assets/js/contact-editor.js')) ?>"></script>
+<?php endif; ?>
 <?php if (isset($org_chart)): ?>
     <?php if (!empty($chart_admin)): ?>
         <script defer src="<?= base_url('assets/js/organization-editor.js?v=' . filemtime(FCPATH . 'assets/js/organization-editor.js')) ?>"></script>
