@@ -6,17 +6,15 @@ Inputs:  user_guide_content.py                  sections, tasks and steps (the w
          templates/user_guide_template.pptx     theme, master and layouts (no slides)
 Output:  tools/documentation/build/PK_DCS_User_Guide_Step_by_Step.pptx (a draft to review).
          With --publish it replaces docs/system-documentation/PK_DCS_User_Guide_Step_by_Step.pptx
-         and the copy in docs/. Publish only after checking the draft in PowerPoint.
+         Publish only after checking the draft in PowerPoint.
 
 The build stops when a bold UI label in the guide is not on its screenshot, when a numbered
 instruction has no marker, or when text does not fit its box (measured with the Calibri fonts).
 """
-from copy import deepcopy
 from datetime import date
 import json
 from pathlib import Path
 import re
-import shutil
 import sys
 
 from lxml import etree
@@ -36,8 +34,7 @@ import user_guide_content as content  # noqa: E402
 SHOTS = HERE / 'screenshots' / 'guide'
 TEMPLATE = HERE / 'templates' / 'user_guide_template.pptx'
 DRAFT = HERE / 'build' / 'PK_DCS_User_Guide_Step_by_Step.pptx'
-PUBLISHED = [ROOT / 'docs/system-documentation/PK_DCS_User_Guide_Step_by_Step.pptx',
-             ROOT / 'docs/PK_DCS_User_Guide_Step_by_Step.pptx']
+PUBLISHED = ROOT / 'docs/system-documentation' / DRAFT.name
 EDITION = date.today().strftime('%d %B %Y').lstrip('0')
 
 INK, RUBY, MAROON, GREY = '241B22', '99062F', '590018', '635361'
@@ -171,7 +168,7 @@ def title(slide, text, size=26):
 
 
 def pill(slide, who):
-    text = 'WHO: ' + who
+    text = 'WHO  ·  ' + who
     w = min(560, width_of(text, 9.5, True) + 30)
     shape = box(slide, 36, 503, w, 23, ROSE, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.5)
     write(slide, 36, 503, w, 23, text, 9.5, RUBY, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, fit=False)
@@ -214,7 +211,7 @@ def slide_number(slide):
     props.set('lang', 'en-US')
     props.set('sz', '900')
     fill = etree.SubElement(etree.SubElement(props, qn('a:solidFill')), qn('a:srgbClr'))
-    fill.set('val', GREY)
+    fill.set('val', PINK if slide.slide_layout.name == 'GUIDE_SECTION' else GREY)
     etree.SubElement(field, qn('a:t')).text = str(len(prs.slides))
 
 
@@ -248,10 +245,13 @@ def build_cover(plan):
     write(slide, 72, 118, 520, 150, 'Step-by-Step\nUser Guide', 56, 'FFFFFF', bold=True, fit=False)
     write(slide, 72, 282, 480, 60, content.COVER_SUBTITLE, 17, 'F6D9E0')
     x = 72
-    for label in ['Requesters', 'Approvers', 'Document Control', 'Administrators']:
+    for label, task_id in [('Requesters', 'req-overview'), ('Approvers', 'approve'),
+                           ('Document Control', 'assign'), ('Administrators', 'users')]:
         w = width_of(label, 13, True) + 34
         box(slide, x, 380, w, 30, None, PINK, MSO_SHAPE.ROUNDED_RECTANGLE, 0.5, 1)
-        write(slide, x, 380, w, 30, label, 13, 'FFFFFF', bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, fit=False)
+        chip = write(slide, x, 380, w, 30, label, 13, 'FFFFFF', bold=True, align=PP_ALIGN.CENTER,
+                     anchor=MSO_ANCHOR.MIDDLE, fit=False)
+        link(chip, tasks[task_id]['first'])
         x += w + 12
     write(slide, 72, 470, 480, 16, f'Matches the system as of {EDITION}  ·  {plan["total"]} slides', 11, 'E7C4CD', fit=False)
     for sid, left, top, width in [('overview', 585, 92, 360), ('req-register', 625, 262, 325)]:
@@ -281,8 +281,9 @@ def build_roles(plan):
     eyebrow(slide, 'Start here')
     title(slide, 'Who does what')
     write(slide, 36, 96, 888, 20, content.ROLES_INTRO, 13, GREY)
-    roles = manifest['_roles']  # Captured from the seeded database: production defaults plus migrations.
-    every = set(roles['Administrator'])
+    roles = manifest['_roles']
+    # A new permission can exist without a grant. Administrators have wildcard access.
+    every = set(manifest['_permissions'])
     rows = []
     for label, keys in content.ROLE_CAPABILITIES:
         unknown = [key for key in keys if key not in every and key != '*']
@@ -291,7 +292,8 @@ def build_roles(plan):
         # The Administrator role is a wildcard in Permission_model; '*' rows are Administrator only.
         rows.append([label] + ['✓' if role == 'Administrator' or any(key in roles.get(role, []) for key in keys)
                                else '–' for role in content.ROLE_NAMES])
-    table(slide, 36, 128, 888, ['What you can do'] + content.ROLE_NAMES, rows, [288] + [120] * 5, 9.5, center_from=1)
+    table(slide, 36, 121, 888, ['What you can do'] + content.ROLE_NAMES, rows,
+          [288, 116, 144, 115, 125, 100], 9.5, center_from=1)
     pill(slide, 'Everyone')
 
 
@@ -306,31 +308,31 @@ def build_role_tasks(plan):
         box(slide, x, 104, width, 380, PALE, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.04)
         write(slide, x + 12, 116, width - 24, 18, role, 12.5, RUBY, bold=True)
         y = 142
-        for task_id in task_ids:
+        heights = [text_height(tasks[key]['title'], 10.5, width - 24) + 2 for key in task_ids]
+        gap = min(9, (480 - y - sum(heights)) / max(1, len(task_ids) - 1))
+        if gap < 3:
+            problems.append('Role column too long: ' + role)
+        for task_id, h in zip(task_ids, heights):
             task = tasks[task_id]
-            h = text_height(task['title'], 10.5, width - 24) + 2
             shape = write(slide, x + 12, y, width - 24, h, task['title'], 10.5, INK, underline=True)
             link(shape, task['first'])
-            y += h + 7
-        if y > 480:
-            problems.append('Role column too long: ' + role)
+            y += h + gap
 
 
 CONTENTS_TOP, CONTENTS_BOTTOM, SECTION_H, TASK_H = 130, 495, 22, 17.5
 
 
-def contents_pages(entries):
-    """Split contents entries into columns that fit, two columns per slide.
-    A section heading never ends a column: it moves on with its first task."""
+def contents_pages(sections):
+    """Keep each section together, with two columns per slide."""
     columns, column, height = [], [], 0
     room = CONTENTS_BOTTOM - CONTENTS_TOP
-    for entry in entries:
-        own = SECTION_H if entry[0] == 'section' else TASK_H
-        need = own + (TASK_H if entry[0] == 'section' else 0)
-        if column and height + need > room:
+    for section in sections:
+        own = SECTION_H + len(section['tasks']) * TASK_H
+        if column and height + own > room:
             columns.append(column)
             column, height = [], 0
-        column.append(entry)
+        column.append(('section', section['title'], None))
+        column.extend(('task', task['title'], task['first']) for task in section['tasks'])
         height += own
     columns.append(column)
     return [columns[i:i + 2] for i in range(0, len(columns), 2)]
@@ -340,7 +342,7 @@ def build_contents(plan, columns, part, parts):
     slide = content_slide()
     eyebrow(slide, 'Find your task')
     title(slide, 'Contents' if part == 1 else 'Contents (continued)')
-    write(slide, 36, 96, 888, 20, 'Select a task to jump to it. Every task lists its steps and who can do it.', 13, GREY)
+    write(slide, 36, 96, 888, 20, f'Page {part} of {parts}   ·   Select a task to open it. Use the links at the bottom to return.', 13, GREY)
     for column, chunk in enumerate(columns):
         x, y = 36 + column * 456, CONTENTS_TOP
         for kind, label, target in chunk:
@@ -409,11 +411,11 @@ def build_overview(section, task):
         link(shape, step['key'])
         write(slide, 860, y + 4, 64, 14, f'slide {target_numbers[step["key"]]}', 9.5, GREY, align=PP_ALIGN.RIGHT, fit=False)
         y += gap
-    result_h = text_height('Result: ' + task['result'], 12.5, 830) + 26
+    result_h = text_height('**Result**  ' + task['result'], 12.5, 474) + 26
     top = max(y + 6, 492 - result_h)
     box(slide, 396, top, 528, result_h, 'E8F3EF', shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.12)
     number(slide, 408, top + result_h / 2 - 10, '✓', 20, fill='1A685B')
-    write(slide, 438, top + 13, 474, result_h - 20, '**Result:** ' + task['result'], 12.5, INK)
+    write(slide, 438, top + 13, 474, result_h - 20, '**Result**  ' + task['result'], 12.5, INK)
     if top + result_h > 494:
         problems.append('Overview steps too long: ' + task['title'])
     pill(slide, task['who'])
@@ -433,6 +435,7 @@ def place_screen(slide, sid, marks, area=(36, 100, 560, 392)):
     picture.line.color.rgb = rgb(LINE)
     picture.line.width = Pt(0.75)
     placed = []
+    targets = []
     for index, name in enumerate(marks, 1):
         if not name:
             continue
@@ -440,15 +443,21 @@ def place_screen(slide, sid, marks, area=(36, 100, 560, 392)):
             problems.append(f'{sid}: marker "{name}" was not captured')
             continue
         m = shot['marks'][name]
+        if m in targets:
+            problems.append(f'{sid}: "{name}" repeats another instruction’s marker')
+        targets.append(m)
         bx, by = x + m['x'] * scale - 2, y + m['y'] * scale - 2
         bw, bh = m['width'] * scale + 4, m['height'] * scale + 4
         box(slide, bx, by, bw, bh, None, RUBY, MSO_SHAPE.ROUNDED_RECTANGLE, 0.15, 1.5)
-        cx, cy = bx - 9, by - 9
-        cx = min(max(cx, x - 6), x + w - 12)
-        cy = min(max(cy, y - 6), y + h - 12)
-        for px, py in placed:  # Keep markers from covering each other.
-            if abs(px - cx) < 18 and abs(py - cy) < 18:
-                cx = px + 20 if px + 38 < x + w else px - 20
+        # Keep the number clear of the label, even on short adjacent buttons.
+        positions = [(bx - 15, by - 15), (bx + bw - 3, by - 15), (bx - 15, by + bh - 3),
+                     (bx + bw - 3, by + bh - 3), (bx + bw / 2 - 9, by - 18)]
+        for cx, cy in positions:
+            cx, cy = max(ax - 14, min(cx, ax + aw - 4)), max(ay - 12, min(cy, ay + ah - 16))
+            if all(abs(px - cx) >= 18 or abs(py - cy) >= 18 for px, py in placed):
+                break
+        else:
+            problems.append(f'{sid}: overlapping markers at {name}')
         placed.append((cx, cy))
         number(slide, cx, cy, index, 18, RUBY, 'FFFFFF', 'FFFFFF')
     return y + h
@@ -467,6 +476,8 @@ def build_step(section, task, step, index):
                            RUBY if dot <= index else 'D9CED5')
             if not current:
                 link(shape, task['steps'][dot - 1]['key'])
+                # The numeral is a separate text box drawn over the circle.
+                link(slide.shapes[-1], task['steps'][dot - 1]['key'])
     else:
         eyebrow(slide, f'{section["title"]}  ·  {task["kind_label"] if task.get("kind_label") else "Task"}')
     title(slide, step['title'] if total > 1 else task['title'])
@@ -588,12 +599,7 @@ def plan_slides():
             for step in task['steps']:
                 order.append(('step', step['key']))
     # Contents entries link to each task's first slide (its overview, or its only step).
-    entries = []
-    for section in content.SECTIONS:
-        entries.append(('section', section['title'], None))
-        for task in section['tasks']:
-            entries.append(('task', task['title'], task['first']))
-    pages = contents_pages(entries)
+    pages = contents_pages(content.SECTIONS)
     order = [('cover', None), ('cards', None), ('roles', None), ('role-tasks', None)] + \
             [('contents', part) for part in range(1, len(pages) + 1)] + order
     numbers = {}
@@ -609,6 +615,10 @@ def main():
     problems, pending_links = [], []
     tasks = {task['id']: task for section in content.SECTIONS for task in section['tasks']}
     order, contents, target_numbers = plan_slides()
+    instructions = ' '.join(item for task in tasks.values() for step in task.get('steps', []) for item in step['do'])
+    for action in manifest['_request_actions'].values():
+        if action not in instructions:
+            problems.append(f'Missing request action: {action}')
     for task in tasks.values():
         for step in task.get('steps', []):
             if step.get('shot') and step['shot'] not in manifest:
@@ -617,6 +627,11 @@ def main():
         raise SystemExit('\n'.join(['Cannot build:'] + problems))
     prs = Presentation(str(TEMPLATE))
     layouts = {layout.name: layout for layout in prs.slide_layouts}
+    # The navigation links occupy the former static footer. Keep the shared template unchanged.
+    for shape in layouts['GUIDE_CONTENT'].shapes:
+        if shape.has_text_frame and 'Step-by-Step User Guide' in shape.text:
+            shape._element.getparent().remove(shape._element)
+            break
     plan = {'total': len(order)}
     sections = {index: section for index, section in enumerate(content.SECTIONS, 1)}
     slides_by_key = {}
@@ -649,6 +664,23 @@ def main():
             section = next(s for s in content.SECTIONS if task in s['tasks'])
             build_step(section, task, task['steps'][int(step_index) - 1], int(step_index))
             slides_by_key[key] = prs.slides[-1]
+    # Return links keep a reader oriented when jumping among the task and reference pages.
+    index_slides = [prs.slides[i] for i, (kind, _) in enumerate(order) if kind == 'contents']
+    for slide, (kind, key) in zip(prs.slides, order):
+        if kind == 'cover':
+            continue
+        links = [('By role', prs.slides[3])] if kind != 'role-tasks' else []
+        links += [('Contents ' + str(n), page) for n, page in enumerate(index_slides, 1)
+                  if page.slide_id != slide.slide_id]
+        if kind == 'step' and key.partition('#')[0] in slides_by_key:
+            links.insert(0, ('Task overview', slides_by_key[key.partition('#')[0]]))
+        right = 876
+        for label, page in reversed(links):
+            width = width_of(label, 10, True) + 8
+            shape = write(slide, right - width, 503, width, 23, label, 10, PINK if kind == 'section' else RUBY,
+                          bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, underline=True)
+            shape.click_action.target_slide = page
+            right -= width + 10
     for shape, target in pending_links:
         shape.click_action.target_slide = slides_by_key[target]
     assert len(prs.slides) == plan['total'], (len(prs.slides), plan['total'])
@@ -657,14 +689,12 @@ def main():
     prs.core_properties.title = 'PK DCS Step-by-Step User Guide'
     prs.core_properties.subject = 'Step-by-step user guide for the PK Document Control System, ' + EDITION
     prs.core_properties.author = 'PK Document Control System'
-    outputs = PUBLISHED if '--publish' in sys.argv[1:] else [DRAFT]
-    outputs[0].parent.mkdir(parents=True, exist_ok=True)
-    pending = outputs[0].with_suffix('.pptx.pending')
+    output = PUBLISHED if '--publish' in sys.argv[1:] else DRAFT
+    output.parent.mkdir(parents=True, exist_ok=True)
+    pending = output.with_suffix('.pptx.pending')
     prs.save(str(pending))
-    for output in outputs:
-        shutil.copyfile(pending, output)
-    pending.unlink()
-    print(f'Saved {len(prs.slides)} slides to ' + ', '.join(str(o.relative_to(ROOT)) for o in outputs))
+    pending.replace(output)
+    print(f'Saved {len(prs.slides)} slides to {output.relative_to(ROOT)}')
 
 
 if __name__ == '__main__':
