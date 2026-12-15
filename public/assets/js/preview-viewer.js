@@ -1,5 +1,6 @@
 /*
- * Fullscreen file viewer with mouse pan and zoom.
+ * File viewer with mouse pan and zoom. System Information starts in the page
+ * and uses the same PDF and reading position when switching to fullscreen.
  *
  * Opened from the Fullscreen button of a file preview in View Details.
  *   Scroll wheel / trackpad pinch: zoom in and out at the pointer
@@ -76,11 +77,9 @@
       (options.opener && options.opener.closest(".modal")) || document.body;
     var closed = false;
     var inFullscreen = false;
+    var embedded = false;
 
     var overlay = el("div", "pv");
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-label", "Fullscreen view of " + (options.title || "file"));
     overlay.tabIndex = -1;
 
     var toolbar = el("div", "pv-toolbar");
@@ -127,6 +126,9 @@
 
     function apply() {
       frame = 0;
+      // During a layout change the stage can disappear for a frame. Clamping
+      // against a zero-size box would pan a fitted page out of view.
+      if (!stage.clientWidth || !stage.clientHeight) return;
       constrain();
       layer.style.transform =
         "translate(" + state.x + "px," + state.y + "px) scale(" + state.scale + ")";
@@ -318,8 +320,17 @@
     stage.addEventListener(
       "wheel",
       function (event) {
-        event.preventDefault();
         var unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 120 : 1;
+        if (embedded && !event.ctrlKey && !event.metaKey) {
+          // Let the surrounding page scroll when the reader reaches either end.
+          var bottom = Math.min(12, stage.clientHeight - state.height * state.scale - 12);
+          var y = clamp(state.y - event.deltaY * unit, bottom, 12);
+          if (y === state.y) return;
+          event.preventDefault();
+          moveBy(0, y - state.y);
+          return;
+        }
+        event.preventDefault();
         var point = localPoint(event);
         zoomAt(Math.exp(-event.deltaY * unit * (event.ctrlKey ? 0.01 : 0.0015)), point.x, point.y);
       },
@@ -373,6 +384,7 @@
       var key = event.key;
       var box = stageSize();
       if (key === "Escape") {
+        if (embedded) return;
         event.preventDefault();
         event.stopPropagation();
         shutdown();
@@ -400,26 +412,40 @@
     close.addEventListener("click", function () { shutdown(); });
 
     function onResize() {
+      if (options.container && state.width && stage.clientWidth > 24) {
+        var fitScale = (stage.clientWidth - 24) / state.width;
+        var ratio = fitScale / state.fitScale;
+        state.scale *= ratio;
+        state.x = 12 + (state.x - 12) * ratio;
+        state.y = 12 + (state.y - 12) * ratio;
+        state.fitScale = fitScale;
+      }
       schedule();
     }
     function onFullscreenChange() {
       var active = document.fullscreenElement || document.webkitFullscreenElement;
       if (active === overlay) inFullscreen = true;
-      else if (inFullscreen) finish();
+      else if (inFullscreen) leaveFullscreen();
     }
 
-    // Leaving fullscreen with Esc or the Close button always ends the viewer.
+    function leaveFullscreen() {
+      inFullscreen = false;
+      if (!options.container) return finish();
+      mount(true);
+      options.opener.focus({ preventScroll: true });
+    }
+
     function shutdown() {
       var active = document.fullscreenElement || document.webkitFullscreenElement;
       if (active === overlay) {
         var exit = document.exitFullscreen || document.webkitExitFullscreen;
         try {
           var request = exit.call(document);
-          if (request && request.catch) request.catch(finish);
+          if (request && request.catch) request.catch(leaveFullscreen);
         } catch (error) {
-          finish();
+          leaveFullscreen();
         }
-      } else finish();
+      } else leaveFullscreen();
     }
 
     function finish() {
@@ -442,17 +468,33 @@
     document.addEventListener("fullscreenchange", onFullscreenChange);
     document.addEventListener("webkitfullscreenchange", onFullscreenChange);
 
-    host.append(overlay);
-    var request = overlay.requestFullscreen || overlay.webkitRequestFullscreen;
-    if (request) {
-      try {
-        var promise = request.call(overlay);
-        if (promise && promise.catch) promise.catch(function () {});
-      } catch (error) {
-        /* The overlay still covers the page when fullscreen is blocked. */
-      }
+    function mount(inPage) {
+      embedded = inPage;
+      close.hidden = embedded;
+      overlay.setAttribute("role", embedded ? "region" : "dialog");
+      if (embedded) overlay.removeAttribute("aria-modal");
+      else overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-label", (embedded ? "" : "Fullscreen view of ") + (options.title || "file"));
+      (embedded ? options.container : host).append(overlay);
+      if (state.width) onResize();
     }
-    stage.focus({ preventScroll: true });
+
+    function fullscreen() {
+      mount(false);
+      var request = overlay.requestFullscreen || overlay.webkitRequestFullscreen;
+      if (request) {
+        try {
+          var promise = request.call(overlay);
+          if (promise && promise.catch) promise.catch(function () {});
+        } catch (error) {
+          /* The overlay still covers the page when fullscreen is blocked. */
+        }
+      }
+      stage.focus({ preventScroll: true });
+    }
+
+    if (options.container) mount(true);
+    else fullscreen();
 
     var loading = kind === "pdf" ? buildPdf(options.url) : buildImage(options.url);
     loading.catch(function () {
@@ -466,22 +508,31 @@
       }
     });
 
-    return { close: shutdown };
+    return { close: shutdown, fullscreen: fullscreen };
   }
 
   window.PKPreviewViewer = { open: open };
 
   document.querySelectorAll("a[data-info-pdf]").forEach(function (link) {
-    link.addEventListener("click", function (event) {
+    var container = document.getElementById(link.getAttribute("aria-controls"));
+    if (!container) return;
+    var viewer = open({
+      kind: "pdf",
+      url: link.href,
+      title: link.dataset.infoPdf,
+      opener: link,
+      container: container,
+      onFail: function () {
+        link.removeEventListener("click", expand);
+        link.textContent = "Open PDF";
+        link.removeAttribute("aria-controls");
+      },
+    });
+    function expand(event) {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      open({
-        kind: "pdf",
-        url: link.href,
-        title: link.dataset.infoPdf,
-        opener: link,
-        onFail: function () { window.location.assign(link.href); },
-      });
-    });
+      viewer.fullscreen();
+    }
+    link.addEventListener("click", expand);
   });
 })();

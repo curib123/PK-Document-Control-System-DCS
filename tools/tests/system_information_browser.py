@@ -22,6 +22,15 @@ def pdf(title, compressed=False):
                 'buffer': document.tobytes(use_objstms=int(compressed))}
 
 
+def check_reader_fit(page):
+    page.wait_for_function("""() => {
+        const frame = document.querySelector('#info-reader .pv-stage')?.getBoundingClientRect();
+        const sheet = document.querySelector('#info-reader canvas')?.getBoundingClientRect();
+        return frame && sheet && Math.abs(sheet.left - frame.left - 12) < 1
+            && Math.abs(frame.right - sheet.right - 12) < 1;
+    }""", timeout=4000)
+
+
 def publish(page, section, values=None, upload=None, remove=False):
     page.locator(f'[data-bs-target="#edit-{section}"]').click()
     modal = page.locator('#edit-' + section)
@@ -79,6 +88,8 @@ def check_information(browser, base, admin):
     sql("""INSERT IGNORE INTO role_permissions (role_id, permission_id)
            SELECT 5, id FROM permissions WHERE module_key='settings' AND action_key='edit'""")
     staff = signed_in(browser, base, 'staff')
+    staff_errors = []
+    staff.on('pageerror', lambda error: staff_errors.append(str(error)))
     staff.goto(url)
     expect(staff).to_have_url(url + '/contact')
     expect(staff.locator('#appSidebar [aria-current=page]')).to_have_text('Contact Us')
@@ -101,6 +112,8 @@ def check_information(browser, base, admin):
     expect(staff.locator('[id^="edit-"]')).to_have_count(0)
     staff.set_viewport_size({'width': 390, 'height': 844})
     capture(staff, 'system-info-mobile')
+    opened = []
+    staff.on('request', lambda request: opened.append(request.url) if request.url.endswith('/pdf') else None)
     for key, title in [('user-guide', 'User Guide'), ('dfd', 'DFD (Data Flow Diagram)')]:
         staff.locator('#sidebarToggle').click()
         menu.get_by_role('link', name=title).click()
@@ -110,11 +123,20 @@ def check_information(browser, base, admin):
         expect(staff.locator('[id^="edit-"], input[name=pdf], form[action*="system-information"]')).to_have_count(0)
         expect(staff.locator('a[data-info-pdf]')).to_have_count(1)
         staff.evaluate('document.fonts.ready')
+        reader = staff.locator('#info-reader .pv')
+        expect(reader.locator('.pv-page canvas')).to_be_visible(timeout=10000)
+        expect(reader.locator('.pv-close')).to_be_hidden()
+        expect(reader).to_have_attribute('role', 'region')
+        capture(staff, 'system-info-' + key)
+        check_reader_fit(staff)
         assert staff.evaluate('document.documentElement.scrollWidth <= innerWidth')
         staff.locator(f'a[href$="/{key}/pdf"]').click()
-        expect(staff.locator('.pv-page canvas')).to_be_visible(timeout=10000)
+        expect(staff.locator('.pv[role=dialog] .pv-page canvas')).to_be_visible()
         staff.locator('.pv-close').click()
-        expect(staff.locator('.pv')).to_have_count(0)
+        expect(reader.locator('.pv-page canvas')).to_be_visible()
+        check_reader_fit(staff)
+        assert opened.count(url + '/' + key + '/pdf') == 1
+    assert not staff_errors, staff_errors
     post(staff, url + '/contact/save', statuses=(404,), version=3, phone='555-9999')
     post(staff, manage + '/contact/save', statuses=(403,), version=3, phone='555-9999')
     post(staff, manage + '/about/save', statuses=(403,), version=2, overview='Rejected')
@@ -138,6 +160,12 @@ def check_information(browser, base, admin):
     publish(admin, 'user-guide', upload=revised)
     assert staff.request.get(guide_url).body() == revised['buffer']
     assert staff.request.get(url + '/dfd/pdf').body() == dfd['buffer']
+    admin.locator('.info-row a[href$="/user-guide"]').click()
+    expect(admin.locator('#info-reader .pv-page canvas')).to_be_visible(timeout=10000)
+    expect(admin.locator('.info-description')).to_contain_text('Guide revision.pdf')
+    capture(admin, 'system-info-guide-desktop')
+    check_reader_fit(admin)
+    admin.go_back()
     publish(admin, 'user-guide', remove=True)
     assert staff.request.get(guide_url).status == 404
     staff.goto(url + '/user-guide')

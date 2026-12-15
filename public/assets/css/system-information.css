@@ -59,8 +59,27 @@
 .info-description p { margin: 5px 0 0; overflow-wrap: anywhere; }
 .info-controls { gap: 8px; }
 .info-controls button { min-width: 118px; }
+#info-reader:not(:empty) {
+  margin-top: 18px;
+  height: clamp(350px, calc(100dvh - 260px), 1200px);
+}
+#info-reader .pv {
+  position: relative;
+  height: 100%;
+  z-index: auto;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#info-reader .pv-title, #info-reader .pv-hint { display: none; }
+#info-reader .pv-page-label { margin-right: auto; }
 @media (max-width: 620px) {
   .info-row, .system-info header { flex-wrap: wrap; }
+  .system-info header .btn { flex-basis: 100%; }
+  #info-reader .pv-toolbar { justify-content: center; }
+  #info-reader .pv-page-label { display: block; }
   .info-controls { flex-basis: 100%; }
   .info-controls .btn { flex: 1; }
+}
+@media (max-width: 389px) {
+  #info-reader .pv-page-label { display: none; }
 }

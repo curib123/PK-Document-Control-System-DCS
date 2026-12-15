@@ -15,8 +15,8 @@ $fields = System_information_service::FIELDS[$section] ?? [];
         </div>
         <?php if (!$fields && $content): ?>
             <a class="btn btn-primary btn-sm" href="<?= site_url('system-information/' . $section . '/pdf') ?>"
-                data-info-pdf="<?= html_escape($title) ?>" aria-label="View <?= html_escape($title) ?> PDF">
-                <i class="fa-regular fa-eye me-1" aria-hidden="true"></i> View PDF
+                data-info-pdf="<?= html_escape($title) ?>" aria-controls="info-reader">
+                <i class="fa-solid fa-expand me-1" aria-hidden="true"></i> Fullscreen
             </a>
         <?php endif; ?>
     </header>
@@ -39,5 +39,7 @@ $fields = System_information_service::FIELDS[$section] ?? [];
                 </div>
             <?php endforeach; ?>
         </dl>
+    <?php else: ?>
+        <div id="info-reader"></div>
     <?php endif; ?>
 </article>
