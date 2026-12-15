@@ -25,7 +25,7 @@ final class Audit_changes
             $new = $after[$key] ?? [];
             if (!is_array($old) || !is_array($new)) continue;
             if (!empty($metadata['truncated']) && (!$old || !$new)) continue;
-            [$table, $id] = array_pad(explode(':', (string) $key, 2), 2, '');
+            $table = explode(':', (string) $key, 2)[0];
             $allowed = $table === 'request_details' ? Audit_context::PROPOSAL : Audit_context::FIELDS;
             if ($table === 'organization_member')
                 $allowed = ['name','job_title','department','reports_to','sort_order','profile_image'];
@@ -48,7 +48,8 @@ final class Audit_changes
             }
             if (!$fields) continue;
             $section['records'][] = [
-                'record'=>self::label($table) . ($id === '' ? '' : ' #' . $id),
+                'key'=>(string) $key,
+                'record'=>self::record_label((string) $key),
                 'operation'=>!$old ? 'Added' : (!$new ? 'Removed' : 'Updated'),
                 'fields'=>$fields
             ];
@@ -57,9 +58,23 @@ final class Audit_changes
         return $section;
     }
 
+    public static function record_label(string $key): string
+    {
+        [$table, $id] = array_pad(explode(':', $key, 2), 2, '');
+        $label = [
+            'specifics'=>'Specific location', 'assets'=>'Asset', 'areas'=>'Area', 'locations'=>'Location',
+            'users'=>'User', 'roles'=>'Role', 'requests'=>'Request', 'files'=>'File',
+            'hardcopy_documents'=>'Hardcopy', 'softcopy_documents'=>'Softcopy',
+            'external_documents'=>'External document', 'scanned_documents'=>'Scanned document',
+            'organization_member'=>'Organization member', 'system_information_contact'=>'Contact',
+            'system_information_about'=>'About Us', 'system_information_user_guide'=>'User Guide',
+            'system_information_dfd'=>'DFD'
+        ][$table] ?? self::label($table);
+        return $label . ($id === '' ? '' : ' #' . $id);
+    }
+
     private static function label(string $name): string
     {
-        if ($name === 'system_information_dfd') return 'System Information DFD';
         if ($name === 'original_name') return 'File name';
         if ($name === 'size') return 'Size in bytes';
         return preg_replace('/\bId\b/', 'ID', ucwords(str_replace('_', ' ', $name)));

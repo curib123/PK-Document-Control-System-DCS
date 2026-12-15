@@ -1,101 +1,134 @@
 <?php
-/** Turns a raw audit entry into one plain sentence for non-technical reviewers (internal audit). */
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+require_once __DIR__ . '/audit_changes.php';
+
+/** Use the recorded snapshots, never the current state of an affected document. */
 final class Audit_describer
 {
-    private const AREAS = [
-        'softcopy' => 'softcopy (electronic) documents', 'hardcopy' => 'hardcopy (paper) documents',
-        'external' => 'external documents', 'hardcopy-transfer' => 'hardcopy transfers',
-        'hardcopy-disposal' => 'hardcopy disposals', 'document-assign' => 'document assignments',
-        'access-grant' => 'access requests', 'dashboard' => 'the dashboard',
-        'softcopy-categories' => 'softcopy categories', 'external-categories' => 'external categories',
-        'scanned-categories' => 'scanned category folders and user allocations',
-        'area' => 'areas', 'specific' => 'specific areas', 'location' => 'locations',
-        'subsidiary' => 'subsidiaries', 'asset' => 'assets', 'users' => 'user accounts',
-        'roles' => 'roles and permissions', 'workflows' => 'approval workflows',
-        'backups' => 'backups', 'admin/audit' => 'Activity Logs', 'audit' => 'Activity Logs',
-        'document-assignments' => 'document assignments', 'system-information' => 'System Information',
-        'admin/system-information' => 'managing System Information',
-        'admin/system-information/organization' => 'managing the organizational chart',
-        'user-guide' => 'User Guide', 'dfd' => 'Data Flow Diagram', 'contact' => 'Contact Us', 'about' => 'About Us',
-        'user-assigned-documents' => 'documents assigned to the user'
+    public const TYPES = [
+        '' => 'All activity types', 'changes' => 'With field changes', 'actions' => 'Exclude page views',
+        'views' => 'Page views', 'auth' => 'Sign-in and security', 'requests' => 'Requests and approvals',
+        'documents' => 'Documents', 'files' => 'File access', 'places' => 'Places and categories',
+        'system' => 'System Information', 'admin' => 'Administration', 'other' => 'Other activity'
     ];
-    private const DECISIONS = ['approved' => 'approved', 'rejected' => 'rejected', 'returned' => 'returned for correction'];
 
-    public static function describe(array $e, string $who): string
-    {
-        $action = trim((string) $e['action'], '/');
-        $failed = ($e['status'] ?? '') !== 'success';
-        $meta = is_array($e['metadata'] ?? NULL) ? $e['metadata'] : [];
-        $input = is_array($meta['input'] ?? NULL) ? $meta['input'] : [];
-        $body = self::sentence($action, $meta, $input);
-        if ($failed && strpos($body, 'PERMANENTLY DELETED') === 0)
-            $body = 'tried to permanently delete' . substr($body, strlen('PERMANENTLY DELETED'));
-        $text = ($who === '' ? ucfirst($body) : $who . ' ' . $body) . '.';
-        if ($failed && $action !== 'auth/login')
-            $text .= ' This did NOT go through' . (!empty($meta['reason']) ? ': ' . rtrim((string) $meta['reason'], '.') : ' (it was refused or had an error)') . '.';
-        if ($failed && $action === 'auth/login')
-            $text = 'Someone tried to sign in but failed (wrong username or password).';
-        return $text;
-    }
+    private const AREAS = [
+        'softcopy'=>'Softcopy', 'hardcopy'=>'Hardcopy', 'external'=>'External', 'scanned'=>'Scanned',
+        'hardcopy-transfer'=>'Hardcopy transfer', 'hardcopy-disposal'=>'Disposal',
+        'document-assign'=>'Document assignment', 'access-grant'=>'Document access',
+        'dashboard'=>'Dashboard', 'my-requests'=>'My Requests', 'my-tasks'=>'My Tasks',
+        'softcopy-categories'=>'Softcopy category', 'external-categories'=>'External category',
+        'scanned-categories'=>'Scanned category', 'area'=>'Area', 'specific'=>'Specific location',
+        'location'=>'Location', 'subsidiary'=>'Subsidiary', 'asset'=>'Asset', 'users'=>'User account',
+        'roles'=>'Role', 'workflows'=>'Approval workflow', 'backups'=>'Backups', 'audit'=>'Activity Logs',
+        'document-assignments'=>'Document assignments', 'system-information'=>'System Information',
+        'admin/system-information'=>'Manage System Information', 'organization'=>'Organizational structure',
+        'user-guide'=>'User Guide', 'dfd'=>'DFD', 'contact'=>'Contact Us', 'about'=>'About Us',
+        'user-assigned-documents'=>'Assigned documents'
+    ];
 
     private static function area(string $slug): string
     {
-        return self::AREAS[$slug] ?? self::AREAS[basename($slug)] ?? str_replace('-', ' ', $slug);
+        $label = self::AREAS[$slug] ?? self::AREAS[basename($slug)] ??
+            ucfirst(str_replace(['-', '_', '/'], ' ', $slug));
+        if (str_starts_with($slug, 'documents/')) $label .= ' documents';
+        if (str_starts_with($slug, 'my-requests/')) $label .= ' requests';
+        if (str_starts_with($slug, 'my-tasks/')) $label .= ' tasks';
+        return $label;
     }
 
-    private static function sentence(string $a, array $m, array $in): string
+    public static function type(string $action): string
     {
-        $title = !empty($m['title']) ? ' "' . $m['title'] . '"' : '';
-        if ($a === 'auth/login') return 'signed in to the system';
-        if ($a === 'auth/logout') return 'signed out of the system';
-        if ($a === 'change-password') return 'changed an account password';
-        if (preg_match('#^(?:admin/)?system-information/([a-z-]+)/save$#', $a, $x))
-            return 'updated ' . self::area($x[1]) . ' in System Information';
-        if (preg_match('#^system-information/([a-z-]+)/pdf$#', $a, $x))
-            return 'opened the ' . self::area($x[1]) . ' PDF';
-        if (strpos($a, 'view/') === 0) return 'opened the page for ' . self::area(substr($a, 5) ?: 'home');
-        if (preg_match('#^documents/(\w+)/hard-delete$#', $a, $x))
-            return 'PERMANENTLY DELETED a disposed ' . $x[1] . ' document' . $title .
-                (!empty($m['deleted_file_count']) ? ' and ' . $m['deleted_file_count'] . ' file(s)' : '');
-        if (preg_match('#^documents/(\w+)/dispose$#', $a, $x)) return 'disposed of a ' . $x[1] . ' document';
-        if (preg_match('#^documents/(\w+)/direct$#', $a, $x)) return 'saved a ' . $x[1] . ' document directly (without a request)';
-        if (preg_match('#^documents/(\w+)/save$#', $a, $x)) return 'added or updated a ' . $x[1] . ' document record';
-        if (preg_match('#^my-tasks/([\w-]+)/decide$#', $a, $x))
-            return (self::DECISIONS[$in['decision'] ?? ''] ?? 'acted on') . ' a ' . str_replace('-', ' ', $x[1]) . ' request in their approval tasks';
-        if (preg_match('#^my-requests/([\w-]+)/(?:save-and-)?submit$#', $a, $x)) return 'submitted a ' . str_replace('-', ' ', $x[1]) . ' request for approval';
-        if (preg_match('#^my-requests/([\w-]+)/save$#', $a, $x)) return 'saved a draft ' . str_replace('-', ' ', $x[1]) . ' request';
-        if (preg_match('#^my-requests/([\w-]+)/delete$#', $a, $x)) return 'deleted a cancelled draft ' . str_replace('-', ' ', $x[1]) . ' request';
-        if (preg_match('#^my-requests/([\w-]+)/cancel$#', $a, $x)) return 'cancelled a ' . str_replace('-', ' ', $x[1]) . ' request';
-        if (preg_match('#^places/([\w-]+)/save$#', $a, $x)) return 'added or changed an item in ' . self::area($x[1]);
-        if (preg_match('#^places/([\w-]+)/deactivate$#', $a, $x)) return 'deactivated an item in ' . self::area($x[1]);
+        if (str_contains($action, 'system-information/') && !str_starts_with($action, 'view/')) return 'system';
+        return match (explode('/', $action)[0]) {
+            'view' => 'views',
+            'auth', 'change-password' => 'auth',
+            'my-requests', 'my-tasks' => 'requests',
+            'documents' => 'documents',
+            'files' => 'files',
+            'places' => 'places',
+            'admin', 'hardcopy_location_bulk_assigned', 'softcopy_category_bulk_assigned' => 'admin',
+            default => 'other'
+        };
+    }
+
+    private static function title(string $action, array $meta, string $operation, bool $failed): string
+    {
+        if (str_starts_with($action, 'view/')) return 'Viewed ' . self::area(substr($action, 5) ?: 'home');
+        $verb = $failed ? 'Save' : ($operation ?: 'Saved');
+        if (preg_match('#^(?:admin/)?system-information/([a-z-]+)/save$#', $action, $x))
+            return $verb . ' ' . ($x[1] === 'contact' ? 'contact' : self::area($x[1]));
+        if (preg_match('#^system-information/([a-z-]+)/pdf$#', $action, $x))
+            return 'Opened ' . self::area($x[1]) . ' PDF';
+        if (preg_match('#^documents/(\w+)/(hard-delete|dispose|direct|save)$#', $action, $x)) {
+            $verb = ['hard-delete'=>'Permanently deleted', 'dispose'=>'Disposed of'][$x[2]] ?? $verb;
+            return $verb . ' ' . $x[1] . ' document' . ($x[2] === 'direct' ? ' directly' : '');
+        }
+        if (preg_match('#^my-(?:tasks|requests)/([\w-]+)/(decide|submit|save-and-submit|save|delete|cancel)$#', $action, $x)) {
+            $decision = $meta['input']['decision'] ?? '';
+            $verbs = ['approved'=>'Approved', 'rejected'=>'Rejected', 'returned'=>'Returned'];
+            $requestVerb = [
+                'decide'=>is_string($decision) ? ($verbs[$decision] ?? 'Reviewed') : 'Reviewed',
+                'submit'=>'Submitted', 'save-and-submit'=>'Submitted', 'save'=>'Saved draft',
+                'delete'=>'Deleted draft', 'cancel'=>'Cancelled'
+            ][$x[2]];
+            return $requestVerb . ' ' . strtolower(self::area($x[1])) . ' request';
+        }
+        if (preg_match('#^places/([\w-]+)/(save|deactivate)$#', $action, $x))
+            return ($x[2] === 'deactivate' ? 'Deactivated' : $verb) . ' ' . strtolower(self::area($x[1]));
         $map = [
-            'admin/system-information/organization/add' => 'added an organizational member',
-            'admin/system-information/organization/edit' => 'edited an organizational member',
-            'admin/system-information/organization/move' => 'moved a member in the organizational chart',
-            'admin/system-information/organization/remove' => 'removed an organizational member',
-            'files/preview' => 'previewed a document file', 'files/preview-content' => 'previewed a document file',
-            'files/review' => 'viewed a file attached to a request',
-            'files/review-content' => 'opened a request file in an office app',
-            'files/review-open' => 'opened a request file for review',
-            'files/review-download' => 'downloaded a file attached to a request',
-            'files/review-download-pdf' => 'downloaded the PDF copy of a request file',
-            'files/download' => 'downloaded a document file',
-            'files/revision-template' => 'downloaded a revision template',
-            'files/download-pdf' => 'downloaded the PDF copy of a document file',
-            'files/download-external' => 'downloaded an external document file',
-            'files/print' => 'opened a document file for printing', 'files/print-content' => 'printed a document file',
-            'admin/users/save' => 'created or changed a user account',
-            'admin/roles/save' => 'created or changed a role and its permissions',
-            'admin/workflows/clone' => 'made a new draft copy of an approval workflow',
-            'admin/workflows/publish' => 'published an approval workflow (it now applies to new requests)',
-            'admin/workflows/step/save' => 'changed an approval step in a workflow',
-            'admin/workflows/step/move' => 'changed the order of approval steps in a workflow',
-            'admin/backups/cleanup' => 'cleaned up old backups',
-            'admin/backups/restore' => 'RESTORED the system from a backup (replaces current data)',
-            'admin/document-assignments/location' => 'assigned documents of a location to a user',
-            'hardcopy_location_bulk_assigned' => 'assigned all documents of a location to a user',
-            'softcopy_category_bulk_assigned' => 'assigned documents in a category and its subcategories to a user'
+            'auth/login'=>'Signed in', 'auth/logout'=>'Signed out', 'change-password'=>'Changed password',
+            'admin/system-information/organization/add'=>'Added organization member',
+            'admin/system-information/organization/edit'=>'Edited organization member',
+            'admin/system-information/organization/move'=>'Moved organization member',
+            'admin/system-information/organization/remove'=>'Removed organization member',
+            'files/preview'=>'Previewed document', 'files/preview-content'=>'Previewed document',
+            'files/review'=>'Viewed request file', 'files/review-content'=>'Opened request file in Office',
+            'files/review-open'=>'Opened request file', 'files/review-download'=>'Downloaded request file',
+            'files/review-download-pdf'=>'Downloaded request PDF', 'files/download'=>'Downloaded document',
+            'files/revision-template'=>'Downloaded revision template', 'files/download-pdf'=>'Downloaded PDF',
+            'files/download-external'=>'Downloaded external document', 'files/print'=>'Opened print preview',
+            'files/print-content'=>'Printed document', 'admin/users/save'=>$verb . ' user account',
+            'admin/roles/save'=>$verb . ' role', 'admin/workflows/clone'=>'Copied approval workflow',
+            'admin/workflows/publish'=>'Published approval workflow', 'admin/workflows/step/save'=>'Saved approval step',
+            'admin/workflows/step/move'=>'Reordered approval steps', 'admin/backups/cleanup'=>'Cleaned up old backups',
+            'admin/backups/restore'=>'Restored system from backup',
+            'admin/document-assignments/location'=>'Assigned documents by location',
+            'hardcopy_location_bulk_assigned'=>'Assigned hardcopies by location',
+            'softcopy_category_bulk_assigned'=>'Assigned softcopies by category',
+            'my-tasks/hardcopy-transfer/accept'=>'Accepted hardcopy transfer',
+            'my-tasks/hardcopy-transfer/dispatch'=>'Dispatched hardcopy transfer'
         ];
-        return $map[$a] ?? 'performed the action "' . $a . '"';
+        return $map[$action] ?? ucfirst(str_replace(['-', '_', '/'], ' ', $action));
+    }
+
+    public static function present(array $entry): array
+    {
+        $meta = $entry['metadata'];
+        $changes = Audit_changes::section($meta);
+        $records = $changes['records'] ?? [];
+        $failed = $entry['status'] === 'failed';
+        $action = $entry['action'];
+        $target = $entry['subject'] ?: ($records[0]['key'] ?? '');
+        $old = is_array($meta['before'] ?? NULL) ? $meta['before'] : [];
+        $new = is_array($meta['after'] ?? NULL) ? $meta['after'] : [];
+        if ($target === '') $target = (string) array_key_first($new + $old);
+        $operation = ($records[0]['key'] ?? NULL) === $target ? $records[0]['operation'] : '';
+        $title = self::title($action, $meta, $operation, $failed);
+        if ($failed) $title = $action === 'auth/login' ? 'Sign-in failed' : 'Failed attempt · ' . $title;
+        $name = '';
+        foreach (['reference','title','contact_name','name','asset_number','document_number','original_name','username'] as $field) {
+            $value = $new[$target][$field] ?? $old[$target][$field] ?? NULL;
+            if (is_string($value) && trim($value) !== '') { $name = trim($value); break; }
+        }
+        if ($name === '' && is_string($meta['title'] ?? NULL)) $name = $meta['title'];
+        $count = 0;
+        foreach ($records as $record) $count += count($record['fields']);
+        return [
+            'title'=>$title, 'target'=>$target, 'label'=>Audit_changes::record_label($target), 'name'=>$name,
+            'reason'=>$failed && is_string($meta['reason'] ?? NULL) ? $meta['reason'] : '',
+            'changes'=>$changes, 'count'=>$count
+        ];
     }
 }

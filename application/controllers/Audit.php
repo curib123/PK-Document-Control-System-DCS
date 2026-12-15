@@ -10,20 +10,25 @@ class Audit extends MY_Controller
         $table = $this->table_state('timestamp');
         if (!in_array($table['status'], ['', 'success', 'failed'], TRUE))
             show_error('Choose a valid activity result.', 400);
+        if (!isset(Audit_describer::TYPES[$table['type']])) show_error('Choose a valid activity type.', 400);
+        $table['actor'] = $this->input->get('actor') ?? '';
+        $table['record'] = $this->input->get('record') ?? '';
+        if (!is_string($table['actor']) || !preg_match('/^\d{0,18}$/D', $table['actor']) ||
+            !is_string($table['record']) || strlen($table['record']) > 120 ||
+            ($table['record'] !== '' && !preg_match('/^[a-z_]+(?::\d+)*$/D', $table['record'])))
+            show_error('Choose a valid user or record.', 400);
         $table['sort'] = 'timestamp';
         if ($this->input->get('dir') === NULL)
             $table['dir'] = 'DESC';
-        $result = (new Audit_service(PK_ROOT . '/storage/audit'))->listing($table);
+        $names = array_column($this->db->select('id,CONCAT_WS(" ",first_name,last_name) AS name', FALSE)
+            ->get('users')->result_array(), 'name', 'id');
+        $result = (new Audit_service(PK_ROOT . '/storage/audit'))->listing($table, $names);
         $table['page'] = $result['page'];
-        $ids = array_unique(array_column($result['rows'], 'actor_id'));
-        $names = $ids ? array_column($this->db->select('id,CONCAT_WS(" ",first_name,last_name) AS name', FALSE)
-            ->from('users')->where_in('id', $ids)->get()->result_array(), 'name', 'id') : [];
-        foreach ($result['rows'] as &$row)
-            $row['actor_name'] = $names[$row['actor_id']] ?? ($row['actor_id'] ? 'User #' . $row['actor_id'] : 'Unauthenticated');
-        unset($row);
         $this->render('Activity Logs', 'pages/administration/audit', [
             'rows' => $result['rows'],
             'total' => $result['total'],
+            'counts' => $result['counts'],
+            'actor_filter' => $names[$table['actor']] ?? ($table['actor'] === '0' ? 'Unauthenticated' : 'User #' . $table['actor']),
             'table' => $table,
             'audit_warnings' => $result['warnings']
         ]);

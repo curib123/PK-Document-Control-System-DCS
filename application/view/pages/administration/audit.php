@@ -5,7 +5,7 @@ $dt_path = 'admin/audit';
 $dt_columns = ['timestamp' => 'Recorded At', 'actor' => 'User', 'ip_address' => 'IP Address', 'summary' => 'What Happened', 'status' => 'Result'];
 $dt_rows = [];
 foreach ($rows as $row) {
-    $summary = Audit_describer::describe($row, '');
+    $summary = $row['event']['title'];
     $address = $row['ip_address'] ?? 'Not recorded';
     $sections = [[
         'key' => 'overview',
@@ -16,7 +16,7 @@ foreach ($rows as $row) {
             'IP Address' => $address
         ]
     ]];
-    $changes = Audit_changes::section($row['metadata']);
+    $changes = $row['event']['changes'];
     if ($changes) $sections[] = $changes;
     $technical = [
         'User ID' => $row['actor_id'],

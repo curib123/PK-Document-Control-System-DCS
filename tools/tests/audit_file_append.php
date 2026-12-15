@@ -81,6 +81,16 @@ try {
     check_audit($listing['total'] === 3 && $listing['warnings'] === [], 'Audit_service lists appended entries cleanly');
     $byIp = (new Audit_service($dir))->listing(['q' => '2001:db8::42']);
     check_audit($byIp['total'] === 2 && $byIp['rows'][0]['ip_address'] === '2001:db8::42', 'IPv6 is displayed and searchable for successes and failures');
+    $viewer = new Audit_service($dir);
+    $ref = $listing['rows'][2]['reference'];
+    check_audit($viewer->listing(['q'=>'Ana Cruz'], [1=>'Ana Cruz'])['total'] === 1 &&
+        $viewer->listing(['q'=>'signed in'])['total'] === 1, 'search matches the displayed user and action');
+    check_audit($viewer->listing(['actor'=>'2'])['total'] === 1 &&
+        $viewer->listing(['record'=>'users:1'])['total'] === 1 &&
+        $viewer->listing(['record'=>'users:10'])['total'] === 0, 'user and record history use exact identities');
+    $failed = $viewer->listing(['status'=>'failed']);
+    check_audit($failed['total'] === 1 && $failed['counts'] === ['success'=>2,'failed'=>1],
+        'result counts track all matching activity before filtering on outcome');
 
     // 4. A file in the old writer's format (written whole) is extended in place.
     $legacy = $all;
@@ -91,6 +101,18 @@ try {
     $audit->append(4, 'view/dashboard');
     $after = json_decode(file_get_contents($path), TRUE);
     check_audit(count($after) === 4 && file_get_contents($path) === $pretty($after), 'previously written file is extended in place');
+    check_audit($viewer->listing(['dir'=>'ASC', 'q'=>$ref])['rows'][0]['action'] === 'auth/login' &&
+        $viewer->listing(['q'=>strtolower($ref)])['total'] === 1, 'references survive sorting and new entries');
+    check_audit($viewer->listing(['type'=>'actions'])['total'] === 3 &&
+        $viewer->listing(['type'=>'views'])['total'] === 1, 'page views can be isolated or excluded');
+    $audit->append(1, 'places/specific/save', NULL, [
+        'before'=>['specifics:12'=>['name'=>'Desk east', 'password_hash'=>'hidden-token']],
+        'after'=>['specifics:12'=>['name'=>'Desk west', 'password_hash'=>'hidden-token-changed']]
+    ]);
+    $changes = $viewer->listing(['type'=>'changes','record'=>'specifics:12']);
+    check_audit($changes['total'] === 1 && $changes['rows'][0]['event']['count'] === 1 &&
+        $viewer->listing(['q'=>'Desk east'])['total'] === 1 && $viewer->listing(['q'=>'desk west'])['total'] === 1 &&
+        $viewer->listing(['q'=>'hidden-token'])['total'] === 0, 'search covers tracked old and new values only');
 
     // 5. A minified (valid but differently formatted) array is preserved and re-formatted.
     file_put_contents($path, json_encode($legacy));
