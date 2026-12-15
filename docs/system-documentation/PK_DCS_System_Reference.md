@@ -330,7 +330,10 @@ records, but prevents normal download.
 Expand **System Information** in the sidebar to choose a read-only page.
 All signed-in users have access.
 
-- **Contact Us** shows the published phone number, email, address and office hours.
+- **Contact Us** lists each person or office with their published phone, email,
+  address and office hours. Anyone can see these details below **Sign In**.
+  When there are several contacts, use the arrows to browse one at a time.
+  Select a phone number or email address to open your calling or email app.
 - **About Us** describes the organization and its reporting structure.
 - **User Guide** opens the current guide in a PDF viewer.
 - **DFD (Data Flow Diagram)** opens the current diagram in its own viewer.
@@ -341,7 +344,15 @@ return to the page.
 ### Publish or change information
 
 Only administrators can open **System Administration → Manage System Information**.
-Choose **Edit** for Contact Us or **Edit info** for About Us. Existing organizational
+
+Under **Contact Us**, choose **Add contact**, enter the details for one person
+or office and select **Publish contact**. Repeat for each additional contact.
+Publish only information suitable for everyone who can open the sign-in page.
+Choose **Edit** beside a contact to change its details. Clear a field and save
+to remove just that detail. Choose **Remove contact** and confirm to remove the
+whole entry from both pages. Other contacts keep their details.
+
+Choose **Edit info** for About Us. Existing organizational
 structure text appears as optional notes above the chart. Choose **Upload PDF**
 for an unencrypted guide or diagram up to 15 MB. **Manage** lets you replace or
 remove an existing PDF. Each section saves independently. Use **View** to check
@@ -395,8 +406,29 @@ Use these areas only when your account has the required permission.
 | **User Management** | Set account details, Primary role, Assigned roles and leader. Share temporary passwords securely. New or reset users replace them at sign-in. You cannot deactivate yourself or remove the last active Administrator. |
 | **Roles & Permissions** | Set allowed actions. Administrator access is fixed. Resolve account and workflow dependencies before deactivating or removing a role. |
 | **Workflow Builder** | Choose **Step Actions > Create Next Draft**, or **Start First Draft**. Arrange 1-30 steps and select approvers. For Softcopy or External workflows, optionally select one configured step as the document-locking approver. Then choose **Validate & Publish**. Future submissions use the new default. |
-| **Activity Logs** | Search by user ID, action or IP address. Filter by date and result. Select **View** and open **Changes** to compare the old and new values for recorded edits. Older entries may lack an IP address or a comparison. |
+| **Activity Logs** | Search by name, user ID, IP address, activity ID, action, record or changed value. Narrow the results by activity type, date or outcome. |
 | **Notifications** | Open the bell or task notice to reach the work. Acknowledging one notice does not complete the task or mark every notice as read. |
+
+### Trace an activity
+
+1. Open **Activity Logs**. Choose **With field changes** to isolate edits, or
+   **Exclude page views** to hide browsing activity. Choose **Failed** to
+   investigate unsuccessful actions. Result counts follow your other filters.
+2. Select an activity to see who performed it, the time in the Philippines,
+   the recorded IP address and any failure reason. Select the activity ID to
+   copy it. Paste the ID into the main search box to find that event again.
+3. Compare **Old value** and **New value** under **Changes**. For longer
+   comparisons, search within the record by field name or value. Open
+   **Technical details** for the underlying system action and identifiers.
+4. Use the arrows to review adjacent events on the current page. Choose
+   **User activity** for the same user or **Record history** for related
+   events when a record is identified. To keep your current filters and
+   narrow them to one person, choose the user's name in the list.
+5. Choose **Refresh** to include new activity. New events do not shift the
+   list while you move between pages.
+
+Some older entries lack an IP address or a comparison. A record history
+includes only events that identified the record when the activity was logged.
 
 ## Back up or restore records
 

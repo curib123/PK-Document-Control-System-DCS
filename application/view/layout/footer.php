@@ -227,6 +227,17 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
                 <div id="viewDetails"></div>
             </div>
             <div class="modal-footer doc-modal-footer">
+                <?php if (($content_view ?? '') === 'pages/administration/audit'): ?>
+                    <nav class="activity-pager" aria-label="Activity records on this page" hidden>
+                        <button type="button" class="btn btn-light btn-sm" aria-label="Previous activity">
+                            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                        </button>
+                        <span aria-live="polite"></span>
+                        <button type="button" class="btn btn-light btn-sm" aria-label="Next activity">
+                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                        </button>
+                    </nav>
+                <?php endif; ?>
                 <p class="doc-modal-footnote" id="viewDocumentFootnote" hidden><i class="fa-solid fa-lock"
                         aria-hidden="true"></i> Read-only details within your access permissions</p>
                 <div id="viewReviewActions" role="group" aria-label="Review decision" hidden></div>
@@ -266,6 +277,9 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
 <script defer src="<?= base_url('assets/js/dashboard.js?v=' . filemtime(FCPATH . 'assets/js/dashboard.js')) ?>"></script>
 <?php endif; ?>
 <script defer src="<?= base_url('assets/js/app.js?v=' . filemtime(FCPATH . 'assets/js/app.js')) ?>"></script>
+<?php if (($content_view ?? '') === 'pages/system_information/manage'): ?>
+    <script defer src="<?= base_url('assets/js/contact-editor.js?v=' . filemtime(FCPATH . 'assets/js/contact-editor.js')) ?>"></script>
+<?php endif; ?>
 <?php if (isset($org_chart)): ?>
     <?php if (!empty($chart_admin)): ?>
         <script defer src="<?= base_url('assets/js/organization-editor.js?v=' . filemtime(FCPATH . 'assets/js/organization-editor.js')) ?>"></script>
@@ -285,7 +299,7 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
 <script defer src="<?= base_url('assets/js/document-view.js?v=' . filemtime(FCPATH . 'assets/js/document-view.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/document-tree.js') ?>"></script>
 <script defer src="<?= base_url('assets/js/auth.js') ?>"></script>
-<script defer src="<?= base_url('assets/js/plan-controls.js') ?>"></script>
+<script defer src="<?= base_url('assets/js/plan-controls.js?v=' . filemtime(FCPATH . 'assets/js/plan-controls.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/live-table.js') ?>"></script>
 <script defer src="<?= base_url('assets/js/motion.js') ?>"></script>
 </body>

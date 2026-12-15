@@ -116,7 +116,7 @@ if ($softcopyDirect && !isset($signatory_options)) {
 <?php endif; ?>
 
 <div class="col-12">
-    <label class="form-label" for="revisionFile">Document File<span class="optional-label">(required for Create and
+    <label class="form-label" for="revisionFile">Document File <span class="optional-label">(required for Create and
             Revise · 15 MB maximum)</span></label>
     <input class="form-control" id="revisionFile" type="file" name="revision_attachment"
         accept=".pdf,.txt,.png,.jpg,.jpeg,.docx,.xlsx" autocomplete="off">

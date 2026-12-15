@@ -31,8 +31,11 @@ def check_reader_fit(page):
     }""", timeout=4000)
 
 
-def publish(page, section, values=None, upload=None, remove=False):
-    page.locator(f'[data-bs-target="#edit-{section}"]').click()
+def publish(page, section, values=None, upload=None, remove=False, contact_id='new'):
+    trigger = f'[data-bs-target="#edit-{section}"]'
+    if section == 'contact':
+        trigger += f'[data-contact-id="{contact_id}"]'
+    page.locator(trigger).click()
     modal = page.locator('#edit-' + section)
     for field, value in (values or {}).items():
         modal.locator(f'[name="{field}"]').fill(value)
@@ -53,7 +56,9 @@ def check_information(browser, base, admin):
     for path in [url, url + '/about', guide_url, manage]:
         response = guest.request.get(path, max_redirects=0)
         assert response.status in (302, 303, 307) and response.headers['location'] == base + 'login', response.status
-    guest.close()
+    login = guest.new_page()
+    login.goto(base + 'login')
+    expect(login.locator('.login-contact .info-empty')).to_be_visible()
     menu = admin.locator('#appSidebar .side-section')
     menu.locator('summary').click()
     expect(menu.locator('a')).to_have_text(['Contact Us', 'About Us', 'User Guide', 'DFD (Data Flow Diagram)'])
@@ -69,7 +74,9 @@ def check_information(browser, base, admin):
     publish(admin, 'contact', {'contact_name': 'Records Office', 'email': 'records@example.org',
                                'phone': '555-0110', 'address': 'Main building, ground floor',
                                'office_hours': 'Monday to Friday, 8 am to 5 pm'})
-    publish(admin, 'contact', {'phone': '555-0111'})
+    login.reload()
+    expect(login.locator('.login-contact a[href="tel:5550110"]')).to_have_text('555-0110')
+    publish(admin, 'contact', {'phone': '555-0111'}, contact_id=1)
     publish(admin, 'about', {'organization_name': 'Sample Cooperative',
                              'overview': 'Our records team maintains the document register.',
                              'organizational_structure': 'General Manager\n    Document Control\n    Operations'})
@@ -83,6 +90,31 @@ def check_information(browser, base, admin):
         assert 'no-store' in response.headers['cache-control']
     capture(admin, 'system-info-admin')
     print('PASS signed-in publication, contact edits, organization structure and both PDF uploads')
+
+    login.reload()
+    contact = login.locator('.login-card form + .login-contact')
+    expect(contact.locator('h3')).to_have_text('Contact Us')
+    expect(contact.locator('dd')).to_have_text(['Records Office', 'records@example.org', '555-0111',
+                                               'Monday to Friday, 8 am to 5 pm', 'Main building, ground floor'])
+    expect(contact.locator('a[href="mailto:records@example.org"]')).to_be_visible()
+    expect(contact.locator('a[href="tel:5550111"]')).to_be_visible()
+    expect(contact.locator('button,form,input,textarea,select')).to_have_count(0)
+    expect(login.locator('#org-data,[data-info-pdf],[id^="edit-"]')).to_have_count(0)
+    for private in ['Sample Cooperative','General Manager','Guide.pdf','Data Flow.pdf']:
+        assert private not in login.content()
+    for width, height in [(1366,768), (390,844)]:
+        login.set_viewport_size({'width':width, 'height':height})
+        login.evaluate('document.fonts.ready')
+        button = login.locator('.login-submit').bounding_box()
+        details = contact.bounding_box()
+        assert details['y'] >= button['y'] + button['height']
+        assert details['y'] + details['height'] <= height
+        if width >= 992:
+            assert login.evaluate('document.documentElement.scrollHeight <= innerHeight')
+        assert login.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        capture(login, 'login-contact-' + str(width))
+    guest.close()
+    print('PASS public contact details below Sign In, updated links, private sections excluded and mobile layout')
 
     # Delegating general settings access must not confer publishing rights.
     sql("""INSERT IGNORE INTO role_permissions (role_id, permission_id)
@@ -175,6 +207,146 @@ def check_information(browser, base, admin):
     print('PASS invalid content and stale saves rejected, independent replacement and removal')
 
 
+def check_contacts(browser, base, admin):
+    manage = base + 'admin/system-information'
+    save = manage + '/contact/save'
+    version = "SELECT version FROM settings WHERE setting_key='system_information.contact'"
+    # A site upgraded with the original flat setting must retain its published contact.
+    sql("""UPDATE settings SET value=JSON_OBJECT('contact_name','Records Office',
+           'email','records@example.org','phone','555-0111','office_hours','Monday to Friday, 8 am to 5 pm',
+           'address','Main building, ground floor'), version=4 WHERE setting_key='system_information.contact'""")
+    admin.goto(manage)
+    directory = admin.locator('.contact-directory li')
+    expect(directory).to_have_count(1)
+    expect(directory).to_contain_text('Records Office')
+    second = {'contact_name': 'Reception & Visitor Desk', 'email': 'desk@example.org', 'phone': '555-0111'}
+    publish(admin, 'contact', second)
+    expect(directory).to_have_count(2)
+    publish(admin, 'contact', {'phone': '555-0123'}, contact_id=2)
+    expect(directory.first).to_contain_text('555-0111')
+    expect(directory.last).to_contain_text('555-0123')
+    assert sql(version) == '6'
+    capture(admin, 'contacts-directory')
+    admin.goto(base + 'admin/audit?q=system-information%2Fcontact%2Fsave&status=success')
+    admin.locator('tr[data-record-id] .js-view').first.click()
+    changes = admin.locator('#viewModal .activity-changes')
+    expect(changes).to_contain_text('Contact #2')
+    expect(changes.locator('tbody td')).to_have_text(['555-0111', '555-0123'])
+
+    staff = signed_in(browser, base, 'staff')
+    staff.goto(base + 'system-information/contact')
+    entries = staff.locator('.info-contact')
+    expect(entries).to_have_count(2)
+    expect(entries.first.locator('dd')).to_have_text(['Records Office', 'records@example.org', '555-0111',
+                                                      'Monday to Friday, 8 am to 5 pm', 'Main building, ground floor'])
+    expect(entries.last.locator('dd')).to_have_text([second['contact_name'], second['email'], '555-0123'])
+    expect(staff.locator('.system-info form, .system-info button, [data-contact-id]')).to_have_count(0)
+    post(staff, save, statuses=(403,), version=6, contact_id='new', phone='555-0129')
+    post(staff, save, statuses=(403,), version=6, contact_id=2, remove=1)
+    login = browser.new_page(service_workers='block', reduced_motion='reduce')
+    login.goto(base + 'login')
+    contact = login.locator('.login-card form + .login-contact')
+    expect(contact.locator('input, form, textarea, select, [data-contact-id]')).to_have_count(0)
+    for width, height in [(1366, 768), (390, 844), (320, 680)]:
+        size = {'width': width, 'height': height}
+        staff.set_viewport_size(size)
+        login.set_viewport_size(size)
+        login.evaluate('document.fonts.ready')
+        button = login.locator('.login-submit').bounding_box()
+        details = contact.bounding_box()
+        assert details['y'] >= button['y'] + button['height'] and details['height'] <= 150
+        expect(contact.locator('.info-contact:visible')).to_have_count(1)
+        expect(contact.get_by_text('Records Office')).to_be_visible()
+        capture(login, 'login-contacts-' + str(width))
+        capture(staff, 'staff-contacts-' + str(width))
+        contact.get_by_role('button', name='Next contact').click()
+        expect(contact.locator('.login-contact-nav span')).to_have_text('2 / 2')
+        expect(contact.locator('a[href="tel:5550123"]')).to_be_visible()
+        expect(contact.locator('a[href="mailto:desk@example.org"]')).to_be_visible()
+        expect(contact.get_by_text('Records Office')).to_be_hidden()
+        assert login.locator('.login-submit').bounding_box() == button
+        contact.get_by_role('button', name='Previous contact').click()
+        for page in [staff, login]:
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    print('PASS upgrade from one contact, independent edits, logged comparison, read-only cards and compact login paging')
+
+    admin.goto(manage)
+    admin.set_viewport_size({'width': 390, 'height': 844})
+    admin.locator('[data-contact-id="2"]').click()
+    editor = admin.locator('#edit-contact')
+    expect(editor.locator('[name=contact_name]')).to_have_value(second['contact_name'])
+    editor.locator('[name=remove]').click()
+    expect(admin.locator('#confirmMessage')).to_contain_text(second['contact_name'])
+    admin.locator('#confirmModal .btn-light').click()
+    expect(editor.locator('[name=contact_id]')).to_have_value('2')
+    editor.locator('.btn-close').click()
+    expect(editor).to_be_hidden()
+    publish(admin, 'contact', remove=True, contact_id=2)
+    login.reload()
+    expect(contact.locator('.login-contact-nav')).to_have_count(0)
+    expect(contact.locator('.info-contact')).to_have_count(1)
+    expect(contact).to_contain_text('Records Office')
+    publish(admin, 'contact', second)
+    expect(admin.locator('[data-contact-id="3"]')).to_be_visible()
+    assert sql(version) == '8'
+    for invalid in [dict(contact_id='new', **second), dict(contact_id='new', email='bad@'),
+                    dict(contact_id='new', phone=' '), dict(contact_id=2, remove=1),
+                    dict(contact_id='new', remove=1), dict(phone='555-0199')]:
+        post(admin, save, version=8, **invalid)
+    post(admin, save, version=7, contact_id=1, remove=1)
+    assert sql(version) == '8'
+    print('PASS admin-only removal and cancellation, stable contact IDs, duplicate, invalid and stale updates rejected')
+    login.close()
+    staff.context.close()
+
+
+def check_request_notes(page, base):
+    page.goto(base + 'my-requests')
+    page.get_by_role('button', name='New Request').click()
+    modal = page.locator('#editModal')
+    picker = modal.locator('#requestActionPicker')
+    actions = picker.locator('option').evaluate_all('items => items.map(i => i.value).filter(Boolean)')
+    assert actions
+    for theme, color in [('light', 'rgb(190, 32, 38)'), ('dark', 'rgb(255, 133, 133)')]:
+        page.emulate_media(color_scheme=theme)
+        expect(page.locator('html')).to_have_attribute('data-theme', theme)
+        for action in actions:
+            picker.select_option(action)
+            form = modal.locator('form[data-request-form]:visible')
+            expect(form).to_have_count(1)
+            errors = form.evaluate(r"""(form, red) => {
+                const texts = document.createTreeWalker(form, NodeFilter.SHOW_TEXT);
+                const errors = [];
+                for (let text; (text = texts.nextNode());) {
+                    const parent = text.parentElement;
+                    if (!parent.getClientRects().length || parent.closest('select, textarea')) continue;
+                    const note = /\([^()]+\)/.test(text.data);
+                    const colored = getComputedStyle(parent).color === red;
+                    if (note !== colored || (colored && !/^\s*\([^()]+\)\s*$/.test(text.data)))
+                        errors.push(text.data);
+                }
+                return errors;
+            }""", color)
+            assert not errors, (theme, action, errors)
+        picker.select_option('scanned_create')
+        expect(modal.locator('label[for=scanDescription]')).to_have_text('Document Description (optional)')
+        expect(modal.locator('label[for=scanDescription] span')).to_have_css('color', color)
+        modal.locator('#scanDescription').fill('Read (before signing)')
+        expect(modal.locator('#scanDescription')).to_have_value('Read (before signing)')
+        capture(page, 'request-notes-' + theme)
+    page.emulate_media(color_scheme='light')
+    page.goto(base + 'my-requests?q=DEMO-TEMPLATE-002')
+    page.locator('tr[data-record-id] .js-view').first.click()
+    note = page.locator('#viewModal .request-note').filter(has_text='(Philippine time)')
+    expect(note).to_have_css('color', 'rgb(190, 32, 38)')
+    page.goto(base + 'my-tasks')
+    expect(page.locator('#actionModal [data-template-copy] .request-note')).to_have_text(['(.docx)', '(.xlsx)', '(.txt)'])
+    expect(page.locator('#actionRemarkFields .optional-label')).to_have_css('color', 'rgb(190, 32, 38)')
+    page.goto(base + 'documents/hardcopy')
+    expect(page.locator('#editModal .optional-label').first).not_to_have_css('color', 'rgb(190, 32, 38)')
+    print(f'PASS red notes across {len(actions)} request actions in both themes, request details and review labels')
+
+
 def check_registers(page, base):
     sql("UPDATE hardcopy_documents SET sequence_number='A01' WHERE id=1")
     page.goto(base + 'documents/hardcopy')
@@ -253,6 +425,8 @@ if __name__ == '__main__':
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.set_viewport_size({'width': 1366, 'height': 850})
         check_information(browser, base, page)
+        check_request_notes(page, base)
         check_registers(page, base)
         check_activity(page, base)
+        check_contacts(browser, base, page)
         assert not errors, errors

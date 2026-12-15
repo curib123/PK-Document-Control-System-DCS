@@ -29,7 +29,6 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
     ]);
     return site_url($dt_path) . '?' . http_build_query($params);
 };
-$dt_label = $dt_total ? (($dt_page - 1) * $dt_limit + 1) . '–' . min($dt_page * $dt_limit, $dt_total) : '0';
 ?>
 <div class="workspace-card" data-live-table>
     <div class="table-toolbar">
@@ -62,29 +61,7 @@ $dt_label = $dt_total ? (($dt_page - 1) * $dt_limit + 1) . '–' . min($dt_page 
             </select>
         <?php endforeach; ?>
         <?php if (!empty($dt_date_filters)): ?>
-            <?php $datePeriod = $dt_filter_values['period'] ?? 'all'; ?>
-            <label class="table-date-filter small text-secondary" for="tablePeriod">
-                <select form="tableFilter" id="tablePeriod" class="form-select" name="period" data-date-period
-                    autocomplete="off">
-                    <?php foreach ([
-                        'all' => 'All time',
-                        'day' => 'Today',
-                        'week' => 'This week',
-                        'month' => 'This month',
-                        'year' => 'This year',
-                        'custom' => 'Custom range'
-                    ] as $value => $label): ?>
-                        <option value="<?= $value ?>" <?= $datePeriod === $value ? 'selected' : '' ?>><?= html_escape($label) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <?php foreach (['from' => 'Start date', 'to' => 'End date'] as $field => $label): ?>
-                <label class="table-date-filter small text-secondary" data-date-custom <?= $datePeriod !== 'custom' ? 'hidden' : '' ?>><?= $label ?>
-                    <input class="form-control" type="date" form="tableFilter" name="<?= $field ?>" <?= $datePeriod !== 'custom' ? 'disabled' : '' ?> value="<?= html_escape($dt_filter_values[$field] ?? '') ?>" autocomplete="off">
-                </label>
-            <?php endforeach; ?>
-
+            <?php require __DIR__ . '/table_dates.php'; ?>
         <?php endif; ?>
 
         <a class="btn btn-light" data-table-clear <?= $dt_q === '' && !count(array_filter($dt_filter_values, 'strlen')) ? 'hidden' : '' ?>
@@ -207,38 +184,6 @@ $dt_label = $dt_total ? (($dt_page - 1) * $dt_limit + 1) . '–' . min($dt_page 
                 </table>
             </div>
         <?php endif; ?>
-        <div class="table-footer">
-            <?php if ($dt_layout === 'folder' && !$dt_folder_show_documents): ?>
-                <small><?= (int) $dt_total ?> documents in this branch · open a folder to browse its records</small>
-            <?php else: ?>
-                <small>Showing <?= html_escape($dt_label) ?> of <?= (int) $dt_total ?> records</small>
-            <?php endif; ?>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-                <?php if ($dt_folder_show_documents): ?>
-                    <label class="text-secondary small" for="rowLimit">Rows per page</label>
-                    <select class="form-select form-select-sm" id="rowLimit" name="limit" form="tableFilter"
-                        style="width:79px" data-auto-submit autocomplete="off">
-                        <?php foreach ([10, 25, 50, 100] as $n): ?>
-                            <option value="<?= $n ?>" <?= $dt_limit === $n ? 'selected' : '' ?>><?= $n ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                <?php endif; ?>
-                <?php if (!($dt_layout === 'folder' && !$dt_folder_show_documents)): ?>
-                    <?php if ($dt_page > 1): ?>
-                        <a class="btn btn-light btn-sm" href="<?= html_escape($dt_link($dt_page - 1)) ?>"
-                            aria-label="Previous page"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
-                    <?php else: ?><span class="btn btn-light btn-sm disabled" aria-disabled="true"
-                            aria-label="Previous page unavailable"><i class="fa-solid fa-chevron-left"
-                                aria-hidden="true"></i></span><?php endif; ?>
-                    <span class="small text-secondary" aria-live="polite">Page <?= $dt_page ?> of <?= $dt_pages ?></span>
-                    <?php if ($dt_page < $dt_pages): ?>
-                        <a class="btn btn-light btn-sm" href="<?= html_escape($dt_link($dt_page + 1)) ?>"
-                            aria-label="Next page"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
-                    <?php else: ?><span class="btn btn-light btn-sm disabled" aria-disabled="true"
-                            aria-label="Next page unavailable"><i class="fa-solid fa-chevron-right"
-                                aria-hidden="true"></i></span><?php endif; ?>
-                <?php endif; /* No document pagination at folder root */ ?>
-            </div>
-        </div>
+        <?php require __DIR__ . '/table_footer.php'; ?>
     </div>
 </div>

@@ -24,11 +24,14 @@ $fields = System_information_service::FIELDS[$section] ?? [];
             </a>
         <?php endif; ?>
     </header>
-    <?php if (!$content && $section !== 'about'): ?>
-        <p class="info-empty"><?= match ($section) {
-            'contact' => 'No contact details have been published.',
-            default => 'No PDF has been published.'
-        } ?></p>
+    <?php if ($section === 'contact'): $multiple = count($content) > 1; ?>
+        <div class="<?= $multiple ? 'info-contact-grid' : 'info-contact-single' ?>">
+            <?php $this->load->view('pages/system_information/contact_details', [
+                'contacts'=>$content, 'compact'=>$multiple
+            ]); ?>
+        </div>
+    <?php elseif (!$fields && !$content): ?>
+        <p class="info-empty">No PDF has been published.</p>
     <?php elseif ($fields && $content): ?>
         <dl class="info-fields info-<?= $section ?>">
             <?php foreach ($fields as $field=>[$label]):
@@ -36,9 +39,7 @@ $fields = System_information_service::FIELDS[$section] ?? [];
                 $value = $content[$field]; ?>
                 <div>
                     <dt><?= html_escape($label) ?></dt>
-                    <dd><?php if ($field === 'email'): ?><a href="mailto:<?= html_escape($value) ?>"><?= html_escape($value) ?></a><?php
-                        elseif ($field === 'phone'): ?><a href="tel:<?= html_escape(preg_replace('/[^0-9+]/', '', $value)) ?>"><?= html_escape($value) ?></a><?php
-                        else: ?><?= html_escape($value) ?><?php endif; ?></dd>
+                    <dd><?= html_escape($value) ?></dd>
                 </div>
             <?php endforeach; ?>
         </dl>

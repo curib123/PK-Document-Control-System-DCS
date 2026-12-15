@@ -31,6 +31,7 @@
   --ui-brand-150: #F7C6D0;
   --ui-brand-100: #FCE2E8;
   --ui-brand-50: #FFF0F3;
+  --ui-red-700: #BE2026;
 
   /* Core text colors — warm charcoal */
   --ui-navy: #1D1820;
@@ -158,6 +159,7 @@
   --ui-brand-150: #4B2636;
   --ui-brand-100: #3D2230;
   --ui-brand-50: #30202A;
+  --ui-red-700: #FF8585;
   --ui-blue-900: #C8DEF5;
   --ui-blue-700: #94BEE3;
   --ui-blue-300: #3C5870;

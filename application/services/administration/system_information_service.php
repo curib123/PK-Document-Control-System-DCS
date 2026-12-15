@@ -63,6 +63,16 @@ final class System_information_service
     /** Only public text and file metadata go to pages or activity logs. */
     private function content(string $section, array $value): array
     {
+        if ($section === 'contact') {
+            // Existing installations store one flat contact. Keep it as the first entry on the next save.
+            $contacts = [];
+            foreach ($value['entries'] ?? [1 => $value] as $id => $entry) {
+                $details = array_intersect_key($entry, self::FIELDS['contact']);
+                if ($details) $contacts[$id] = $details;
+            }
+            ksort($contacts, SORT_NUMERIC);
+            return $contacts;
+        }
         if (isset(self::FIELDS[$section])) return array_intersect_key($value, self::FIELDS[$section]);
         $file = $this->file($section, (int) ($value['file_id'] ?? 0));
         return $file ? array_intersect_key($file, array_flip(['original_name','size','fingerprint'])) : [];
@@ -98,13 +108,41 @@ final class System_information_service
         return $value;
     }
 
+    /** Change one contact under the section lock. Never reuse a removed contact's activity ID. */
+    private function change_contact(array $contacts, int $nextId, array $post, bool $remove): array
+    {
+        $target = $post['contact_id'] ?? NULL;
+        // A form opened before the upgrade can only refer to the sole published contact.
+        if ($target === NULL && !$remove && count($contacts) <= 1)
+            $target = $contacts ? (string) array_key_first($contacts) : 'new';
+        if ($target === 'new' && !$remove) {
+            $id = $nextId++;
+        } elseif (is_string($target) && isset($contacts[$target])) {
+            $id = (int) $target;
+        } else {
+            throw new DomainException('Choose a published contact.');
+        }
+        if ($remove) {
+            unset($contacts[$id]);
+        } else {
+            $entry = $this->text('contact', $post) + array_diff_key($contacts[$id] ?? [], $post);
+            if (!$entry) throw new DomainException('Enter at least one contact detail.');
+            foreach ($contacts as $otherId => $other) {
+                if ($otherId !== $id && count($entry) === count($other) && !array_diff_assoc($entry, $other))
+                    throw new DomainException('These contact details are already published.');
+            }
+            $contacts[$id] = $entry;
+        }
+        return [['entries'=>$contacts, 'next_id'=>$nextId], $id];
+    }
+
     /** Lock only this section. A stale editor must never retire a newer publication. */
     public function save(string $section, array $post, array $upload, int $actorId): array
     {
         if (!isset(self::SECTIONS[$section])) throw new DomainException('Unknown information section.');
         $text = isset(self::FIELDS[$section]);
         $remove = ($post['remove'] ?? '') === '1';
-        $value = $text ? $this->text($section, $post) : [];
+        $value = [];
         $key = self::PREFIX . $section;
         $oldFile = 0;
         $this->files->last_storage = '';
@@ -115,9 +153,12 @@ final class System_information_service
                 throw new DomainException('This section has changed. Refresh and review the latest version.');
             $previous = json_decode($row['value'], TRUE, 16, JSON_THROW_ON_ERROR);
             $before = $this->content($section, $previous);
-            if ($text) {
+            if ($section === 'contact') {
+                $nextId = max((int) ($previous['next_id'] ?? 1), (int) array_key_last($before) + 1);
+                [$value, $contactId] = $this->change_contact($before, $nextId, $post, $remove);
+            } elseif ($text) {
                 // Missing form keys keep the previous value. A submitted blank clears that field.
-                $value += array_diff_key($before, $post);
+                $value = $this->text($section, $post) + array_diff_key($before, $post);
             } else {
                 $oldFile = (int) ($previous['file_id'] ?? 0);
                 if ($remove) {
@@ -146,6 +187,11 @@ final class System_information_service
         }
         if ($oldFile) $this->files->cleanup_retired(0, $oldFile, ['deleted','superseded'], 'system');
         $record = 'system_information_' . str_replace('-', '_', $section);
+        if (isset($contactId)) {
+            $record .= ':' . $contactId;
+            $before = $before[$contactId] ?? [];
+            $after = $after[$contactId] ?? [];
+        }
         return ['before'=>[$record=>$before], 'after'=>[$record=>$after]];
     }
 }

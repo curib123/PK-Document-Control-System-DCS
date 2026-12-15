@@ -36,6 +36,30 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .info-contact { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.info-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.info-contact-grid .info-contact {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+}
+.info-contact-grid [data-contact-field] {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 9px;
+}
+.info-contact-grid .info-contact dt { text-align: center; color: var(--ui-ink-600); }
+.info-contact-grid .info-contact dd { margin: 0; font-size: .86rem; }
+.info-contact-grid [data-contact-field="contact_name"] dd { font-weight: 600; font-size: .94rem; }
 .info-about dd { max-width: 80ch; }
 .info-fields dt, .info-empty, .info-description p {
   color: var(--ui-ink-700);
@@ -59,6 +83,25 @@
 .info-description p { margin: 5px 0 0; overflow-wrap: anywhere; }
 .info-controls { gap: 8px; }
 .info-controls button { min-width: 118px; }
+.contact-directory {
+  list-style: none;
+  padding: 0 14px;
+  margin: 14px 0 0 52px;
+  max-height: 19rem;
+  overflow-y: auto;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+}
+.contact-directory li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  font-size: .88rem;
+  overflow-wrap: anywhere;
+}
+.contact-directory li + li { border-top: 1px solid var(--ui-line); }
+.contact-directory p { margin-top: 3px; }
 #info-reader:not(:empty) {
   margin-top: 18px;
   height: clamp(350px, calc(100dvh - 260px), 1200px);
@@ -72,7 +115,11 @@
 }
 #info-reader .pv-title, #info-reader .pv-hint { display: none; }
 #info-reader .pv-page-label { margin-right: auto; }
+@media (max-width: 767.98px) {
+  #edit-contact .modal-footer [name=remove] { flex-basis: 100%; }
+}
 @media (max-width: 620px) {
+  .contact-directory { margin-left: 0; }
   .info-row, .system-info header { flex-wrap: wrap; }
   .system-info header .btn { flex-basis: 100%; }
   #info-reader .pv-toolbar { justify-content: center; }

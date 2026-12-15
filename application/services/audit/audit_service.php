@@ -1,5 +1,6 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
+require_once __DIR__ . '/audit_describer.php';
 
 /** Read private daily audit arrays without changing files or creating locks. */
 class Audit_service
@@ -12,9 +13,9 @@ class Audit_service
         $this->directory = rtrim($directory, '/\\');
     }
 
-    public function listing(array $filters): array
+    public function listing(array $filters, array $actors = []): array
     {
-        $result = ['rows' => [], 'total' => 0, 'page' => 1, 'warnings' => []];
+        $result = ['rows' => [], 'total' => 0, 'page' => 1, 'warnings' => [], 'until'=>'', 'counts'=>['success'=>0, 'failed'=>0]];
         if (!is_dir($this->directory))
             return $result;
         if (is_link($this->directory)) {
@@ -44,7 +45,7 @@ class Audit_service
             }
         }
         try {
-            return $this->read($filters, $result);
+            return $this->read($filters, $result, $actors);
         } finally {
             if (is_resource($lock)) {
                 flock($lock, LOCK_UN);
@@ -53,7 +54,7 @@ class Audit_service
         }
     }
 
-    private function read(array $filters, array $result): array
+    private function read(array $filters, array $result, array $actors): array
     {
         $files = @scandir($this->directory);
         if ($files === FALSE) {
@@ -68,10 +69,13 @@ class Audit_service
         $page = max(1, (int) ($filters['page'] ?? 1));
         $offset = ($page - 1) * $limit;
         $tail = [];
+        // Pin page links to the last append seen on the first page, including when sorted oldest first.
+        [$lastDay, $lastPosition] = array_pad(explode(':', $filters['until'] ?? '', 2), 2, 0);
         foreach ($files as $file) {
             if (!preg_match('/^(\d{4}-\d{2}-\d{2})\.json$/D', $file, $matches))
                 continue;
             $day = $matches[1];
+            if ($lastDay !== '' && $day > $lastDay) continue;
             $date = DateTimeImmutable::createFromFormat('!Y-m-d', $day);
             if (!$date || $date->format('Y-m-d') !== $day)
                 continue;
@@ -92,10 +96,14 @@ class Audit_service
                 $result['warnings'][] = 'Audit file ' . $day . ' could not be read.';
                 continue;
             }
+            $length = count($entries);
+            if ($day === $lastDay) $length = min($length, (int) $lastPosition);
+            if ($length && ($result['until'] === '' || !$descending))
+                $result['until'] = $day . ':' . $length;
             $invalid = FALSE;
             for (
-                $index = $descending ? count($entries) - 1 : 0;
-                $descending ? $index >= 0 : $index < count($entries);
+                $index = $descending ? $length - 1 : 0;
+                $descending ? $index >= 0 : $index < $length;
                 $index += $descending ? -1 : 1
             ) {
                 $entry = $this->entry($entries[$index], $day);
@@ -103,8 +111,14 @@ class Audit_service
                     $invalid = TRUE;
                     continue;
                 }
+                // A day file is append-only. Its original position survives paging, filtering and later writes.
+                $entry['reference'] = sprintf('ACT-%s-%04d', str_replace('-', '', $day), $index + 1);
+                $entry['actor_name'] = $actors[$entry['actor_id']] ?? ($entry['actor_id'] ? 'User #' . $entry['actor_id'] : 'Unauthenticated');
+                $entry['type'] = Audit_describer::type($entry['action']);
                 if (!$this->matches($entry, $filters))
                     continue;
+                $result['counts'][$entry['status']]++;
+                if (!empty($filters['status']) && $entry['status'] !== $filters['status']) continue;
                 $entry['id'] = $result['total'] + 1;
                 if ($result['total'] >= $offset && $result['total'] < $offset + $limit)
                     $result['rows'][] = $entry;
@@ -122,6 +136,7 @@ class Audit_service
             $remaining = $result['total'] % $limit ?: $limit;
             $result['rows'] = array_slice($tail, -$remaining);
         }
+        foreach ($result['rows'] as &$row) $row['event'] = Audit_describer::present($row);
         return $result;
     }
 
@@ -172,16 +187,31 @@ class Audit_service
 
     private function matches(array $entry, array $filters): bool
     {
-        if (!empty($filters['status']) && $entry['status'] !== $filters['status'])
-            return FALSE;
+        $type = $filters['type'] ?? '';
+        if ($type === 'actions' && $entry['type'] === 'views') return FALSE;
+        if (!in_array($type, ['', 'changes', 'actions'], TRUE) && $entry['type'] !== $type) return FALSE;
+        if (isset($filters['actor']) && $filters['actor'] !== '' && (int) $filters['actor'] !== $entry['actor_id']) return FALSE;
+        $record = $filters['record'] ?? '';
+        $meta = $entry['metadata'];
+        if ($record !== '' && $record !== $entry['subject']
+            && !isset($meta['before'][$record]) && !isset($meta['after'][$record])) return FALSE;
         $query = (string) ($filters['q'] ?? '');
-        return $query === '' || mb_stripos(implode(' ', [
-            $entry['timestamp'],
-            $entry['actor_id'],
-            $entry['ip_address'],
-            $entry['action'],
-            $entry['subject'],
-            $entry['status']
-        ]), $query) !== FALSE;
+        if ($query === '' && $type !== 'changes') return TRUE;
+        $event = Audit_describer::present($entry);
+        if ($type === 'changes' && !$event['count']) return FALSE;
+        if ($query === '') return TRUE;
+        if (preg_match('/^ACT-\d{8}-\d+$/iD', $query)) return strcasecmp($entry['reference'], $query) === 0;
+        if (mb_stripos(implode(' ', [
+            $entry['timestamp'], $entry['actor_id'], $entry['actor_name'], $entry['ip_address'], $entry['action'],
+            $entry['subject'], $entry['status'], $entry['reference'], $event['title'], $event['target'],
+            $event['label'], $event['name'], $event['reason']
+        ]), $query) !== FALSE) return TRUE;
+        // Only search fields approved for display, never raw input or the full snapshots.
+        foreach ($event['changes']['records'] ?? [] as $record) {
+            if (mb_stripos($record['record'], $query) !== FALSE) return TRUE;
+            foreach ($record['fields'] as $field)
+                if (mb_stripos(implode(' ', $field), $query) !== FALSE) return TRUE;
+        }
+        return FALSE;
     }
 }

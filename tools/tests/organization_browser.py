@@ -160,7 +160,7 @@ def check_editor(browser, base, admin, staff):
     expect(staff.locator('.org-tile')).to_have_count(4, timeout=16000)
     avatar = staff.locator('.org-profile img').first
     expect(avatar).to_be_visible()
-    assert avatar.evaluate('img => img.complete && img.naturalWidth === 320')
+    assert avatar.evaluate('async img => { await img.decode(); return [img.naturalWidth, img.naturalHeight]; }') == [320, 320]
     photo_url = avatar.get_attribute('src')
     guest = browser.new_context(service_workers='block')
     assert guest.request.get(photo_url, max_redirects=0).status in (302,307)

@@ -693,7 +693,7 @@
       if (view.hasAttribute("data-view-url")) openRemoteRecordDetails(view);
       else
         openRecordDetails(
-          view.getAttribute("data-display"),
+          view.getAttribute("data-display") || view.closest("tr")?.dataset.rowView,
           view.getAttribute("data-title"),
           view,
         );
