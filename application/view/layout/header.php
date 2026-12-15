@@ -54,7 +54,7 @@
                 }
             </style>
         </noscript>
-        <script src="<?= base_url('assets/js/login-transition.js') ?>"></script>
+        <script src="<?= base_url('assets/js/login-transition.js?v=' . filemtime(FCPATH . 'assets/js/login-transition.js')) ?>"></script>
     <?php endif; ?>
 </head>
 
