@@ -34,7 +34,7 @@ when the application is running; you will be asked to sign in if needed.
 
 | Area | Main tasks |
 | --- | --- |
-| **System Information** | Expand the sidebar menu and open **Contact Us**, **About Us**, **User Guide** or **DFD (Data Flow Diagram)**. Each page is read-only for all signed-in users. |
+| **System Information** | Expand the sidebar menu and open **Contact Us**, **About Us**, **User Guide** or **DFD (Data Flow Diagram)**. Each page is read-only for all signed-in users. Published Contact Us details also appear below **Sign In** before authentication. |
 | **Manage System Information** | Administrators can publish text and PDFs under **System Administration**. Choose **Edit chart** beside About Us to manage members, photos and reporting relationships. |
 | **Hardcopy Documents** | Register physical records, track their holder and storage location, and review retention dates. |
 | **Softcopy Documents** | Manage approved electronic files and revisions. Open **View → Document Files** for authorized downloads and file history. |
