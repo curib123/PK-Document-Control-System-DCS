@@ -15,7 +15,7 @@ class Audit_service
 
     public function listing(array $filters, array $actors = []): array
     {
-        $result = ['rows' => [], 'total' => 0, 'page' => 1, 'warnings' => [], 'counts'=>['success'=>0, 'failed'=>0]];
+        $result = ['rows' => [], 'total' => 0, 'page' => 1, 'warnings' => [], 'until'=>'', 'counts'=>['success'=>0, 'failed'=>0]];
         if (!is_dir($this->directory))
             return $result;
         if (is_link($this->directory)) {
@@ -69,10 +69,13 @@ class Audit_service
         $page = max(1, (int) ($filters['page'] ?? 1));
         $offset = ($page - 1) * $limit;
         $tail = [];
+        // Pin page links to the last append seen on the first page, including when sorted oldest first.
+        [$lastDay, $lastPosition] = array_pad(explode(':', $filters['until'] ?? '', 2), 2, 0);
         foreach ($files as $file) {
             if (!preg_match('/^(\d{4}-\d{2}-\d{2})\.json$/D', $file, $matches))
                 continue;
             $day = $matches[1];
+            if ($lastDay !== '' && $day > $lastDay) continue;
             $date = DateTimeImmutable::createFromFormat('!Y-m-d', $day);
             if (!$date || $date->format('Y-m-d') !== $day)
                 continue;
@@ -93,10 +96,14 @@ class Audit_service
                 $result['warnings'][] = 'Audit file ' . $day . ' could not be read.';
                 continue;
             }
+            $length = count($entries);
+            if ($day === $lastDay) $length = min($length, (int) $lastPosition);
+            if ($length && ($result['until'] === '' || !$descending))
+                $result['until'] = $day . ':' . $length;
             $invalid = FALSE;
             for (
-                $index = $descending ? count($entries) - 1 : 0;
-                $descending ? $index >= 0 : $index < count($entries);
+                $index = $descending ? $length - 1 : 0;
+                $descending ? $index >= 0 : $index < $length;
                 $index += $descending ? -1 : 1
             ) {
                 $entry = $this->entry($entries[$index], $day);

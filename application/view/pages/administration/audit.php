@@ -14,7 +14,7 @@ $url = static function (array $overrides = []) use ($base, $dt_filter_values) {
     if ($params['period'] !== 'custom') unset($params['from'], $params['to']);
     return $base . '?' . http_build_query(array_filter($params, static fn($v) => $v !== ''));
 };
-$dt_link = static fn($page) => $url(['page'=>$page]);
+$dt_link = static fn($page) => $url(['page'=>$page, 'until'=>$until]);
 $filtered = $table['period'] !== 'all' || $table['q'] !== '' || $table['status'] !== '' ||
     $table['type'] !== '' || $table['actor'] !== '' || $table['record'] !== '';
 $icons = [
@@ -76,7 +76,7 @@ $descending = $table['dir'] === 'DESC';
                     </a>
                 <?php endforeach; ?>
             </nav>
-            <a class="activity-sort" href="<?= html_escape($url(['dir'=>$descending ? 'asc' : 'desc'])) ?>"
+            <a class="activity-sort" href="<?= html_escape($url(['dir'=>$descending ? 'asc' : 'desc', 'until'=>$until])) ?>"
                 aria-label="Show <?= $descending ? 'oldest' : 'newest' ?> activity first">
                 <i class="fa-solid <?= $descending ? 'fa-arrow-down-wide-short' : 'fa-arrow-up-wide-short' ?>" aria-hidden="true"></i>
                 <span><?= $descending ? 'Newest first' : 'Oldest first' ?></span>

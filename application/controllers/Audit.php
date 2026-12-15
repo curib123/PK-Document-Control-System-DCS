@@ -13,6 +13,10 @@ class Audit extends MY_Controller
         if (!isset(Audit_describer::TYPES[$table['type']])) show_error('Choose a valid activity type.', 400);
         $table['actor'] = $this->input->get('actor') ?? '';
         $table['record'] = $this->input->get('record') ?? '';
+        $table['until'] = $this->input->get('until') ?? '';
+        if (!is_string($table['until']) || ($table['until'] !== '' &&
+            !preg_match('/^\d{4}-\d{2}-\d{2}:[1-9]\d{0,8}$/D', $table['until'])))
+            show_error('Invalid activity page. Refresh Activity Logs.', 400);
         if (!is_string($table['actor']) || !preg_match('/^\d{0,18}$/D', $table['actor']) ||
             !is_string($table['record']) || strlen($table['record']) > 120 ||
             ($table['record'] !== '' && !preg_match('/^[a-z_]+(?::\d+)*$/D', $table['record'])))
@@ -28,6 +32,7 @@ class Audit extends MY_Controller
             'rows' => $result['rows'],
             'total' => $result['total'],
             'counts' => $result['counts'],
+            'until' => $result['until'],
             'actor_filter' => $names[$table['actor']] ?? ($table['actor'] === '0' ? 'Unauthenticated' : 'User #' . $table['actor']),
             'table' => $table,
             'audit_warnings' => $result['warnings']

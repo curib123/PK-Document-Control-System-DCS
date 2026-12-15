@@ -105,6 +105,9 @@ try {
         $viewer->listing(['q'=>strtolower($ref)])['total'] === 1, 'references survive sorting and new entries');
     check_audit($viewer->listing(['type'=>'actions'])['total'] === 3 &&
         $viewer->listing(['type'=>'views'])['total'] === 1, 'page views can be isolated or excluded');
+    check_audit($viewer->listing(['until'=>$listing['until']])['total'] === 3 &&
+        $viewer->listing(['until'=>$listing['until'], 'dir'=>'ASC'])['total'] === 3 &&
+        $viewer->listing([])['total'] === 4, 'new appends do not shift a paged activity list until refreshed');
     $audit->append(1, 'places/specific/save', NULL, [
         'before'=>['specifics:12'=>['name'=>'Desk east', 'password_hash'=>'hidden-token']],
         'after'=>['specifics:12'=>['name'=>'Desk west', 'password_hash'=>'hidden-token-changed']]
