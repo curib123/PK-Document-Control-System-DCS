@@ -10,8 +10,10 @@ numbered markers from those boxes and checks every bold UI label in the guide ag
 """
 from datetime import date, timedelta
 import faulthandler
+import hashlib
 import json
 from pathlib import Path
+import secrets
 import subprocess
 import sys
 import time
@@ -157,6 +159,7 @@ class Screen:
         values = page.evaluate('''(sel) => {
             const root = sel ? document.querySelector(sel) : document.body;
             return [...root.querySelectorAll('input, textarea, select')].filter(e => e.offsetParent)
+              .filter(e => !['password', 'hidden', 'file'].includes(e.type))
               .map(e => e.tagName === 'SELECT' ? (e.selectedOptions[0]?.text || '') : (e.value || e.placeholder || ''));
         }''', region)
         manifest[sid] = dict(file=path.name, width=image.width, height=image.height, marks=boxes,
@@ -206,6 +209,116 @@ def extra_seed():
     cs.insert('hardcopy_documents', title='Sample Obsolete Record', area_id=1, specific_id=1, location_id=1,
               holder_id=1, created_by=1, creation_source='direct', creation_reason='Synthetic documentation example',
               status='disposed', previous_status='active')
+    # An approved example makes the scanned register, folder access and direct disposal demonstrable.
+    folder = int(cs.sql("SELECT id FROM scanned_categories WHERE name='Sample Scanned Records'"))
+    cs.insert('scanned_category_allocations', category_id=folder, user_id=5, allocated_by=2)
+    record = cs.insert('scanned_documents', title='Sample Visitor Log', category_id=folder,
+                       description='Signed visitor log from the front desk.', created_by=5, approved_by=2,
+                       retention_start_date=str(date.today() - timedelta(days=365)), retention_end_date=overdue)
+    data, storage = SAMPLE_PDF['buffer'], secrets.token_hex(32)
+    (Path(cs.ENV['PK_BACKUP_DIR']).parent / 'documents' / storage).write_bytes(data)
+    cs.insert('files', original_name=SAMPLE_PDF['name'], storage_name=storage, size=len(data),
+              mime_type='application/pdf', fingerprint=hashlib.sha256(data).hexdigest(), extension='pdf',
+              purpose='creation', domain='scanned', document_id=record, uploaded_by=5, approved_by=2,
+              status='approved', stage='final')
+
+
+def scanned_examples(admin):
+    page = admin.page
+    register = 'documents/scanned?layout=table&folder=all'
+    # Show the entire action column even on machines with a narrow default viewport.
+    page.set_viewport_size({'width': 1750, 'height': 900})
+    try:
+        admin.go(register)
+        admin.shot('scan-register', '#mainContent', marks={
+            'upload': 'text:Upload / Request Category', 'mine': 'text:My Scanned Requests',
+            'sound': 'text:Enable reminder sound', 'layout': 'text:Folder',
+            'view': 'button:View', 'update': 'link:Update', 'remove': 'link:Remove', 'dispose': 'button:Dispose'})
+    finally:
+        page.set_viewport_size(VIEWPORT)
+    admin.click('button:View')
+    admin.shot('scan-view', VIEW_MODAL, marks={'description': 'text:Document Description',
+                                              'retention': 'text:Time Remaining', 'files': 'tab:Approved Files'})
+    for label, action in [('Update', 'update'), ('Remove', 'delete')]:
+        admin.go(register)
+        admin.click('link:' + label)
+        expect(page.locator('#scanDocument option:checked')).to_have_text('Sample Visitor Log')
+        page.locator('#scannedRequestSubject').fill('Correct the description' if action == 'update'
+                                                   else 'Remove the duplicate visitor log')
+        marks = {'subject': 'field:#scannedRequestSubject', 'record': 'field:#scanDocument',
+                 'submit': '#requestFormSubmit'}
+        if action == 'update':
+            marks.update(description='field:#scanDescription')
+        admin.shot('scan-' + action, EDIT_MODAL, marks=marks)
+    admin.go(register)
+    admin.click('button:Dispose')
+    page.locator('#actionModal [data-disposal-reason]').select_option('other')
+    page.locator('#actionModal [data-disposal-other] input').fill('Retention period ended')
+    admin.shot('scan-dispose', ACTION_MODAL, marks={'reason': '#actionModal [data-disposal-reason]',
+                                                    'other': '#actionModal [data-disposal-other]',
+                                                    'continue': '#actionContinue'})
+    page.locator('#actionContinue').click()
+    expect(page.locator('#appAlertMessage')).to_contain_text('Scanned document disposed and history recorded.')
+    admin.settle()
+    admin.go(register + '&status=disposed')
+    expect(page.locator('tbody tr').filter(has_text='Sample Visitor Log')).to_have_count(1)
+    admin.shot('scan-disposed', marks={'status': 'select[name="status"]', 'view': 'button:View'})
+
+
+def workflow_examples(admin):
+    page = admin.page
+    route = 'admin/workflows?q=Softcopy+Create'
+    admin.go(route)
+    admin.shot('workflows-page', marks={'steps': 'text:Step Actions', 'view': 'button:View',
+                                        'search': '.table-search input, input[type="search"]'})
+    admin.click('text:Step Actions')
+    modal = '.workflow-steps-modal.show .modal-content'
+    admin.shot('workflow-modal', modal, marks={'version': '.modal.show [data-workflow-version]',
+                                                'clone': 'text:Create Next Draft'})
+    admin.click('text:Create Next Draft')
+    page.locator('#confirmProceed').click()
+    admin.settle()
+    admin.go(route)
+    admin.click('text:Step Actions')
+    draft = '.modal.show [data-draft="yes"]'
+    expect(page.locator(draft)).to_be_visible()
+    admin.shot('workflow-draft', modal, marks={
+        'edit': draft + ' .js-workflow-step', 'move': draft + ' [aria-label="Move step down"]',
+        'remove': draft + ' .btn-outline-danger'})
+    admin.shot('workflow-publish', modal, marks={
+        'lock': draft + ' [name="document_lock_step_key"]', 'final': draft + ' [name="finalize_step_key"]',
+        'save': 'text:Save Approver', 'add': 'text:Add Approval Step', 'publish': 'text:Validate & Publish'},
+        scroll=draft + ' .workflow-version-actions')
+    page.locator(draft + ' .workflow-step-row .js-workflow-step').nth(1).click()
+    admin.shot('workflow-step', '#stepModal .modal-content', marks={
+        'name': '#stepName', 'type': '#stepApproverType', 'role': '#stepRoleField', 'save': 'button:Save Step'})
+
+
+def backup_examples(admin):
+    # Only the local, disposable site has these temporary backup keys and database.
+    assert cs.ENV['DB_DATABASE'] == cs.DATABASE and cs.DATABASE.endswith('_documentation_test')
+    page = admin.page
+    admin.go('admin/backups')
+    admin.click('button:Backup now')
+    admin.shot('backup-confirm', CONFIRM_MODAL, marks={'message': '#confirmMessage', 'confirm': '#confirmProceed'})
+    page.locator('#confirmProceed').click(timeout=120000)
+    expect(page.locator('#appAlertMessage')).to_contain_text('Encrypted backup created', timeout=120000)
+    admin.settle()
+    admin.shot('backups-page', marks={'now': 'text:Backup now', 'import': 'text:Import backup',
+                                      'cleanup': 'text:Clean up', 'restore': 'text:Restore system data',
+                                      'type': 'select[name="type"]', 'archive': 'tbody tr', 'download': 'text:Download'})
+    page.locator('[data-bs-target="#backupImportModal"]').click()
+    admin.shot('backup-import', '#backupImportModal .modal-content',
+               marks={'zip': '#backupZip', 'import': '#backupImportModal button[type="submit"]'})
+    page.locator('#backupImportModal .btn-close').click()
+    admin.click('button:Clean up')
+    admin.shot('backup-cleanup', CONFIRM_MODAL, marks={'message': '#confirmMessage', 'confirm': '#confirmProceed'})
+    admin.go('admin/backups')
+    page.locator('[data-bs-target="#backupRestoreModal"]').click()
+    page.locator('#restoreArchive').select_option(index=1)
+    admin.shot('restore-modal', '#backupRestoreModal .modal-content', marks={
+        'archive': '#restoreArchive', 'password': '#restoreAdminPassword', 'phrase': '#restorePhrase',
+        'restore': '#backupRestoreModal button[type="submit"]'})
 
 
 def capture(browser, base):
@@ -248,7 +361,11 @@ def capture(browser, base):
     # ---------------------------------------------------------------- overview and navigation
     admin.go('dashboard')
     attempt('overview', lambda: admin.shot('overview', marks={
-        'hero': '.dashboard-welcome', 'cards': 'div.row:has(> .col-6 > .dashboard-stat-card)',
+        'hero': '.dashboard-welcome', 'cards': '.dashboard-metric-row',
+        'tasks': 'link:View tasks', 'handoffs': 'link:View handoffs',
+        'accessible': '[data-stat-kind="documents"]', 'created': '[data-stat-kind="created"]',
+        'backup': '.dashboard-welcome a', 'requests': '.dashboard-requests-card a',
+        'types': '.dashboard-breakdown-table', 'decisions': '.dashboard-requests-card .dashboard-section-heading',
         'register': 'section[aria-labelledby="documentChartTitle"]',
         'status': 'section[aria-labelledby="requestChartTitle"]'}))
     attempt('menu', lambda: admin.shot('menu', marks={
@@ -323,7 +440,8 @@ def capture(browser, base):
             files_tab.click()
             page.wait_for_timeout(2000)
         admin.shot('view-files', VIEW_MODAL, marks={
-            'files': 'tab:Document Files', 'fullscreen': 'text:Fullscreen', 'download': 'text:Download'},
+            'files': 'tab:Document Files', 'fullscreen': 'text:Fullscreen', 'download': 'text:Download',
+            'previous': 'text:Earlier Quality Procedure.pdf'},
             scroll='#viewModal >> text=Fullscreen')
         page.get_by_role('tab', name='Approval History', exact=True).click()
         page.wait_for_timeout(500)
@@ -487,12 +605,7 @@ def capture(browser, base):
                                                   'save': 'button:Save Directly'})
     attempt('external', external)
 
-    def scanned():
-        admin.go('documents/scanned')
-        admin.shot('scan-register', marks={
-            'upload': 'text:Upload / Request Category', 'mine': 'text:My Scanned Requests',
-            'sound': 'text:Enable reminder sound', 'layout': 'text:Folder'})
-    attempt('scan-register', scanned)
+    attempt('scan-register', lambda: scanned_examples(admin), retry=False)
 
     # ---------------------------------------------------------------- document control and administration
     def assignments():
@@ -518,37 +631,53 @@ def capture(browser, base):
             'parent': 'field:[name="parent_id"]', 'save': '#editModal button[type="submit"]'})
         admin.go('places/external-categories')
         admin.shot('external-categories', marks={'tabs': '.tab-bar', 'active': '.tab-bar .tab-link.active'})
+        admin.go('places/scanned-categories')
+        admin.shot('scan-categories', marks={'add': 'dt:Add Scanned Categories', 'edit': 'button:Edit / Allocate'})
+        admin.click('button:Edit / Allocate')
+        admin.shot('scan-allocation', EDIT_MODAL, marks={
+            'name': '#scannedFolderName', 'parent': 'field:#scannedFolderParent',
+            'users': '[aria-labelledby="scannedAllocationLabel"]', 'save': '#editModal button[type="submit"]'})
     attempt('master-data', master_data)
 
     def administration():
         page = admin.page
-        admin.go('admin/users')
-        admin.shot('users-page', marks={'add': 'dt:Add User', 'assigned': 'text:Assigned Documents',
-                                        'deactivate': 'text:Deactivate'})
+        page.set_viewport_size({'width': 1680, 'height': 970})
+        try:
+            admin.go('admin/users')
+            row = 'tbody tr:has-text("Josephine Dagum") '
+            admin.shot('users-page', '#mainContent', marks={'add': 'dt:Add User',
+                        'edit': row + 'button.js-edit', 'assigned': row + 'button:has-text("Assigned Documents")',
+                        'deactivate': row + 'button:has-text("Deactivate")'})
+        finally:
+            page.set_viewport_size(VIEWPORT)
         admin.click('dt:Add User')
         admin.shot('user-modal', EDIT_MODAL, marks={
-            'username': 'field:[name="username"]', 'role': 'field:[name="role_id"], [name="role_ids[]"]',
+            'username': 'field:[name="username"]', 'role': 'field:#u-role', 'assigned': '.role-pill-list',
             'leader': 'field:[name="leader_id"]', 'save': '#editModal button[type="submit"]'})
+        page.locator('#editModal .btn-close').click()
+        page.locator(row + 'button.js-edit').click()
+        admin.shot('user-edit', EDIT_MODAL, marks={'username': '#u-username',
+                   'reset': '#editModal label:has([name="reset_password"])',
+                   'active': '#editModal label:has([name="active"])', 'save': 'button:Save User'})
         admin.go('admin/roles')
         admin.shot('roles-page', marks={'add': 'dt:Add Role', 'edit': 'button:Edit'})
         page.get_by_role('button', name='Edit', exact=True).first.click()
         admin.shot('role-modal', EDIT_MODAL, marks={'name': '#roleName',
-                                                    'permissions': '#editModal input[name="permissions[]"] >> nth=0',
+                                                    'permissions': '#editModal .permission-group',
                                                     'save': '#editModal button[type="submit"]'})
-        admin.go('admin/workflows')
-        admin.shot('workflows-page', marks={'steps': 'text:Step Actions', 'view': 'button:View'})
-        page.locator('[data-bs-target^="#workflowStepsModal-"]').first.click()
-        page.wait_for_timeout(500)
-        admin.shot('workflow-modal', '.modal.show .modal-content', marks={})
+        group = '#editModal fieldset:has(legend:text-is("Scanned Documents"))'
+        admin.shot('scan-permissions', EDIT_MODAL, marks={
+            'update': group + ' label:has-text("Request Update")',
+            'delete': group + ' label:has-text("Request Deletion")',
+            'dispose': group + ' label:has-text("Dispose")', 'save': '#editModal button[type="submit"]'}, scroll=group)
         admin.go('admin/audit')
         admin.shot('audit-page', marks={'search': '.table-search input, input[type="search"]',
                                         'view': 'button:View'})
-        admin.go('admin/backups')
-        admin.shot('backups-page', marks={'now': 'text:Backup now', 'import': 'text:Import backup',
-                                          'cleanup': 'text:Clean up', 'restore': 'text:Restore system data'})
-        page.locator('[data-bs-target="#backupRestoreModal"]').click()
-        admin.shot('restore-modal', '#backupRestoreModal .modal-content', marks={})
+        admin.click('button:View')
+        admin.shot('audit-entry', VIEW_MODAL, marks={'close': 'button:Close'})
     attempt('administration', administration)
+    attempt('workflows', lambda: workflow_examples(admin), retry=False)
+    attempt('backups', lambda: backup_examples(admin), retry=False)
 
     # ---------------------------------------------------------------- requests (Josephine)
     staff = Screen(browser, base, 'staff')
@@ -566,10 +695,15 @@ def capture(browser, base):
         staff.go('my-requests')
         staff.shot('req-register', marks={
             'new': 'text:New Request', 'category': 'select[name="request_category"]',
+            'action': 'select[name="type"]', 'period': '#tablePeriod',
             'status': 'select[name="status"]', 'view': 'button:View'})
         open_request(None)
         staff.shot('req-picker', EDIT_MODAL, marks={
             'action': '#requestActionPicker', 'draft': '#requestFormSaveDraft', 'submit': '#requestFormSubmit'})
+        open_request('scanned_category_create')
+        staff.shot('scan-category-request', EDIT_MODAL, marks={
+            'action': '#requestActionPicker', 'subject': 'field:#scannedRequestSubject', 'name': 'field:#scanTitle',
+            'parent': 'field:#scanParent', 'submit': '#requestFormSubmit'})
         # Hidden forms repeat some ids; the shot helper keeps only the visible match.
         forms = {
             'req-softcopy-create': ('softcopy_create', ['#reqSubject', '#reqTitle', '#reqCategory', '#revisionFile']),
@@ -583,14 +717,30 @@ def capture(browser, base):
             'req-access': ('access', ['#accessRequestSubject', '#accessRequestSoftcopy', '#accessRequestExpires']),
             'req-assignment': ('assignment', ['#accessRequestSubject', '#accessRequestSoftcopy']),
             'req-disposal': ('disposal', ['#disposalRequestSubject', '#disposalDocumentDomain']),
-            'req-scanned': ('scanned_create', ['#scannedRequestSubject', '#scanTitle', '#scanCategory', '#scanFiles'])}
+            'req-scanned': ('scanned_create', ['#scannedRequestSubject', '#scanTitle', '#scanCategory'])}
         for sid, (action, fields) in forms.items():
             def one(sid=sid, action=action, fields=fields):
                 open_request(action)
                 marks = {'action': '#requestActionPicker'}
                 marks.update({f'f{i}': f'field:{sel}' for i, sel in enumerate(fields, 1)})
+                if action == 'scanned_create':
+                    marks.update(description='field:#scanDescription')
+                    staff.page.locator('#scannedRequestSubject').fill('Archive the visitor log')
+                    staff.page.locator('#scanTitle').fill('Reception Visitor Log')
+                    staff.page.locator('#scanCategory').select_option(index=1)
+                    staff.page.locator('#scanRetentionStart').fill(str(date.today()))
+                    staff.page.locator('#scanRetentionEnd').fill(str(date.today() + timedelta(days=365)))
+                if action in ('assignment', 'access'):
+                    marks['recipient'] = '#accessRequestUser'
+                if action == 'disposal':
+                    marks.update(document='field:#disposalRequestHardcopy', reason='field:#requestDisposalReason')
                 marks['submit'] = '#requestFormSubmit'
                 staff.shot(sid, EDIT_MODAL, marks=marks)
+                if action == 'scanned_create':
+                    staff.page.locator('#scanFiles').set_input_files(SAMPLE_PDF)
+                    staff.shot('scan-attachments', EDIT_MODAL, marks={
+                        'start': 'field:#scanRetentionStart', 'end': 'field:#scanRetentionEnd', 'files': '#scanFiles',
+                        'draft': '#requestFormSaveDraft', 'submit': '#requestFormSubmit'}, scroll='#scanFiles')
             attempt(sid, one)
 
         def transfer_destination():
@@ -724,7 +874,12 @@ def capture(browser, base):
     def drafts():
         admin.go('my-requests?status=draft')
         admin.shot('req-draft', marks={'edit': 'button:Edit', 'submit': 'button:Submit', 'cancel': 'button:Cancel'})
-    attempt('drafts', drafts)
+        admin.click('button:Cancel')
+        admin.page.locator('#confirmProceed').click()
+        admin.settle()
+        admin.go('my-requests?status=cancelled')
+        admin.shot('req-cancelled', marks={'status': 'select[name="status"]', 'delete': 'button:Delete'})
+    attempt('drafts', drafts, retry=False)
 
     def disposal():
         page = admin.page
@@ -739,6 +894,10 @@ def capture(browser, base):
         admin.shot('hard-delete', ACTION_MODAL, marks={
             'typed': '#actionConfirmPhrase', 'password': '#actionConfirmPassword', 'continue': '#actionContinue'})
     attempt('disposal', disposal)
+    # Compare the picker with the action list used to check the guide.
+    admin.go('my-requests')
+    manifest['_request_actions'] = admin.page.locator('#requestActionPicker optgroup option').evaluate_all(
+        '(opts) => Object.fromEntries(opts.map(o => [o.value, o.textContent.trim()]))')
     # Standard role permissions (production seed plus migrations) for the "Who does what" matrix.
     roles = {}
     for line in cs.sql("SELECT r.name, CONCAT(p.module_key,'.',p.action_key) FROM role_permissions rp "
@@ -746,6 +905,7 @@ def capture(browser, base):
         name, key = line.split('\t')
         roles.setdefault(name, []).append(key)
     manifest['_roles'] = {name: sorted(keys) for name, keys in roles.items()}
+    manifest['_permissions'] = cs.sql("SELECT CONCAT(module_key,'.',action_key) FROM permissions ORDER BY 1").splitlines()
     # Written before shutdown so a slow browser exit cannot lose the captured shots.
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1, sort_keys=True) + '\n', encoding='utf-8')
 
@@ -757,7 +917,7 @@ def main():
         extra_seed()
         capture(browser, base)
     faulthandler.cancel_dump_traceback_later()
-    print(f'{len(manifest)} shots captured.')
+    print(f'{sum(not key.startswith("_") for key in manifest)} shots captured.')
     if failures:
         print('\n'.join(['', 'ISSUES:'] + failures))
         sys.exit(1)
