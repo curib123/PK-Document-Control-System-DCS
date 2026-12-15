@@ -30,7 +30,7 @@ $csrfValue = $this->security->get_csrf_hash();
                     </a>
                 <?php endif; ?>
                 <?php if ($key === 'about'): ?>
-                    <a class="btn btn-light btn-sm" href="<?= site_url('admin/system-information/organization') ?>">
+                    <a class="btn btn-light btn-sm org-edit-link" href="<?= site_url('admin/system-information/organization') ?>">
                         <i class="fa-solid fa-sitemap me-1" aria-hidden="true"></i> Edit chart
                     </a>
                 <?php endif; ?>

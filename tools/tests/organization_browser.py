@@ -199,6 +199,55 @@ def check_editor(browser, base, admin, staff):
     assert sql(f'SELECT manager_id FROM organization_members WHERE id={clerk}') == str(director)
     assert sql(f'SELECT sort_order FROM organization_members WHERE id={lead}') == '1'
     print('PASS automatic staff refresh, private photos, initials, editing, reparenting and confirmed removal')
+    check_touch_and_history(base, admin, lead, clerk)
+
+
+def check_touch_and_history(base, page, lead, clerk):
+    page.set_viewport_size({'width': 390, 'height': 844})
+    page.locator('#themeToggle').click()
+    page.locator('[data-tool=fit]').click()
+    capture(page, 'org-mobile')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert page.locator('.org-stage').evaluate("""stage => {
+        const bounds = stage.getBoundingClientRect();
+        return [...stage.querySelectorAll('.org-tile')].every(tile => {
+            const card = tile.getBoundingClientRect();
+            return card.left >= bounds.left && card.right <= bounds.right;
+        });
+    }""")
+    session = page.context.new_cdp_session(page)
+    session.send('Emulation.setTouchEmulationEnabled', {'enabled': True, 'maxTouchPoints': 2})
+
+    def touch(kind, member=None):
+        points = []
+        if member:
+            card = page.locator(f'.org-tile[data-id="{member}"] .org-profile').bounding_box()
+            points.append(dict(x=card['x']+card['width']/2, y=card['y']+card['height']/2))
+        session.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': points})
+
+    touch('touchStart', clerk)
+    touch('touchMove', lead)
+    expect(page.locator('#org-drag-label')).to_contain_text('Report to Miguel Torres')
+    with page.expect_response(lambda response: response.url.endswith(ADMIN + '/move')) as response:
+        touch('touchEnd')
+    assert response.value.ok
+    expect(page.locator('#org-status')).to_have_text('Member moved.')
+    assert sql(f'SELECT manager_id FROM organization_members WHERE id={clerk}') == str(lead)
+    session.send('Emulation.setTouchEmulationEnabled', {'enabled': False})
+    session.detach()
+    page.get_by_role('button', name='Edit June Lim').click()
+    expect(page.locator('#org-manager')).to_have_value(str(lead))
+    capture(page, 'org-mobile-edit')
+    assert page.locator('#org-editor').evaluate('e => e.scrollWidth <= e.clientWidth')
+    page.keyboard.press('Escape')
+    page.set_viewport_size({'width': 1366, 'height': 850})
+    page.goto(base + 'admin/audit?q=organization%2Fmove&status=success')
+    expect(page.locator('tr[data-record-id]').first).to_contain_text('127.0.0.1')
+    page.locator('tr[data-record-id] .js-view').first.click()
+    changes = page.locator('#viewModal .activity-changes')
+    expect(changes).to_contain_text('Emma Flores')
+    expect(changes).to_contain_text('Miguel Torres')
+    print('PASS dark mode, phone layout, touch drag and old/new manager in Activity Logs')
 
 
 if __name__ == '__main__':

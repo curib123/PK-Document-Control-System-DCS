@@ -10,7 +10,7 @@
   const people = new Map(), children = new Map(), photos = new Map();
   const channel = window.BroadcastChannel ? new BroadcastChannel("pk-organization") : null;
   let version = 0, editor, refreshing = false;
-  let x = 0, y = 0, scale = 1, fitted = true, match = null;
+  let x = 0, y = 0, scale = 1, fitted = true, readableFit = true, match = null;
   const pointers = new Map();
 
   function element(tag, cls, text) {
@@ -91,7 +91,6 @@
   function draw() {
     tree.replaceChildren(branch(null));
     find(".org-empty").hidden = people.size > 0;
-    find(".org-toolbar").hidden = !people.size;
     const departments = new Set(Array.from(people.values(), p => p.department.toLowerCase()));
     find("#org-summary").textContent = people.size + (people.size === 1 ? " member" : " members") +
       " · " + departments.size + (departments.size === 1 ? " department" : " departments");
@@ -106,7 +105,8 @@
     find("#org-zoom").textContent = Math.round(scale * 100) + "%";
   }
   function fit(readable = false) {
-    if (!people.size || !stage.clientWidth) return;
+    if (!people.size || !stage.clientWidth || !stage.clientHeight) return;
+    readableFit = readable;
     const ratio = Math.min(1, (stage.clientWidth - 24) / tree.offsetWidth, (stage.clientHeight - 44) / tree.offsetHeight);
     scale = Math.max(readable ? .75 : .04, ratio);
     x = (stage.clientWidth - tree.offsetWidth * scale) / 2;
@@ -266,7 +266,11 @@
     if (box.top < frame.top || box.left < frame.left || box.bottom > frame.bottom || box.right > frame.right)
       center(Number(card.dataset.id));
   });
-  new ResizeObserver(() => { if (fitted) fit(true); else paint(); }).observe(stage);
+  new ResizeObserver(() => {
+    if (!stage.clientWidth || !stage.clientHeight) return;
+    if (fitted) fit(readableFit);
+    else paint();
+  }).observe(stage);
 
   function display(chart, focusId) {
     version = chart.version;
@@ -281,8 +285,11 @@
       const [id, hash] = key.split("/");
       if (people.get(Number(id))?.photo_key !== hash) photos.delete(key);
     }
-    const date = document.querySelector(".info-date");
-    if (date) date.textContent = chart.updated_at;
+    const date = document.querySelector("[data-org-date]");
+    if (date) {
+      date.hidden = !people.size && !document.querySelector(".info-about");
+      date.querySelector(".info-date").textContent = chart.updated_at;
+    }
     if (focusId) reveal(focusId);
     search.value = "";
     match = null;
@@ -309,7 +316,7 @@
   if (channel) channel.onmessage = refresh;
   if (find("#org-editor")) {
     editor = window.PKOrganizationEditor({
-      root, stage, people, children, avatar, find, icon, element, status, refresh, pan,
+      stage, people, children, avatar, find, icon, status, refresh, pan,
       version: () => version,
       published(chart, id) {
         display(chart, id);
@@ -317,6 +324,7 @@
       },
     });
   }
+  find("#org-details")?.addEventListener("close", refresh);
   document.addEventListener("visibilitychange", refresh);
   window.addEventListener("pageshow", event => { if (event.persisted) refresh(); });
   setInterval(refresh, 12000);

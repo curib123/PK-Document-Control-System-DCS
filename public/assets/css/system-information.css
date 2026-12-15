@@ -80,6 +80,15 @@
   .info-controls { flex-basis: 100%; flex-wrap: wrap; }
   .info-controls button { min-width: 0; }
   .info-controls .btn { flex: 1; }
+  .info-controls:has(.org-edit-link) .btn {
+    font-size: .76rem;
+    padding-inline: 5px;
+    white-space: nowrap;
+  }
+  .info-controls .org-edit-link { flex-grow: 1.25; }
+}
+@media (max-width: 369px) {
+  .info-controls:has(.org-edit-link) .btn i { display: none; }
 }
 @media (max-width: 389px) {
   #info-reader .pv-page-label { display: none; }

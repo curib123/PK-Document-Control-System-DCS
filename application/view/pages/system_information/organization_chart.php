@@ -29,7 +29,7 @@
                 'in'=>['Zoom in','fa-plus'], 'fullscreen'=>['Fullscreen','fa-expand']
             ] as $action=>[$label,$icon]): ?>
                 <button type="button" data-tool="<?= $action ?>" aria-label="<?= $label ?>" title="<?= $label ?>">
-                    <?php if ($action === 'fit'): ?><span id="org-zoom">100%</span>
+                    <?php if ($action === 'fit'): ?>Fit <span id="org-zoom">100%</span>
                     <?php else: ?><i class="fa-solid <?= $icon ?>" aria-hidden="true"></i><?php endif; ?>
                 </button>
             <?php endforeach; ?>

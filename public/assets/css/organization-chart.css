@@ -61,7 +61,7 @@
   border: 0;
   background: transparent;
 }
-.org-tools button[data-tool=fit] { min-width: 58px; font-size: 12px; font-weight: 600; }
+.org-tools button[data-tool=fit] { min-width: 74px; font-size: 12px; font-weight: 600; }
 .org-tools button:is(:hover,:focus-visible) { background: var(--ui-brand-50); color: var(--ui-brand-700); }
 .org-chart :focus-visible:not(input) { outline: 2px solid var(--ui-brand-500); outline-offset: 2px; }
 .org-stage {
@@ -94,6 +94,8 @@
 .org-empty i { color: var(--ui-brand-700); font-size: 32px; }
 .org-empty p { margin: 0; }
 .org-chart:has(.org-empty:not([hidden])) .org-stage { height: 180px; cursor: auto; touch-action: auto; }
+.org-chart:has(.org-empty:not([hidden])):not(:fullscreen,.is-full) .org-toolbar { display: none; }
+.org-chart:has(.org-empty:not([hidden])) :is(.org-search, .org-tools button:not([data-tool=fullscreen])) { display: none; }
 .org-tree { position: absolute; left: 0; top: 0; width: max-content; transform-origin: top left; }
 /* Each branch is centered on its children. Lines span only the visible siblings. */
 .org-tree ul, .org-tree li {
@@ -341,6 +343,9 @@ body:has(.org-dialog[open]) { overflow: hidden; }
   .org-tools, .org-search { max-width: none; width: 100%; }
   .org-tools button { min-width: 28px; }
   .org-stage { height: clamp(360px, 54dvh, 580px); }
+  .org-tile { width: 206px; }
+  .org-profile { padding-inline: 9px; gap: 8px; }
+  .org-profile .org-avatar { width: 39px; height: 39px; font-size: 14px; }
   .org-form-fields { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .org-dialog { padding: 16px; }
   .org-dialog-actions .btn { padding-inline: 10px; font-size: .8rem; }
