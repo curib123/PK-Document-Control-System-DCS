@@ -460,25 +460,12 @@
     if (footnote) footnote.hidden = false;
   }
 
-  function sectionTitle(section) {
-    var heading = node("div", "doc-modal-section-heading");
-    heading.append(
-      node("h3", "doc-modal-section-title", section.title || "Details"),
-    );
-    if (section.description)
-      heading.append(
-        node("p", "doc-modal-section-subtitle", section.description),
-      );
-    return heading;
-  }
-
   function emptyState(message) {
     var empty = node("div", "doc-modal-empty");
     var circle = node("span", "doc-modal-empty-icon");
     circle.append(icon("overview"));
     empty.append(
       circle,
-      node("strong", "doc-modal-empty-heading", "No entries to display"),
       node(
         "p",
         "doc-modal-empty-message",
@@ -822,16 +809,7 @@
     return timeline;
   }
 
-  function makeStepHistory(history, order) {
-    var group = node("div", "doc-workflow-history");
-    group.append(
-      node("h5", "doc-workflow-history-title", "Workflow Activity Log"),
-      makeDecisionTimeline(history, order),
-    );
-    return group;
-  }
-
-  function makeWorkflowSteps(steps, order) {
+  function makeWorkflowSteps(steps) {
     var list = node("ol", "doc-workflow-steps");
     list.setAttribute("aria-label", "Steps");
     steps.filter(function (step) { return step && typeof step === "object"; }).forEach(function (step, index) {
@@ -865,12 +843,9 @@
       );
       if (step.lock === "locked" || step.lock === "locks")
         heading.append(lockBadge(step.lock));
-      tile.append(
-        heading,
-        node("p", "doc-workflow-step-approver", valueText(step.approver_label)),
-      );
-      if (Array.isArray(step.history) && step.history.length)
-        tile.append(makeStepHistory(step.history, order));
+      tile.append(heading);
+      if (step.approver_label && step.approver_label !== step.label)
+        tile.append(node("p", "doc-workflow-step-approver", valueText(step.approver_label)));
       list.append(tile);
     });
     return list;
@@ -1020,7 +995,7 @@
       return;
     }
     if (Array.isArray(section.documents)) {
-      panel.append(sectionTitle(section), makeAssignedDocuments(section));
+      panel.append(makeAssignedDocuments(section));
       return;
     }
     var entries = section.key === "files"
@@ -1030,18 +1005,19 @@
       section.key === "approvals" &&
       Array.isArray(section.steps) &&
       section.steps.length;
-    if (hasSteps || Array.isArray(section.events)) {
+    if (hasSteps) {
+      panel.classList.add("has-workflow-steps");
+      if (entries.length) panel.append(makeGrid(entries));
+      panel.append(makeWorkflowSteps(section.steps));
+      return;
+    }
+    if (Array.isArray(section.events)) {
+      if (!section.events.length) {
+        panel.append(emptyState(section.empty || "No approval decisions yet."));
+        return;
+      }
       panel.classList.add("has-workflow-steps");
       var toolbar = node("div", "doc-workflow-toolbar");
-      toolbar.append(
-        node(
-          "h3",
-          "doc-modal-section-title",
-          section.key === "transfers" || section.title === "Approval History"
-            ? section.title
-            : "Approval Workflow",
-        ),
-      );
       var label = node("label", "doc-workflow-sort-label", "Sort by timestamp");
       var sort = node("select", "form-select form-select-sm doc-workflow-sort");
       sort.setAttribute(
@@ -1062,36 +1038,20 @@
       label.append(sort);
       toolbar.append(label);
       panel.append(toolbar);
-      var metadata = entries.filter(function (entry) {
-        return entry[0] !== "Steps";
-      });
-      if (hasSteps && metadata.length) panel.append(makeGrid(metadata));
       var result = node("div", "doc-workflow-results");
       result.setAttribute("aria-live", "polite");
       function update() {
-        result.replaceChildren(
-          hasSteps
-            ? makeWorkflowSteps(section.steps, sort.value)
-            : section.events.length
-              ? makeDecisionTimeline(
-                  section.events,
-                  sort.value,
-                  section.key === "transfers",
-                )
-              : emptyState(section.empty || "No approval decisions yet."),
-        );
+        result.replaceChildren(makeDecisionTimeline(section.events, sort.value, section.key === "transfers"));
       }
-      sort.disabled = hasSteps
-        ? !section.steps.some(function (step) {
-            return step && Array.isArray(step.history) && step.history.length;
-          })
-        : !section.events.length;
+      toolbar.hidden = section.events.length < 2;
       sort.addEventListener("change", update);
       update();
       panel.append(result);
       return;
     }
-    panel.append(sectionTitle(section));
+    // The tab already labels its panel. Keep only additional context here.
+    if (section.description && entries.length)
+      panel.append(node("p", "doc-modal-section-subtitle", section.description));
     if (!entries.length) {
       panel.append(emptyState(section.empty));
     } else if (section.key === "files") {
