@@ -330,10 +330,10 @@ records, but prevents normal download.
 Expand **System Information** in the sidebar to choose a read-only page.
 All signed-in users have access.
 
-- **Contact Us** shows the contact person or office, phone, email, address and
-  office hours. The same details appear below **Sign In** without requiring an
-  account. Select the phone number or email address to open your calling or
-  email app.
+- **Contact Us** lists each person or office with their published phone, email,
+  address and office hours. Anyone can see these details below **Sign In**.
+  When there are several contacts, use the arrows to browse one at a time.
+  Select a phone number or email address to open your calling or email app.
 - **About Us** describes the organization and its reporting structure.
 - **User Guide** opens the current guide in a PDF viewer.
 - **DFD (Data Flow Diagram)** opens the current diagram in its own viewer.
@@ -344,8 +344,14 @@ return to the page.
 ### Publish or change information
 
 Only administrators can open **System Administration → Manage System Information**.
-Choose **Edit** for Contact Us. Publish only details suitable for everyone who
-can open the sign-in page. Clear a field to remove it from both pages.
+
+Under **Contact Us**, choose **Add contact**, enter the details for one person
+or office and select **Publish contact**. Repeat for each additional contact.
+Publish only information suitable for everyone who can open the sign-in page.
+Choose **Edit** beside a contact to change its details. Clear a field and save
+to remove just that detail. Choose **Remove contact** and confirm to remove the
+whole entry from both pages. Other contacts keep their details.
+
 Choose **Edit info** for About Us. Existing organizational
 structure text appears as optional notes above the chart. Choose **Upload PDF**
 for an unencrypted guide or diagram up to 15 MB. **Manage** lets you replace or
