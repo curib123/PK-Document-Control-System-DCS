@@ -13,7 +13,8 @@ final class Audit_describer
         'subsidiary' => 'subsidiaries', 'asset' => 'assets', 'users' => 'user accounts',
         'roles' => 'roles and permissions', 'workflows' => 'approval workflows',
         'backups' => 'backups', 'admin/audit' => 'Activity Logs', 'audit' => 'Activity Logs',
-        'document-assignments' => 'document assignments',
+        'document-assignments' => 'document assignments', 'system-information' => 'System Information',
+        'user-guide' => 'User Guide', 'dfd' => 'Data Flow Diagram', 'contact' => 'Contact Us', 'about' => 'About Us',
         'user-assigned-documents' => 'documents assigned to the user'
     ];
     private const DECISIONS = ['approved' => 'approved', 'rejected' => 'rejected', 'returned' => 'returned for correction'];
@@ -46,6 +47,10 @@ final class Audit_describer
         if ($a === 'auth/login') return 'signed in to the system';
         if ($a === 'auth/logout') return 'signed out of the system';
         if ($a === 'change-password') return 'changed an account password';
+        if (preg_match('#^system-information/([a-z-]+)/save$#', $a, $x))
+            return 'updated ' . self::area($x[1]) . ' in System Information';
+        if (preg_match('#^system-information/([a-z-]+)/pdf$#', $a, $x))
+            return 'opened the ' . self::area($x[1]) . ' PDF';
         if (strpos($a, 'view/') === 0) return 'opened the page for ' . self::area(substr($a, 5) ?: 'home');
         if (preg_match('#^documents/(\w+)/hard-delete$#', $a, $x))
             return 'PERMANENTLY DELETED a disposed ' . $x[1] . ' document' . $title .

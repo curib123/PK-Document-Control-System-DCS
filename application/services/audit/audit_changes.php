@@ -27,6 +27,10 @@ final class Audit_changes
             if (!empty($metadata['truncated']) && (!$old || !$new)) continue;
             [$table, $id] = array_pad(explode(':', (string) $key, 2), 2, '');
             $allowed = $table === 'request_details' ? Audit_context::PROPOSAL : Audit_context::FIELDS;
+            if (str_starts_with($table, 'system_information_')) {
+                $allowed = ['contact_name','phone','email','address','office_hours','organization_name',
+                    'overview','organizational_structure','original_name','size','fingerprint'];
+            }
             $fields = [];
             foreach (array_keys($old + $new) as $field) {
                 if (!in_array($field, $allowed, TRUE) || in_array($field, ['id','version','created_at','updated_at'], TRUE))
@@ -53,6 +57,9 @@ final class Audit_changes
 
     private static function label(string $name): string
     {
+        if ($name === 'system_information_dfd') return 'System Information DFD';
+        if ($name === 'original_name') return 'File name';
+        if ($name === 'size') return 'Size in bytes';
         return preg_replace('/\bId\b/', 'ID', ucwords(str_replace('_', ' ', $name)));
     }
 
