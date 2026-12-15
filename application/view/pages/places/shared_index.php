@@ -52,7 +52,7 @@ foreach ($rows as $row) {
     if ($cfg['slug'] === 'scanned-categories') $cells += ['title' => $row['name'], 'status' => 'Folder'];
     $display = [];
     foreach ($dt_columns as $field => $label)
-        $display[$label] = $cells[$field];
+        $display[$label] = $field === 'active' ? ($row['active'] ? 'Active' : 'Inactive') : $cells[$field];
     $record = [];
     foreach (array_merge(['id', 'version'], $cfg['fields'], ['active']) as $field) {
         if (array_key_exists($field, $row))

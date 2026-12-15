@@ -201,6 +201,21 @@ foreach ($rows as $row) {
     unset($requestOverview['Remarks'], $requestOverview['Subject / Reason']);
     $requestOverview['Subject'] = $payload['subject'] ?? '';
   }
+  // Keep different current and proposed values visible, including a changed title.
+  $titles = [$headerTitle];
+  foreach (['Selected Document', 'Selected External Document', 'Selected Scanned Document', 'Proposed Title'] as $label) {
+    if (!isset($detail[$label])) continue;
+    $value = trim((string) $detail[$label]);
+    if (in_array($value, $titles, TRUE)) unset($detail[$label]);
+    else $titles[] = $value;
+  }
+  if (isset($detail['Document Number']) && $detail['Document Number'] === ($detail['Proposed Document Number'] ?? NULL))
+    unset($detail['Proposed Document Number']);
+  foreach (['Subject', 'Subject / Reason', 'Remarks'] as $label) {
+    $value = trim((string) ($requestOverview[$label] ?? ''));
+    if ($value === '' || in_array($value, $titles, TRUE)) unset($requestOverview[$label]);
+    else $titles[] = $value;
+  }
   $requestSections = [
     ['key' => 'overview', 'title' => 'Request & Ownership', 'fields' => $requestOverview],
     [
@@ -299,11 +314,7 @@ foreach ($rows as $row) {
     'domain' => $documentDomain,
     'header' => [
       'title' => $headerTitle,
-      'status' => $requestStatus,
-      'record_version' => $row['version'],
-      'context_label' => 'Requested By',
-      'context_value' => $row['requester_name'],
-      'updated_at' => $row['updated_at']
+      'status' => $requestStatus
     ],
     'sections' => $requestSections
   ];

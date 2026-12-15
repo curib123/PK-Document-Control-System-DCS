@@ -44,8 +44,7 @@ foreach ($rows as $row) {
         'header' => [
             'title' => $row['title'],
             'status' => ucfirst($row['status']),
-            'eyebrow' => 'EXTERNAL DOCUMENT',
-            'number' => $row['document_number'] ?? ''
+            'eyebrow' => 'EXTERNAL DOCUMENT'
         ],
         'sections' => [
             [
@@ -55,7 +54,6 @@ foreach ($rows as $row) {
                     'Document No.' => $row['document_number'] ?? '',
                     'Subsidiary' => $row['subsidiary_name'] ?? '',
                     'Category' => $row['category_name'] ?? 'Uncategorized',
-                    'Status' => ucfirst($row['status']),
                     'Description' => $row['description'] ?? '',
                     'Revision Level' => $row['revision_level'] ?? '00',
                     'Created Date' => $row['created_at'],

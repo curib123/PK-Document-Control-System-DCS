@@ -136,7 +136,6 @@
     "Document No.": "fa-code-branch",
     Subsidiary: "fa-user",
     Category: "fa-folder-open",
-    Status: "fa-circle-info",
     Description: "fa-circle-info",
     "Revision Level": "fa-code-branch",
     "Created Date": "fa-calendar-plus",
@@ -210,18 +209,12 @@
     return route;
   }
 
-  function renderOverview(sections, domain) {
+  function renderOverview(sections, domain, header) {
     var summary = document.getElementById("viewDocumentSummary");
     if (!summary) return;
     summary.replaceChildren();
 
-    // Document name, type and status are already displayed
-    // in the modal title bar; avoid repeating them as metadata tiles.
-    var repeated = {
-      Title: true,
-      "Document Type": true,
-      Status: true,
-    };
+    var titleFields = ["Title", "Name", "Role", "Document", "Workflow", "Username"];
 
     // Physical storage stays first in the body; provenance belongs to the
     // title header. Preserve the remaining section order and supplied data.
@@ -234,7 +227,9 @@
     orderedSections.forEach(function (section) {
       var entries = normalizedEntries(section.fields).filter(function (entry) {
         return (
-          !(section.key === "overview" && (repeated[entry[0]] || Object.prototype.hasOwnProperty.call(HEADER_FIELDS, entry[0]))) &&
+          !(section.key === "overview" && (entry[0] === "Status" ||
+            (titleFields.includes(entry[0]) && String(entry[1]) === header.title) ||
+            Object.prototype.hasOwnProperty.call(HEADER_FIELDS, entry[0]))) &&
           !(section.key === "revision" && Object.prototype.hasOwnProperty.call(REVISION_HEADER_FIELDS, entry[0])) &&
           !(domain === "softcopy" && entry[0] === "Document Number" && hasStorageValue(entry[1])) &&
           !(
@@ -270,7 +265,7 @@
       if (entries.length) group.append(grid);
       summary.append(group);
     });
-    summary.hidden = false;
+    summary.hidden = !summary.children.length;
   }
 
   // Every list/table action shares this same visual hierarchy. Requests for
@@ -375,7 +370,6 @@
         normalizedEntries(fields).forEach(function (entry) {
           var label = entry[0];
           if (!Object.prototype.hasOwnProperty.call(icons, label)) return;
-          if (isExternalDocument && label === "Status") return;
           var metadataValue = fieldValue([label, fields[label]]);
           var item = node(
             "div",
@@ -452,11 +446,12 @@
         "completed",
         "draft",
       ];
-      var key = String(h.status || "").toLowerCase();
+      var label = String(h.status || "");
+      var key = label.toLowerCase();
       status.className =
         "doc-modal-status status-" + (allowed.includes(key) ? key : "neutral");
       status.textContent = key
-        ? key.charAt(0).toUpperCase() + key.slice(1)
+        ? label.charAt(0).toUpperCase() + label.slice(1)
         : "Unknown";
       status.hidden = !key;
     }
@@ -1143,7 +1138,7 @@
       });
       container.append(totals);
     } else {
-      renderOverview(overview, data.domain);
+      renderOverview(overview, data.domain, data.header || {});
     }
 
     // Each tab is one separately scoped concern. Overview is NEVER a tab.
