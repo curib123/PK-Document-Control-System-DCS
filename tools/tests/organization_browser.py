@@ -117,6 +117,27 @@ def add_member(page, name, job, dept, parent='', image=False):
     return int(page.locator('.org-tile').filter(has_text=name).get_attribute('data-id'))
 
 
+def drag_member(page, source, target, fraction=.5, valid=True):
+    start = page.locator(f'.org-tile[data-id="{source}"] .org-profile').bounding_box()
+    page.mouse.move(start['x']+50, start['y']+45)
+    page.mouse.down()
+    page.mouse.move(start['x']+65, start['y']+45, steps=3)
+    destination = page.locator(f'.org-tile[data-id="{target}"]' if target else '#org-root-zone')
+    expect(destination).to_be_visible()
+    end = destination.bounding_box()
+    page.mouse.move(end['x']+end['width']*fraction, end['y']+end['height']/2, steps=12)
+    if valid:
+        expect(destination).to_have_attribute('data-drop', 'before' if fraction < .25 else 'after' if fraction > .75 else 'inside')
+        with page.expect_response(lambda response: response.url.endswith(ADMIN + '/move')) as changed:
+            page.mouse.up()
+        assert changed.value.ok, changed.value.text()
+        expect(page.locator('#org-status')).to_have_text('Member moved.')
+    else:
+        page.mouse.up()
+        expect(page.locator('#org-status')).to_contain_text('Cannot move')
+    expect(page.locator('#org-editor')).to_be_hidden()
+
+
 def check_editor(browser, base, admin, staff):
     assert staff.request.get(base + ADMIN).status == 403
     staff.goto(base + ABOUT)
@@ -158,6 +179,19 @@ def check_editor(browser, base, admin, staff):
     save_member(admin)
     assert sql(f'SELECT manager_id FROM organization_members WHERE id={clerk}') == str(operations)
     capture(admin, 'org-admin')
+    drag_member(admin, director, clerk, valid=False)
+    drag_member(admin, operations, lead, .1)
+    assert sql(f'SELECT sort_order FROM organization_members WHERE id={operations}') == '1'
+    drag_member(admin, operations, lead, .9)
+    drag_member(admin, operations, lead)
+    assert sql(f'SELECT manager_id FROM organization_members WHERE id={operations}') == str(lead)
+    assert sql(f'SELECT manager_id FROM organization_members WHERE id={clerk}') == str(operations)
+    drag_member(admin, operations, None)
+    assert sql(f'SELECT manager_id FROM organization_members WHERE id={operations}') == 'NULL'
+    drag_member(admin, operations, director)
+    admin.reload()
+    expect(admin.locator(f'.org-tile[data-id="{director}"] + ul > li > .org-tile')).to_have_count(2)
+    print('PASS pointer drag changes managers, moves whole branches, reorders peers and blocks cycles')
     admin.get_by_role('button', name='Edit Maya Santos').click()
     admin.locator('#org-remove').click()
     expect(admin.locator('#org-removal')).to_contain_text('1 direct report will move under Emma Flores')

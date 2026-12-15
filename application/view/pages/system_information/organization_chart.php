@@ -37,13 +37,19 @@
     </div>
     <div class="org-stage" tabindex="0" role="region" aria-label="Organization chart" aria-describedby="org-instructions">
         <div class="org-tree"></div>
+        <?php if ($chart_admin): ?>
+            <span id="org-root-zone" hidden>Move to top level</span>
+            <span id="org-drag-label" hidden></span>
+        <?php endif; ?>
         <div class="org-empty" hidden>
             <i class="fa-solid fa-people-group" aria-hidden="true"></i>
             <p><?= $chart_admin ? 'Add a member to start your organizational chart.' : 'No organizational members have been published.' ?></p>
         </div>
     </div>
     <div class="org-footer">
-        <span id="org-instructions">Drag the background to pan. <?= $chart_admin ? 'Select a member to edit their details or reporting line.' : 'Select a member for details.' ?></span>
+        <span id="org-instructions"><?= $chart_admin
+            ? 'Select a member to edit. Drop on a card to change manager, or on its left or right edge to reorder.'
+            : 'Drag the background to pan. Select a member for details.' ?></span>
         <span id="org-status" role="status"></span>
     </div>
     <?php if ($chart_admin): ?>

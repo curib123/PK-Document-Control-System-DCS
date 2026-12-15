@@ -209,5 +209,116 @@ window.PKOrganizationEditor = function (chart) {
     publish(removing ? "remove" : current ? "edit" : "add", body, version);
   });
 
-  return { edit, busy: () => sending, decorate() {} };
+  // Pointer capture keeps a mouse, pen or touch drag active while crossing gaps.
+  const stage = chart.stage, zone = find("#org-root-zone"), label = find("#org-drag-label");
+  let drag = null, frame = 0, suppressClick = false;
+
+  function decorate(card) {
+    const grip = chart.icon("grip-vertical");
+    grip.classList.add("org-grip");
+    card.querySelector(".org-profile").append(grip);
+  }
+  function destination() {
+    const hit = document.elementFromPoint(drag.x, drag.y);
+    if (hit === zone) return { item: zone, side: "inside", manager: null, before: null, label: "Top level" };
+    const item = hit?.closest(".org-tile");
+    if (!item || item === drag.card) return null;
+    const person = people.get(Number(item.dataset.id));
+    const rect = item.getBoundingClientRect();
+    const portion = (drag.x - rect.left) / rect.width;
+    const side = portion < .25 ? "before" : portion > .75 ? "after" : "inside";
+    const parent = side === "inside" ? person.id : person.manager_id;
+    if (!canReport(drag.id, parent)) return { invalid: true, label: "Cannot move into this branch" };
+    let before = null;
+    if (side === "before") before = person.id;
+    if (side === "after") {
+      const peers = children.get(parent).filter(p => p.id !== drag.id);
+      before = peers[peers.indexOf(person) + 1]?.id || null;
+    }
+    return { item, side, manager: parent, before,
+      label: ({ inside: "Report to ", before: "Before ", after: "After " })[side] + person.name };
+  }
+  function track() {
+    frame = 0;
+    const area = stage.getBoundingClientRect();
+    const dx = drag.x - area.left, dy = drag.y - area.top;
+    const edge = (pos, size) => pos < 0 || pos > size ? 0 : pos < 28 ? 6 : pos > size - 28 ? -6 : 0;
+    const scrollX = edge(dx, area.width), scrollY = edge(dy, area.height);
+    const target = destination();
+    if (drag.target) delete drag.target.dataset.drop;
+    drag.target = target?.item;
+    if (drag.target) drag.target.dataset.drop = target.side;
+    label.textContent = target?.label || "Moving " + people.get(drag.id).name;
+    const left = Math.max(4, Math.min(dx + 12, area.width - label.offsetWidth - 6));
+    const top = dy < 65 ? 70 : Math.min(dy - 55, area.height - label.offsetHeight - 4);
+    label.style.transform = "translate(" + left + "px," + top + "px)";
+    if ((scrollX || scrollY) && drag.target !== zone) {
+      chart.pan(scrollX, scrollY);
+      frame = requestAnimationFrame(track);
+    }
+  }
+  function stop(commit) {
+    if (!drag) return;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    const target = commit && drag.active && destination();
+    const { id, revision } = drag;
+    suppressClick = drag.active;
+    if (drag.target) delete drag.target.dataset.drop;
+    drag.card.classList.remove("is-moving");
+    stage.classList.remove("is-dragging");
+    zone.hidden = label.hidden = true;
+    drag = null;
+    if (!target) return;
+    if (target.invalid) return status(target.label + ".");
+    const person = people.get(id);
+    const peers = children.get(person.manager_id);
+    const next = peers[peers.indexOf(person) + 1]?.id || null;
+    if (person.manager_id === target.manager && next === target.before) return;
+    const body = new FormData();
+    body.set("id", id);
+    body.set("manager_id", target.manager ?? "");
+    body.set("before_id", target.before ?? "");
+    publish("move", body, revision);
+  }
+  stage.addEventListener("pointerdown", event => {
+    if (drag) return;
+    suppressClick = false;
+    const button = event.target.closest(".org-profile");
+    if (!button || sending || event.button !== 0 || !event.isPrimary) return;
+    const card = button.closest(".org-tile");
+    button.setPointerCapture(event.pointerId);
+    drag = { card, id: Number(card.dataset.id), pointer: event.pointerId, revision: chart.version(),
+      startX: event.clientX, startY: event.clientY, active: false };
+  });
+  stage.addEventListener("pointermove", event => {
+    if (!drag || event.pointerId !== drag.pointer) return;
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    if (!drag.active) {
+      if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < 7) return;
+      drag.active = true;
+      drag.card.classList.add("is-moving");
+      stage.classList.add("is-dragging");
+      zone.hidden = label.hidden = false;
+    }
+    if (!frame) frame = requestAnimationFrame(track);
+  });
+  stage.addEventListener("pointerup", event => {
+    if (drag?.pointer !== event.pointerId) return;
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    stop(true);
+  });
+  for (const name of ["pointercancel", "lostpointercapture"]) {
+    stage.addEventListener(name, event => { if (drag?.pointer === event.pointerId) stop(false); });
+  }
+  document.addEventListener("keydown", event => { if (event.key === "Escape") stop(false); });
+  stage.addEventListener("click", event => {
+    if (suppressClick && event.detail) {
+      event.stopPropagation();
+      suppressClick = false;
+    }
+  }, true);
+  return { edit, busy: () => sending || !!drag, decorate };
 };
