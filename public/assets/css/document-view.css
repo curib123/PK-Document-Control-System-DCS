@@ -1,3 +1,26 @@
+#viewModal .activity-changes {
+  width: 100%;
+  table-layout: fixed;
+  font-size: .85rem;
+}
+#viewModal .activity-changes :is(th, td) {
+  border-bottom: 1px solid var(--ui-line);
+  padding: .65rem .5rem;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+  white-space: pre-wrap;
+}
+#viewModal .activity-changes thead th:first-child { width: 27%; }
+#viewModal .activity-changes th[scope="rowgroup"] {
+  background: var(--ui-brand-50);
+  color: var(--ui-brand-700);
+  font-weight: 600;
+}
+#viewModal .activity-changes td:last-child { font-weight: 600; }
+@media (max-width: 575px) {
+  #viewModal .activity-changes :is(th, td) { padding: .5rem .25rem; font-size: .78rem; }
+}
+
 /* User assignment browsing stays inside the shared read-only View surface. */
 #viewModal .doc-assignment-loading {
   padding: 32px;

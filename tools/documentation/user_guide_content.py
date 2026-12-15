@@ -971,8 +971,8 @@ SECTIONS = [
                       do=['Search or filter the recorded actions. Match the user and time to the event you need.',
                           'Select **View** on the matching row.']),
                  dict(title='Read an activity record', shot='audit-entry', marks=['action', 'close'],
-                      do=['Read **What happened**, **Who**, **When** and **Result**. Match these to the issue you are reviewing.',
-                          'Select **Close** to return to the audit list.'],
+                      do=['Check the user, time, IP address and result. Open **Changes** to compare the old and new values when available.',
+                          'Select **Close** to return to Activity Logs.'],
                       box=('keep', 'Use the event time and action when asking IT for help. Keep technical details '
                                    'within the authorized support team.')),
              ]),

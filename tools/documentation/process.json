@@ -1448,7 +1448,7 @@
         },
         {
           "actor": "Auditor",
-          "text": "Open View Details. Check who acted, when it happened and the result."
+          "text": "Select View. Check the user, IP address and result. Compare changed fields under Changes."
         }
       ],
       "notes": [

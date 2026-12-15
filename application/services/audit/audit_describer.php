@@ -27,7 +27,7 @@ final class Audit_describer
         $body = self::sentence($action, $meta, $input);
         if ($failed && strpos($body, 'PERMANENTLY DELETED') === 0)
             $body = 'tried to permanently delete' . substr($body, strlen('PERMANENTLY DELETED'));
-        $text = $who . ' ' . $body . '.';
+        $text = ($who === '' ? ucfirst($body) : $who . ' ' . $body) . '.';
         if ($failed && $action !== 'auth/login')
             $text .= ' This did NOT go through' . (!empty($meta['reason']) ? ': ' . rtrim((string) $meta['reason'], '.') : ' (it was refused or had an error)') . '.';
         if ($failed && $action === 'auth/login')

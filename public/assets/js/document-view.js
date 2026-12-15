@@ -20,6 +20,7 @@
     transfers: "fa-arrow-right-arrow-left",
     disposal: "fa-box-archive",
     audit: "fa-clock-rotate-left",
+    changes: "fa-code-compare",
   };
   var HISTORY = {
     requests: true,
@@ -984,7 +985,40 @@
     return wrapper;
   }
 
+  function renderChanges(panel, section) {
+    if (section.description) panel.append(node("p", "small", section.description));
+    if (!section.records.length) {
+      panel.append(emptyState(section.empty));
+      return;
+    }
+    var table = node("table", "activity-changes");
+    table.setAttribute("aria-label", "Changed fields");
+    var headings = table.createTHead().insertRow();
+    ["Field", "Old value", "New value"].forEach(function (text) {
+      var th = node("th", "", text);
+      th.scope = "col";
+      headings.append(th);
+    });
+    section.records.forEach(function (record) {
+      var body = table.createTBody();
+      var title = node("th", "", record.record + " · " + record.operation);
+      title.colSpan = 3;
+      title.scope = "rowgroup";
+      body.insertRow().append(title);
+      record.fields.forEach(function (field) {
+        var label = node("th", "", field.label);
+        label.scope = "row";
+        body.insertRow().append(label, node("td", "", field.old), node("td", "", field.new));
+      });
+    });
+    panel.append(table);
+  }
+
   function renderSection(panel, section) {
+    if (section.key === "changes" && Array.isArray(section.records)) {
+      renderChanges(panel, section);
+      return;
+    }
     if (Array.isArray(section.documents)) {
       panel.append(sectionTitle(section), makeAssignedDocuments(section));
       return;
