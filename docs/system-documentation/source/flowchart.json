@@ -1373,7 +1373,7 @@
         },
         {
           "id": "audit",
-          "label": "Audit Trail:\nview and filter recorded events",
+          "label": "Activity Logs\nview and filter recorded events",
           "kind": "terminal",
           "x": 55,
           "y": 515,

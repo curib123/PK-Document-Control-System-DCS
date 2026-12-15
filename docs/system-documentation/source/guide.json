@@ -109,7 +109,7 @@
       "route": "documents/hardcopy / documents/softcopy",
       "steps": [
         "Open Hardcopy Documents or Softcopy Documents, then choose Table or Folder in the Document Browser.",
-        "In Table view, enter text in Search records. Narrow the results with All Statuses, All Owners, and the date-period control when needed.",
+        "In Table view, enter text in Search records. Narrow the results with Status (All), All Owners, and the date-period control when needed.",
         "For dates, choose All time, Today, This week, This month, This year, or Custom range. Custom range provides Start date and End date. Select Clear to remove filters.",
         "In Folder view, open folders to follow the hierarchy. Hardcopy folders follow Area, Specific, optional Asset, and Location; softcopy folders follow categories and subcategories.",
         "Use the folder breadcrumbs to return to a parent. Use Recent, A\u2013Z, or Z\u2013A to change document ordering, and All Documents when you need the full authorized register.",
@@ -653,7 +653,7 @@
       "title": "19. Maintain roles and permissions",
       "route": "admin/roles",
       "steps": [
-        "Open Roles & Permissions and use the search or All Statuses filter to find a role.",
+        "Open Roles & Permissions and use the search or Status (All) filter to find a role.",
         "Select Add Role to create a role, or Edit to update an eligible existing role.",
         "Enter Role Name and check Active role as appropriate.",
         "Under Module Permissions, select the actions this role may use. Review the full list before saving so the role matches the person's responsibilities.",
@@ -722,21 +722,21 @@
       ]
     },
     {
-      "title": "21. Inspect the Internal Audit Trail",
+      "title": "21. Inspect Activity Logs",
       "route": "admin/audit",
       "steps": [
-        "Open Internal Audit Trail under System Administration.",
-        "Use Search records to find the relevant person, action, or subject recorded in the audit list.",
+        "Open Activity Logs under System Administration.",
+        "Search for a user ID, IP address, action, or subject.",
         "Choose All Results, Success, or Failed to narrow the outcome. Use the available date controls when investigating a time period.",
-        "Read Recorded At, User, Action, Subject, and Result to identify the event.",
-        "Open View for the row. The Audit Event details show Recorded Activity, including User ID and any recorded Details.",
+        "Read Recorded At, User, IP Address, What Happened, and Result to identify the event.",
+        "Select View. Use Changes to compare old and new values or Technical Details to check the user ID and action.",
         "Select Close when finished and use the page controls to continue through the list.",
         "For document-specific approval or handoff questions, also inspect Approval History, Related Requests, or Transfer History in the document details."
       ],
       "notes": [
         "The proposed audit page will provide read-only inspection of events, without edit or delete operations.",
         "If a warning is shown on the page, include it when reporting an investigation to the administrator.",
-        "The proposed navigation will provide Internal Audit Trail and Overview charts. The planned screens will not include a separate Reports menu or report-export control."
+        "The proposed navigation will provide Activity Logs and Overview charts. The planned screens will not include a separate Reports menu or report-export control."
       ],
       "sources": [
         "application/view/pages/administration/audit.php:3",
@@ -747,10 +747,10 @@
         "application/view/layout/sidebar_top_nav.php:220"
       ],
       "slide_steps": [
-        "Open Internal Audit Trail and search for the relevant user, action, or subject.",
+        "Open Activity Logs and search for the relevant user, action, or subject.",
         "Filter All Results, Success, or Failed and choose the required date period.",
-        "Read Recorded At, User, Action, Subject, and Result.",
-        "Open View for Audit Event details, including User ID and recorded Details; select Close when finished.",
+        "Read Recorded At, User, IP Address, What Happened, and Result.",
+        "Select View to compare the old and new values in Changes. Select Close when finished.",
         "For document-specific evidence, also inspect its Approval History, Related Requests, or Transfer History."
       ],
       "slide_notes": [

@@ -34,6 +34,7 @@ when the application is running; you will be asked to sign in if needed.
 
 | Area | Main tasks |
 | --- | --- |
+| **System Information** | View contact details, organization information and structure, the User Guide and the Data Flow Diagram. Accounts with **Settings → Edit** can update each section. |
 | **Hardcopy Documents** | Register physical records, track their holder and storage location, and review retention dates. |
 | **Softcopy Documents** | Manage approved electronic files and revisions. Open **View → Document Files** for authorized downloads and file history. |
 | **External Documents** | Manage documents received from outside the organization, using separate categories, revisions and downloads. |
@@ -41,7 +42,8 @@ when the application is running; you will be asked to sign in if needed.
 | **My Requests** | Submit and track document requests, including requests for editable Softcopy revision templates. |
 | **My Tasks** | Review assigned requests and complete transfer dispatch or receipt. |
 | **Document Assignments** | Assign individual documents, hardcopies at a Location, or softcopies in a category and its subcategories. |
-| **Administration** | Manage accounts, permissions, approval routes, audit records, backups and recovery. |
+| **Activity Logs** | Search by IP address, user ID or action. Open **View → Changes** to compare old and new values when available. |
+| **Administration** | Manage accounts, permissions, approval routes, backups and recovery. |
 
 Search, Table and Folder views, filters, notifications, and light/dark mode help
 with daily work. A browser installation option is available when supported;
@@ -165,10 +167,21 @@ credentials and private keys outside version control.
 ### Upgrade an existing database
 
 Review [database/migrations](database/migrations) against the installed schema
-before applying a change. There is no automatic migration runner. The November
-updates address these cases:
+before applying a change. There is no automatic migration runner.
 
-| If the installation needs... | Review and apply as appropriate |
+For installations through December 1, 2026, apply
+[20261215_activity_logs.sql](database/migrations/20261215_activity_logs.sql) and
+[20261215_system_information.sql](database/migrations/20261215_system_information.sql).
+The first updates the existing permission label while retaining grants. The second
+initializes four independent settings without overwriting published content.
+Publish the guide and DFD in **System Information**. Each accepts one PDF up to
+15 MB. Both use private document storage and are included in normal backups.
+The activity viewer uses the existing private daily JSON files. Older records
+without a client address show **Not recorded**.
+
+### Project layout
+
+| Directory | Contents |
 | --- | --- |
 | `application/controllers/` | HTTP controllers and permission checks |
 | `application/models/` | Database queries and listings |
@@ -212,9 +225,10 @@ npm.cmd run test:assets
 The browser checks require Python, Playwright, Microsoft Edge, MySQL, and the PHP dependencies. Run them from the repository root and set `TEST_MYSQL` if MySQL is missing from PATH.
 
 ```powershell
-python -m pip install playwright
+python -m pip install playwright pymupdf
 $env:TEST_MYSQL = 'C:\xampp\mysql\bin\mysql.exe'
 python tools/tests/dashboard_scope_browser.py
+python tools/tests/system_information_browser.py
 python tools/tests/revision_template_browser.py
 python tools/tests/scanned_browser.py
 python tools/tests/softcopy_manual_number_browser.py

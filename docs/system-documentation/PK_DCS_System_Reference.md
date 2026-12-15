@@ -235,7 +235,7 @@ Locked Files** permission (the Administrator has it; it can be granted to other
 roles such as Document Control Officer). Locked files cannot be replaced or deleted.
 The Approval Process Timeline and Workflow Activity Log mark the approval that
 locked the file with a **Locked** badge. The lock and approver are
-recorded in the audit trail. The initial document workflow defaults designate
+recorded in Activity Logs. The initial document workflow defaults designate
 the configured Plant Manager step.
 
 For installations with earlier requests, the
@@ -325,6 +325,18 @@ hardcopy disposal requests clear Location and revoke grants. Disposed status
 restricts document use. External disposal keeps stored files and revision
 records, but prevents normal download.
 
+## System Information
+
+All signed-in users can open **System Information** from the sidebar. **Contact Us**
+shows the contact details that have been published. **About Us** describes the
+organization and its reporting structure. Choose **View PDF** beside the **User
+Guide** or **DFD (Data Flow Diagram)** to open it. You can zoom, pan and close the viewer.
+
+With **Settings → Edit** permission, choose **Edit** in either text section.
+Indent teams under their managers in **Organizational structure**. Use **Upload PDF**
+to publish a PDF up to 15 MB without password protection. **Manage** lets you
+replace or remove a published PDF. Each section saves separately.
+
 ## Maintain the system
 
 Use these areas only when your account has the required permission.
@@ -335,7 +347,7 @@ Use these areas only when your account has the required permission.
 | **User Management** | Set account details, Primary role, Assigned roles and leader. Share temporary passwords securely. New or reset users replace them at sign-in. You cannot deactivate yourself or remove the last active Administrator. |
 | **Roles & Permissions** | Set allowed actions. Administrator access is fixed. Resolve account and workflow dependencies before deactivating or removing a role. |
 | **Workflow Builder** | Choose **Step Actions > Create Next Draft**, or **Start First Draft**. Arrange 1-30 steps and select approvers. For Softcopy or External workflows, optionally select one configured step as the document-locking approver. Then choose **Validate & Publish**. Future submissions use the new default. |
-| **Internal Audit Trail** | Search actions and filter by date or **All Results**, **Success** and **Failed**. Compare the user, time and action with the document or request history. |
+| **Activity Logs** | Search by user ID, action or IP address. Filter by date and result. Select **View** and open **Changes** to compare the old and new values for recorded edits. Older entries may lack an IP address or a comparison. |
 | **Notifications** | Open the bell or task notice to reach the work. Acknowledging one notice does not complete the task or mark every notice as read. |
 
 ## Back up or restore records
