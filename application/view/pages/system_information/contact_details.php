@@ -7,8 +7,8 @@ $icons = [
 ?>
 <?php if (!$contacts): ?>
     <p class="info-empty">No contact details have been published.</p>
-<?php else: ?>
-    <?php foreach ($contacts as $contact): ?>
+<?php endif; ?>
+<?php foreach ($contacts as $contact): ?>
     <dl class="info-fields info-contact">
         <?php foreach (System_information_service::FIELDS['contact'] as $field=>[$label]):
             $value = $contact[$field] ?? '';
@@ -19,7 +19,7 @@ $icons = [
                 default => NULL
             };
         ?>
-            <div>
+            <div data-contact-field="<?= $field ?>">
                 <dt>
                     <?php if ($compact): ?><i class="fa-solid <?= $icons[$field] ?>" aria-hidden="true"></i><?php endif; ?>
                     <span class="<?= $compact ? 'visually-hidden' : '' ?>"><?= html_escape($label) ?></span>
@@ -29,5 +29,4 @@ $icons = [
             </div>
         <?php endforeach; ?>
     </dl>
-    <?php endforeach; ?>
-<?php endif; ?>
+<?php endforeach; ?>

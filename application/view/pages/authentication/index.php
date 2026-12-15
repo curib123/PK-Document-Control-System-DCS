@@ -156,10 +156,25 @@
                 </form>
 
                 <section class="login-contact" aria-labelledby="login-contact-heading">
-                    <h3 id="login-contact-heading">Contact Us</h3>
-                    <?php $this->load->view('pages/system_information/contact_details', [
-                        'contacts'=>$contacts, 'compact'=>TRUE
-                    ]); ?>
+                    <div class="login-contact-heading">
+                        <h3 id="login-contact-heading">Contact Us</h3>
+                        <?php if (count($contacts) > 1): ?>
+                            <div class="login-contact-nav" hidden>
+                                <button type="button" aria-label="Previous contact" aria-controls="login-contact-details">
+                                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                                </button>
+                                <span aria-live="polite" aria-atomic="true"></span>
+                                <button type="button" aria-label="Next contact" aria-controls="login-contact-details">
+                                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <div id="login-contact-details">
+                        <?php $this->load->view('pages/system_information/contact_details', [
+                            'contacts'=>$contacts, 'compact'=>TRUE
+                        ]); ?>
+                    </div>
                 </section>
 
                 <p class="login-footnote">
@@ -171,6 +186,9 @@
 
     </main>
 
+    <?php if (count($contacts) > 1): ?>
+        <script src="<?= base_url('assets/js/login-contacts.js?v=' . filemtime(FCPATH . 'assets/js/login-contacts.js')) ?>"></script>
+    <?php endif; ?>
     <script src="<?= base_url('assets/js/motion.js') ?>"></script>
     <?php $this->load->view('reusable_components/auth_alert'); ?>
 </body>
