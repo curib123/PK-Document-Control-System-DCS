@@ -83,6 +83,12 @@ try {
         check_baseline((int) $found === 1, "baseline seeds permission $module.$action");
     }
 
+    $activity = $db->query("SELECT module_label FROM permissions WHERE module_key='audit' AND action_key='view'")->fetch_row();
+    check_baseline(($activity[0] ?? '') === 'Activity Logs', 'existing audit permission labels Activity Logs');
+    $sections = $db->query("SELECT COUNT(*) FROM settings WHERE setting_key IN
+        ('system_information.contact','system_information.about','system_information.user-guide','system_information.dfd')")->fetch_row();
+    check_baseline((int) $sections[0] === 4, 'system information sections have separate versioned settings');
+    $db->query("UPDATE settings SET value=JSON_OBJECT('phone','555-0101'), version=2 WHERE setting_key='system_information.contact'");
     $before = fingerprint($db, $name);
     $changed = [];
     foreach ($migrations as $file) {

@@ -1,6 +1,6 @@
 -- PK DCS database baseline: schema plus seed data.
 --
--- Complete as of every migration in database/migrations, through 20261215_activity_logs.sql.
+-- Complete as of every migration in database/migrations, through 20261215_system_information.sql.
 -- Import into an EMPTY utf8mb4 database (MariaDB 10.4+ or MySQL); there are no
 -- DROP statements, so importing into a populated database fails instead of
 -- overwriting it. Do NOT run the migrations after importing this file: they are
@@ -635,7 +635,7 @@ CREATE TABLE `settings` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 /*!40000 ALTER TABLE `settings` DISABLE KEYS */;
-INSERT INTO `settings` (`id`, `setting_key`, `value`, `version`, `updated_at`) VALUES (1,'appearance','{\"theme_scope\":\"global\",\"color_mode\":\"system\",\"color_theme\":\"default\",\"styling_enabled\":false}',1,'2026-10-08 01:51:10');
+INSERT INTO `settings` (`id`, `setting_key`, `value`, `version`, `updated_at`) VALUES (1,'appearance','{\"theme_scope\":\"global\",\"color_mode\":\"system\",\"color_theme\":\"default\",\"styling_enabled\":false}',1,'2026-10-08 01:51:10'),(2,'system_information.contact','{}',1,'2026-12-15 04:08:56'),(3,'system_information.about','{}',1,'2026-12-15 04:08:56'),(4,'system_information.user-guide','{}',1,'2026-12-15 04:08:56'),(5,'system_information.dfd','{}',1,'2026-12-15 04:08:56');
 /*!40000 ALTER TABLE `settings` ENABLE KEYS */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
