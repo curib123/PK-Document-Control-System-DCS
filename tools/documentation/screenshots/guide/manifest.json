@@ -500,11 +500,17 @@
   "file": "audit-entry.png",
   "height": 502,
   "marks": {
+   "action": {
+    "height": 16.5,
+    "width": 242.5,
+    "x": 29,
+    "y": 106.7
+   },
    "close": {
-    "height": 34.0,
-    "width": 34,
-    "x": 1049,
-    "y": 15.0
+    "height": 44.0,
+    "width": 88,
+    "x": 979,
+    "y": 438.2
    }
   },
   "text": "RECORD DETAILS Activity Record Success What happened John Paul Curib opened the page for admin/roles. Who John Paul Curib When 2026-12-15T09:25:04+08:00 Result Done Technical Details (for IT only) Technical Details (for IT only) User ID 1 System action view/admin/roles Record Not specified Raw details None Read-only details within your access permissions Close ",
@@ -596,7 +602,7 @@
   "marks": {
    "archive": {
     "height": 63.0,
-    "width": 1074,
+    "width": 473.5,
     "x": 333,
     "y": 415.4
    },
@@ -607,10 +613,10 @@
     "y": 175.4
    },
    "download": {
-    "height": 14.8,
-    "width": 56.5,
-    "x": 1322.5,
-    "y": 439.5
+    "height": 34.0,
+    "width": 96.5,
+    "x": 1293.5,
+    "y": 429.9
    },
    "import": {
     "height": 40.0,
@@ -1293,10 +1299,10 @@
     "y": 340.4
    },
    "hero": {
-    "height": 99.4,
-    "width": 1076,
-    "x": 332,
-    "y": 105
+    "height": 41.4,
+    "width": 427.8,
+    "x": 363,
+    "y": 134
    },
    "register": {
     "height": 337.2,
@@ -2467,16 +2473,16 @@
   "height": 794,
   "marks": {
    "name": {
-    "height": 231.2,
-    "width": 766,
-    "x": 17,
-    "y": 339.5
+    "height": 66.8,
+    "width": 233.3,
+    "x": 283.3,
+    "y": 436.7
    },
    "position": {
-    "height": 231.2,
-    "width": 766,
-    "x": 17,
-    "y": 339.5
+    "height": 66.8,
+    "width": 233.3,
+    "x": 528.7,
+    "y": 436.7
    },
    "remove": {
     "height": 34.0,
@@ -2485,10 +2491,10 @@
     "y": 394.7
    },
    "title": {
-    "height": 231.2,
-    "width": 766,
-    "x": 17,
-    "y": 339.5
+    "height": 66.8,
+    "width": 233.3,
+    "x": 38,
+    "y": 436.7
    }
   },
   "text": "Add New Softcopy Document Softcopy Action Create Softcopy Revise Softcopy Correct Details (typo fix) Subject / Reason Proposed Document Title Category Choose a category Quality Procedures Need Series Number? Generated Document Number Auto-generated; you may type a different Document Number if needed. Revision Level Set the revision level to apply during direct approval. Effective Date (optional) If blank, effective date defaults to approval day. Document File(required for Create and Revise \u00b7 15 MB maximum) Required for direct creation or revision; the Document File is approved as part of the transaction. No document title, revision level or effectivity date could be read from this file; enter them manually. Approved locked documents remain available to view and download, but cannot be revised. Signatories References (optional) Add Signatory Signatory 1 Remove Signatory Title Signatory Full Name Signatory Position Each field lets you pick a previously saved value or type a new one. The fields work independently, so choosing a name never changes the title or position. Remarks (optional) Cancel Approve Directly Create Softcopy New visitor log for the front desk Visitor Log Template Quality Procedures Quality Procedures 1 QP-002 00 Prepared by Nova Mae Magallen Document Control Officer",
@@ -2518,6 +2524,12 @@
   "file": "sc-template-request.png",
   "height": 462,
   "marks": {
+   "document": {
+    "height": 66.8,
+    "width": 383,
+    "x": 400,
+    "y": 170.8
+   },
    "draft": {
     "height": 40.0,
     "width": 100.6,
@@ -2537,7 +2549,7 @@
     "y": 400.9
    }
   },
-  "text": "Request Template for Revision Request Action Choose a request action Create Softcopy Document Revise Softcopy Document Request Template for Revision Create External Document Revise External Document Upload Scanned Document Update Scanned Document Delete Scanned Document Create Scanned Category Transfer Hardcopy Document Dispose Document Request Document Access Request Document Assignment Subject / Reason Existing Softcopy Document Choose a document QP-001 \u00b7 Sample Quality Procedure QP-002 \u00b7 Visitor Log Template Remarks (optional) Cancel Save Draft Submit Request Request Template for Revision QP-002 \u00b7 Visitor Log Template QP-002 \u00b7 Visitor Log Template",
+  "text": "Request Template for Revision Request Action Choose a request action Create Softcopy Document Revise Softcopy Document Request Template for Revision Create External Document Revise External Document Upload Scanned Document Update Scanned Document Delete Scanned Document Create Scanned Category Transfer Hardcopy Document Dispose Document Request Document Access Request Document Assignment Subject / Reason Existing Softcopy Document Choose a document QP-001 \u00b7 Sample Quality Procedure QP-002 \u00b7 Visitor Log Template Remarks (optional) Cancel Save Draft Submit Request Request Template for Revision Prepare an editable copy for the next review QP-001 \u00b7 Sample Quality Procedure QP-001 \u00b7 Sample Quality Procedure",
   "width": 800
  },
  "scan-allocation": {
@@ -3235,10 +3247,10 @@
   "height": 852,
   "marks": {
    "close": {
-    "height": 34,
-    "width": 34,
-    "x": 1049,
-    "y": 15
+    "height": 44,
+    "width": 88,
+    "x": 979,
+    "y": 789
    },
    "header": {
     "height": 290.9,

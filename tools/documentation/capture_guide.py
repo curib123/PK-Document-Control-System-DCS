@@ -306,7 +306,8 @@ def backup_examples(admin):
     admin.settle()
     admin.shot('backups-page', marks={'now': 'text:Backup now', 'import': 'text:Import backup',
                                       'cleanup': 'text:Clean up', 'restore': 'text:Restore system data',
-                                      'type': 'select[name="type"]', 'archive': 'tbody tr', 'download': 'text:Download'})
+                                      'type': 'select[name="type"]', 'archive': 'tbody tr td:first-child',
+                                      'download': 'link:Download'})
     page.locator('[data-bs-target="#backupImportModal"]').click()
     admin.shot('backup-import', '#backupImportModal .modal-content',
                marks={'zip': '#backupZip', 'import': '#backupImportModal button[type="submit"]'})
@@ -361,7 +362,7 @@ def capture(browser, base):
     # ---------------------------------------------------------------- overview and navigation
     admin.go('dashboard')
     attempt('overview', lambda: admin.shot('overview', marks={
-        'hero': '.dashboard-welcome', 'cards': '.dashboard-metric-row',
+        'hero': '#dashboardGreeting', 'cards': '.dashboard-metric-row',
         'tasks': 'link:View tasks', 'handoffs': 'link:View handoffs',
         'accessible': '[data-stat-kind="documents"]', 'created': '[data-stat-kind="created"]',
         'backup': '.dashboard-welcome a', 'requests': '.dashboard-requests-card a',
@@ -432,7 +433,7 @@ def capture(browser, base):
         page.get_by_role('button', name='View', exact=True).first.click()
         page.wait_for_timeout(3000)  # The file preview opens first; let it render.
         admin.shot('view-details', VIEW_MODAL, marks={
-            'header': '#viewModal .modal-header', 'tabs': 'tab:Related Requests', 'close': 'button:Close'})
+            'header': '#viewModal .modal-header', 'tabs': 'tab:Related Requests', 'close': 'text:Close'})
         # Document Files is already open. Clicking it again reloads the preview, and two preview
         # loads at once can stall the single-threaded test server.
         files_tab = page.get_by_role('tab', name='Document Files', exact=True)
@@ -521,8 +522,10 @@ def capture(browser, base):
         row.locator('[name="signatory_position[]"]').fill('Document Control Officer')
         page.locator('#editModal .modal-title').click()
         admin.shot('sc-signatory-row', EDIT_MODAL, marks={
-            'title': 'field:[name="signatory_title[]"]', 'name': 'field:[name="signatory_full_name[]"]',
-            'position': 'field:[name="signatory_position[]"]', 'remove': '#editModal [data-signatory-remove]'},
+            'title': '.signatory-row-fields > div:has([data-for="title"])',
+            'name': '.signatory-row-fields > div:has([data-for="full_name"])',
+            'position': '.signatory-row-fields > div:has([data-for="position"])',
+            'remove': '#editModal [data-signatory-remove]'},
             scroll='#editModal [data-signatory-row]')
         page.get_by_role('button', name='Approve Directly', exact=True).click()
         admin.shot('confirm', CONFIRM_MODAL, marks={'message': '#confirmMessage', 'confirm': '#confirmProceed'})
@@ -579,10 +582,13 @@ def capture(browser, base):
     def template_request():
         page = admin.page
         admin.go('documents/softcopy?layout=table&folder=all')
-        page.get_by_role('link', name='Request Template for Revision', exact=True).first.click()
+        page.get_by_role('row').filter(has_text='Sample Quality Procedure').get_by_role(
+            'link', name='Request Template for Revision', exact=True).click()
         expect(page.locator('#editModal')).to_be_visible()
+        page.locator(f'{REQUEST_FORM} #reqSubject').fill('Prepare an editable copy for the next review')
         admin.shot('sc-template-request', EDIT_MODAL, marks={
-            'subject': 'field:#reqSubject', 'draft': '#requestFormSaveDraft', 'submit': '#requestFormSubmit'})
+            'subject': 'field:#reqSubject', 'document': 'field:#reqSoftcopy',
+            'draft': '#requestFormSaveDraft', 'submit': '#requestFormSubmit'})
         admin.go('my-requests?request_category=softcopy&type=softcopy_revision_template')
         admin.shot('sc-template-download', marks={'download': 'text:Download Template', 'status': 'text:Approved'})
     attempt('sc-template', template_request)
@@ -674,7 +680,7 @@ def capture(browser, base):
         admin.shot('audit-page', marks={'search': '.table-search input, input[type="search"]',
                                         'view': 'button:View'})
         admin.click('button:View')
-        admin.shot('audit-entry', VIEW_MODAL, marks={'close': 'button:Close'})
+        admin.shot('audit-entry', VIEW_MODAL, marks={'action': 'text:What happened', 'close': 'text:Close'})
     attempt('administration', administration)
     attempt('workflows', lambda: workflow_examples(admin), retry=False)
     attempt('backups', lambda: backup_examples(admin), retry=False)
@@ -884,7 +890,7 @@ def capture(browser, base):
     def disposal():
         page = admin.page
         admin.go('documents/hardcopy?layout=table&folder=all')
-        page.get_by_role('row').filter(has_text='Sample Dispatch Record').get_by_role('button', name='Dispose', exact=True).click()
+        page.get_by_role('row').filter(has_text='Sample Inspection Record').get_by_role('button', name='Dispose', exact=True).click()
         expect(page.locator('#actionModal')).to_be_visible()
         admin.shot('dispose-modal', ACTION_MODAL, marks={'reason': '#actionDisposalFields',
                                                          'continue': '#actionContinue'})
