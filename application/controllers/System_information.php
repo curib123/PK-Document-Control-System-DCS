@@ -1,6 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 require_once APPPATH . 'services/administration/system_information_service.php';
+require_once APPPATH . 'services/administration/organization_service.php';
 
 class System_information extends MY_Controller
 {
@@ -42,6 +43,54 @@ class System_information extends MY_Controller
             $this->error_notice($error);
         }
         redirect('admin/system-information');
+    }
+
+    private function chart_response(array $data, int $status = 200)
+    {
+        $this->output->parse_exec_vars = FALSE;
+        return $this->output->set_status_header($status)->set_header('Cache-Control: no-store, private')
+            ->set_content_type('application/json')->set_output(json_encode($data, JSON_THROW_ON_ERROR));
+    }
+
+    public function chart()
+    {
+        $this->authenticate();
+        $version = $this->input->get('version');
+        return $this->chart_response((new Organization_service())->chart(is_string($version) ? $version : NULL));
+    }
+
+    public function photo($id = 0, $key = '')
+    {
+        $this->authenticate();
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+        $photo = (new Organization_service())->photo((int)$id, $key);
+        if (!$photo) { show_404(); return; }
+        $this->output->parse_exec_vars = FALSE;
+        return $this->output->set_header('Cache-Control: private, no-store')
+            ->set_header('X-Content-Type-Options: nosniff')
+            ->set_header("Content-Security-Policy: default-src 'none'")
+            ->set_content_type('image/jpeg')->set_output($photo);
+    }
+
+    public function member($action = '')
+    {
+        $this->require_permission('*', '*');
+        if (!in_array($action, ['add','edit','move','remove'], TRUE)) { show_404(); return; }
+        $this->confirmed();
+        $route = 'admin/system-information/organization/' . $action;
+        $data = ['csrf'=>['name'=>$this->security->get_csrf_token_name(), 'value'=>$this->security->get_csrf_hash()]];
+        try {
+            $result = (new Organization_service())->change($action, $this->input->post(), $_FILES['photo'] ?? []);
+        } catch (Throwable $error) {
+            $expected = $error instanceof DomainException;
+            if (!$expected) log_message('error', 'Organization update failed: ' . $error->getMessage());
+            $message = $expected ? $error->getMessage() : 'The chart could not be saved. Please try again.';
+            $this->audit_event($route, NULL, ['reason'=>$message], NULL, 'failed');
+            return $this->chart_response($data + ['error'=>$message], $expected ? ($error->getCode() === 409 ? 409 : 422) : 500);
+        }
+        if (!$this->audit_event($route, 'organization_member:' . $result['id'], $result['audit']))
+            $data['warning'] = 'Chart saved. Activity logging failed. Contact your administrator.';
+        return $this->chart_response($data + ['id'=>$result['id'], 'chart'=>$result['chart']]);
     }
 
     public function pdf($section = '')

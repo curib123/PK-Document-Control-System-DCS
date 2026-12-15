@@ -27,6 +27,8 @@ final class Audit_changes
             if (!empty($metadata['truncated']) && (!$old || !$new)) continue;
             [$table, $id] = array_pad(explode(':', (string) $key, 2), 2, '');
             $allowed = $table === 'request_details' ? Audit_context::PROPOSAL : Audit_context::FIELDS;
+            if ($table === 'organization_member')
+                $allowed = ['name','job_title','department','reports_to','sort_order','profile_image'];
             if (str_starts_with($table, 'system_information_')) {
                 $allowed = ['contact_name','phone','email','address','office_hours','organization_name',
                     'overview','organizational_structure','original_name','size','fingerprint'];

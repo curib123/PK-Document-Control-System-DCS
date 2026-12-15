@@ -15,6 +15,7 @@ final class Audit_describer
         'backups' => 'backups', 'admin/audit' => 'Activity Logs', 'audit' => 'Activity Logs',
         'document-assignments' => 'document assignments', 'system-information' => 'System Information',
         'admin/system-information' => 'managing System Information',
+        'admin/system-information/organization' => 'managing the organizational chart',
         'user-guide' => 'User Guide', 'dfd' => 'Data Flow Diagram', 'contact' => 'Contact Us', 'about' => 'About Us',
         'user-assigned-documents' => 'documents assigned to the user'
     ];
@@ -68,6 +69,10 @@ final class Audit_describer
         if (preg_match('#^places/([\w-]+)/save$#', $a, $x)) return 'added or changed an item in ' . self::area($x[1]);
         if (preg_match('#^places/([\w-]+)/deactivate$#', $a, $x)) return 'deactivated an item in ' . self::area($x[1]);
         $map = [
+            'admin/system-information/organization/add' => 'added an organizational member',
+            'admin/system-information/organization/edit' => 'edited an organizational member',
+            'admin/system-information/organization/move' => 'moved a member in the organizational chart',
+            'admin/system-information/organization/remove' => 'removed an organizational member',
             'files/preview' => 'previewed a document file', 'files/preview-content' => 'previewed a document file',
             'files/review' => 'viewed a file attached to a request',
             'files/review-content' => 'opened a request file in an office app',

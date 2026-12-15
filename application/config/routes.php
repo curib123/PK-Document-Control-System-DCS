@@ -48,7 +48,10 @@ $route['dashboard']['GET'] = 'Dashboard/index';
 $route['system-information']['GET'] = 'System_information/index';
 $route['system-information/(contact|about|user-guide|dfd)']['GET'] = 'System_information/index/$1';
 $route['system-information/(user-guide|dfd)/pdf']['GET'] = 'System_information/pdf/$1';
+$route['system-information/about/chart']['GET'] = 'System_information/chart';
+$route['system-information/about/photo/(:num)/([a-f0-9]{16})']['GET'] = 'System_information/photo/$1/$2';
 $route['admin/system-information']['GET'] = 'System_information/manage';
+$route['admin/system-information/organization/(add|edit|move|remove)']['POST'] = 'System_information/member/$1';
 $route['admin/system-information/(contact|about|user-guide|dfd)/save']['POST'] = 'System_information/save/$1';
 
 
