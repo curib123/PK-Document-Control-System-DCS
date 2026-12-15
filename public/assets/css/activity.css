@@ -1,0 +1,198 @@
+.activity-log {
+  --log-pad: clamp(16px, 2vw, 26px);
+  min-width: 0;
+  color: var(--ui-ink-900);
+  container-type: inline-size;
+}
+.activity-heading, .activity-heading > div, .activity-heading h1,
+.activity-filters, .activity-options, .activity-options nav, .activity-options a,
+.activity-description, .activity-caption, .activity-scope, .activity-scope a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.activity-heading, .activity-options { justify-content: space-between; }
+.activity-heading {
+  padding: 18px var(--log-pad) 14px;
+  flex-wrap: wrap;
+}
+.activity-heading h1 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 650;
+  color: var(--ui-ink-950);
+}
+.activity-heading h1 i, .activity-heading a, .activity-log .empty-state a { color: var(--ui-brand-700); }
+.activity-heading a, .activity-heading button { font-size: .78rem; font-weight: 550; }
+.activity-heading a:hover, .activity-user a:hover { text-decoration: underline; }
+.activity-filters { padding: 0 var(--log-pad); flex-wrap: wrap; align-items: end; }
+.activity-filters form { flex: 1 1 18rem; position: relative; }
+.activity-filters form i {
+  position: absolute;
+  inset: 50% auto auto 13px;
+  transform: translateY(-50%);
+  color: var(--ui-ink-500);
+  font-size: .84rem;
+}
+.activity-filters input[type=search] { padding-left: 37px; }
+.activity-filters input::placeholder { color: var(--ui-ink-600); }
+.activity-filters :is(.form-control, .form-select) { height: 40px; font-size: .81rem; }
+.activity-filters > select { flex: 0 1 196px; }
+.activity-filters .table-date-filter { margin: 0; flex: 0 1 155px; }
+.activity-filters .table-date-filter input { width: 100%; }
+.activity-filters:has([value=custom]:checked) form { flex-basis: 100%; }
+.activity-filters:has([value=custom]:checked) :is(.table-date-filter, select) { flex-grow: 1; }
+.activity-scope, .activity-warning { margin: 12px var(--log-pad) 0; flex-wrap: wrap; }
+.activity-scope a, .activity-warning {
+  background: var(--ui-brand-50);
+  color: var(--ui-brand-700);
+  font-size: .78rem;
+  border-radius: 8px;
+  padding: 6px 10px;
+  overflow-wrap: anywhere;
+}
+.activity-options { margin: 12px var(--log-pad) 0; }
+.activity-options nav { gap: 18px; }
+.activity-options a {
+  gap: 6px;
+  color: var(--ui-ink-700);
+  font-weight: 500;
+  font-size: .81rem;
+  padding-block: 12px;
+  white-space: nowrap;
+}
+.activity-options nav a { border-bottom: 2px solid transparent; }
+.activity-options nav span {
+  background: var(--ui-surface-muted);
+  padding: 1px 7px;
+  border-radius: 20px;
+  font-size: .72rem;
+  font-weight: 600;
+}
+.activity-options a:hover, .activity-options [aria-current] { color: var(--ui-brand-700); }
+.activity-options [aria-current] { font-weight: 600; border-color: currentColor; }
+.activity-options [aria-current] span { background: var(--ui-brand-50); }
+.activity-table {
+  table-layout: fixed;
+  width: 100%;
+  font-size: .83rem;
+  color: var(--ui-ink-900);
+}
+.activity-table th, .activity-table td {
+  border-top: 1px solid var(--ui-line);
+  padding: 13px 9px;
+  overflow-wrap: anywhere;
+}
+.activity-table th {
+  padding-block: 10px;
+  background: var(--ui-surface-soft);
+  color: var(--ui-ink-700);
+  font-size: .75rem;
+  font-weight: 550;
+  text-align: left;
+}
+.activity-table th:first-child, .activity-table td:first-child { padding-left: var(--log-pad); }
+.activity-table th:nth-child(2) { width: 23%; }
+.activity-table th:nth-child(3) { width: 19%; }
+.activity-table th:nth-child(4) { width: 104px; }
+.activity-table th:last-child { width: 58px; }
+.activity-table .table-cell-view { cursor: pointer; }
+.activity-table tbody tr:is(:focus-within,:hover) { background: var(--ui-surface-soft); }
+.activity-table .table-cell-view:hover { background: transparent; }
+.activity-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  color: var(--ui-brand-700);
+  background: var(--ui-brand-50);
+}
+.activity-views { color: var(--ui-ink-700); background: var(--ui-surface-muted); }
+.activity-files, .activity-documents { color: var(--ui-blue-700); background: var(--ui-blue-100); }
+.activity-requests, .activity-admin { color: var(--ui-purple-700); background: var(--ui-purple-100); }
+.activity-auth { color: var(--ui-green-700); background: var(--ui-green-100); }
+.activity-places { color: var(--ui-amber-700); background: var(--ui-amber-100); }
+.activity-description > div, .activity-caption span { min-width: 0; }
+.activity-description .js-view {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-weight: 600;
+  color: var(--ui-ink-950);
+}
+.activity-caption, .activity-user span, .activity-time span {
+  margin-top: 3px;
+  color: var(--ui-ink-700);
+  font-size: .76rem;
+}
+.activity-caption { gap: 8px; }
+.activity-caption span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activity-caption small { font-size: .72rem; white-space: nowrap; color: var(--ui-brand-700); font-weight: 550; }
+.activity-caption small::before { content: "·"; padding-right: 8px; color: var(--ui-ink-400); }
+.activity-user a { color: var(--ui-ink-900); font-weight: 500; }
+.activity-user a:hover { color: var(--ui-brand-700); }
+.activity-user span, .activity-time span { display: block; }
+.activity-time, .activity-user span { font-variant-numeric: tabular-nums; }
+.activity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .73rem;
+  padding: 4px 9px;
+  font-weight: 600;
+  border-radius: 22px;
+  color: var(--ui-green-700);
+  background: var(--ui-green-100);
+}
+.activity-badge::before { content: ""; border-radius: 50%; width: 6px; height: 6px; background: currentColor; }
+.activity-badge.is-failed { color: var(--ui-red-700); background: var(--ui-brand-50); }
+.activity-open { text-align: center; color: var(--ui-ink-600); }
+.activity-table tr:is(:hover,:focus-within) :is(.js-view,.activity-open) { color: var(--ui-brand-700); }
+@container (max-width: 730px) {
+  .activity-heading { padding-block: 14px; }
+  .activity-filters form { flex-basis: 100%; }
+  .activity-filters > select, .activity-filters .table-date-filter { flex: 1 1 42%; min-width: 0; }
+  .activity-filters > select { flex-grow: 1.45; }
+  .activity-filters :is(.form-control, .form-select) { font-size: .77rem; }
+  .activity-options nav { gap: 12px; }
+  .activity-options a { font-size: .75rem; }
+  .activity-sort span { display: none; }
+  .activity-sort i { padding: 6px; }
+  .activity-table, .activity-table tbody { display: block; }
+  .activity-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .activity-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 8px;
+    border-top: 1px solid var(--ui-line);
+    padding: 13px var(--log-pad);
+  }
+  .activity-table tr td, .activity-table tr td:first-child { border: 0; padding: 0; }
+  .activity-main { grid-column: 1; grid-row: 1; }
+  .activity-outcome { grid-column: 2; grid-row: 1; text-align: right; }
+  .activity-user, .activity-time { font-size: .76rem; }
+  .activity-table .activity-user { grid-column: 1; grid-row: 2; padding-left: 46px; }
+  .activity-time { grid-column: 2; grid-row: 2; text-align: right; }
+  .activity-open { display: none; }
+  .activity-description .js-view { font-size: .8rem; }
+  .activity-caption { flex-wrap: wrap; gap: 2px 8px; }
+  .activity-caption small { background: var(--ui-brand-50); padding: 1px 6px; border-radius: 5px; }
+  .activity-caption small::before { display: none; }
+  .activity-badge { font-size: .68rem; }
+}
+@container (max-width: 445px) {
+  .activity-heading h1 { font-size: .95rem; }
+  .activity-options { flex-wrap: wrap; margin-top: 8px; }
+  .activity-options nav { flex: 1; justify-content: space-between; gap: 6px; }
+  .activity-options nav a { gap: 3px; flex-direction: column-reverse; }
+  .activity-options nav span { font-size: .8rem; }
+  .activity-options .activity-sort { margin-left: auto; }
+  .activity-table .activity-user { padding-left: 0; }
+  .activity-filters .form-select { padding-inline: 8px 28px; }
+  .activity-heading > div:has(a:not([hidden])) { flex: 1 0 100%; justify-content: space-between; }
+}
