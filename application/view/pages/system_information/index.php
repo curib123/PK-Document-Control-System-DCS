@@ -24,10 +24,12 @@ $fields = System_information_service::FIELDS[$section] ?? [];
             </a>
         <?php endif; ?>
     </header>
-    <?php if ($section === 'contact'): ?>
-        <?php $this->load->view('pages/system_information/contact_details', [
-            'contacts'=>$content, 'compact'=>FALSE
-        ]); ?>
+    <?php if ($section === 'contact'): $multiple = count($content) > 1; ?>
+        <div class="<?= $multiple ? 'info-contact-grid' : 'info-contact-single' ?>">
+            <?php $this->load->view('pages/system_information/contact_details', [
+                'contacts'=>$content, 'compact'=>$multiple
+            ]); ?>
+        </div>
     <?php elseif (!$fields && !$content): ?>
         <p class="info-empty">No PDF has been published.</p>
     <?php elseif ($fields && $content): ?>
