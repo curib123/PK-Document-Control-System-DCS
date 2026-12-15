@@ -1,4 +1,4 @@
-/* Shared date-range controls and 12-hour display; does not modify model data. */
+/* Shared date controls and display formatting for static and newly rendered text. */
 (function () {
   "use strict";
   function dateRange(form) {
@@ -87,6 +87,24 @@
       },
     );
   }
+  var requestPage = document.body.hasAttribute("data-request-page");
+  function markRequestNotes(node, parent) {
+    if (!node.data.includes("(") ||
+        parent.closest(".optional-label, .request-note, select, textarea, [contenteditable]")) return;
+    // Searchable lists are appended to the body outside their owning modal.
+    if (!parent.closest("#editModal, #viewModal, #actionModal, #confirmModal") &&
+        !(parent.closest(".searchable-option") && document.querySelector("#editModal.show"))) return;
+
+    var parts = node.data.split(/(\((?:[^()]|\([^()]*\))*\))/g);
+    if (parts.length === 1) return;
+    node.replaceWith(...parts.map(function (text, index) {
+      if (index % 2 === 0) return text;
+      var note = document.createElement("span");
+      note.className = "request-note";
+      note.textContent = text;
+      return note;
+    }));
+  }
   function visit(node) {
     if (!node) return;
     if (node.nodeType === 3) {
@@ -100,6 +118,7 @@
         var formatted = convert(node.nodeValue);
         if (formatted !== node.nodeValue) node.nodeValue = formatted;
       }
+      if (requestPage && parent) markRequestNotes(node, parent);
       return;
     }
     if (

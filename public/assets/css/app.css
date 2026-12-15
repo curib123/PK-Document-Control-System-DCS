@@ -654,6 +654,11 @@ a {
   color: var(--ui-slate-400);
 }
 
+[data-request-page] :is(#editModal, #actionModal, #viewModal, #confirmModal) .optional-label,
+[data-request-page] .request-note {
+  color: var(--ui-red-700);
+}
+
 /* =========================================================
    BUTTONS
 ========================================================= */

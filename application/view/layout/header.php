@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/vendor/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/vendor/fontawesome.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/vendor/poppins.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/colors.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/colors.css?v=' . filemtime(FCPATH . 'assets/css/colors.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/app.css?v=' . filemtime(FCPATH . 'assets/css/app.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/document-view.css?v=' . filemtime(FCPATH . 'assets/css/document-view.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/unified-ux.css') ?>">
@@ -61,7 +61,7 @@
     <?php endif; ?>
 </head>
 
-<body>
+<body<?= str_starts_with($content_view ?? '', 'pages/request/') ? ' data-request-page' : '' ?>>
     <?php $this->load->view('reusable_components/logout_transition'); ?>
     <?php if (!empty($login_transition))
         $this->load->view('reusable_components/login_transition'); ?>
