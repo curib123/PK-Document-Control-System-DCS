@@ -121,7 +121,18 @@ def check_registers(page, base):
     expect(modal.get_by_text('Active', exact=True)).to_have_count(1)
     expect(modal.get_by_text('A01', exact=True)).to_have_count(1)
     capture(page, 'hardcopy-view')
+    sql("UPDATE areas SET active=0 WHERE id=1")
     page.goto(base + 'places/specific')
+    page.locator('tr[data-record-id="1"] .js-edit').click()
+    expect(page.get_by_role('combobox', name='Area Name')).to_have_value('Sample Office (Inactive)')
+    expect(page.locator('#f-area_id option[value="1"]')).to_be_disabled()
+    post(page, base + 'places/specific/save', name='Invalid area', area_id=1)
+    sql("UPDATE areas SET active=1 WHERE id=1")
+    post(page, base + 'places/specific/save', name='Invalid area', area_id='1incorrect')
+    assert sql("SELECT COUNT(*) FROM specifics WHERE name='Invalid area'") == '0'
+    page.goto(base + 'places/specific')
+    expect(page.locator('#appAlertMessage')).to_contain_text('Choose an area')
+    page.locator('#appAlertModal .btn-primary').click()
     page.locator('tr[data-record-id="1"] .js-edit').click()
     expect(page.get_by_role('combobox', name='Area Name')).to_have_value('Sample Office')
     expect(page.locator('#f-area_id')).to_have_value('1')
@@ -135,14 +146,16 @@ def check_registers(page, base):
     page.locator('tr[data-record-id="1"] .js-view').click()
     expect(modal.get_by_text('Records Cabinet A', exact=True)).to_have_count(1)
     expect(modal.get_by_text('Active', exact=True)).to_have_count(1)
+    sql("UPDATE requests SET type='softcopy_revise',softcopy_id=1 WHERE id=1")
     page.goto(base + 'my-requests?q=DEMO-2026-001')
     page.locator('tr[data-record-id="1"] .js-view').click()
     expect(modal.get_by_text('Sample Revised Procedure', exact=True)).to_have_count(1)
+    expect(modal.get_by_text('Sample Quality Procedure', exact=True)).to_have_count(1)
     print('PASS Sequence, singular Status, area name and unique document, place and request fields')
 
 
 def check_activity(page, base):
-    page.goto(base + 'admin/audit?q=places%2Fspecific%2Fsave')
+    page.goto(base + 'admin/audit?q=places%2Fspecific%2Fsave&status=success')
     expect(page.locator('#appSidebar [aria-current=page]')).to_have_text('Activity Logs')
     row = page.locator('tr[data-record-id]').first
     expect(row).to_contain_text('127.0.0.1')

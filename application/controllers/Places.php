@@ -45,7 +45,9 @@ class Places extends MY_Controller
         );
         $options = [];
         foreach (['areas', 'specifics', 'assets', 'categories', 'external_categories'] as $source) {
-            $options[$source] = $this->Place_model->options($source);
+            $options[$source] = $this->Place_model->options(
+                $slug === 'specific' && $source === 'areas' ? 'all_areas' : $source
+            );
         }
         $views = [
             'area' => 'area',

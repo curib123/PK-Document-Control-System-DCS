@@ -205,8 +205,14 @@ $this->load->view('reusable_components/reusable_datatable', $dtArgs); ?>
                                         <select class="form-select" id="f-<?= html_escape($field) ?>"
                                             name="<?= html_escape($field) ?>" <?= $area ? 'required' : '' ?> data-searchable autocomplete="off">
                                             <option value=""><?= $area ? 'Choose an area' : 'No parent (root)' ?></option>
-                                            <?php foreach ($options[$optName] as $option): ?>
-                                                <option value="<?= (int) $option['id'] ?>" <?= $field === 'parent_id' && $cfg['slug'] === 'softcopy-categories' ? 'data-category-parent-kind="' . html_escape($option['category_type'] ?? 'pattern') . '"' : '' ?>><?= html_escape($field === 'parent_id' && $cfg['slug'] === 'softcopy-categories' ? ($option['display_path'] ?? $option['name']) : $option['name']) ?><?= $field === 'parent_id' && $cfg['slug'] === 'softcopy-categories' ? html_escape(($option['category_type'] ?? 'pattern') === 'folder' ? ' (Folder)' : ' (Legacy pattern category)') : '' ?></option>
+                                            <?php foreach ($options[$optName] as $option):
+                                                $inactive = $area && empty($option['active']);
+                                                $kind = $optName === 'categories' ? ($option['category_type'] ?? 'pattern') : NULL;
+                                                $optionLabel = $option['display_path'] ?? $option['name'];
+                                                if ($kind) $optionLabel .= $kind === 'folder' ? ' (Folder)' : ' (Legacy pattern category)';
+                                                if ($inactive) $optionLabel .= ' (Inactive)'; ?>
+                                                <option value="<?= (int) $option['id'] ?>" <?= $inactive ? 'disabled' : '' ?>
+                                                    <?= $kind ? 'data-category-parent-kind="' . html_escape($kind) . '"' : '' ?>><?= html_escape($optionLabel) ?></option>
                                             <?php endforeach; ?>
                                         </select>
                                     </div>
