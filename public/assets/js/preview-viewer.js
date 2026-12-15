@@ -470,4 +470,18 @@
   }
 
   window.PKPreviewViewer = { open: open };
+
+  document.querySelectorAll("a[data-info-pdf]").forEach(function (link) {
+    link.addEventListener("click", function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      open({
+        kind: "pdf",
+        url: link.href,
+        title: link.dataset.infoPdf,
+        opener: link,
+        onFail: function () { window.location.assign(link.href); },
+      });
+    });
+  });
 })();

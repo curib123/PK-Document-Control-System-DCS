@@ -72,6 +72,12 @@ $navPage = end($navParts);
                 </a>
             <?php endif; ?>
 
+            <a class="side-link<?= $active('system-information') ?>" href="<?= site_url('system-information') ?>"
+                <?= $active('system-information') ? 'aria-current="page"' : '' ?>>
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                System Information
+            </a>
+
             <!-- Document Management -->
             <?php if ($visible('hardcopy') || $visible('softcopy') || $visible('external_documents') || $visible('scanned_documents')): ?>
                 <div class="side-heading">Document Management</div>

@@ -44,6 +44,11 @@ $route['change-password']['POST'] = 'Auth/change_password';
 // Display the main dashboard.
 $route['dashboard']['GET'] = 'Dashboard/index';
 
+// Signed-in reference material. Publishing requires Settings edit access.
+$route['system-information']['GET'] = 'System_information/index';
+$route['system-information/(contact|about|user-guide|dfd)/save']['POST'] = 'System_information/save/$1';
+$route['system-information/(user-guide|dfd)/pdf']['GET'] = 'System_information/pdf/$1';
+
 
 /*
 |--------------------------------------------------------------------------
@@ -169,14 +174,14 @@ $route['my-tasks/hardcopy-transfer/accept']['POST'] = 'Requests/accept_transfer'
 
 /*
 |--------------------------------------------------------------------------
-| Document Assignments and Audit Logs
+| Document Assignments and Activity Logs
 |--------------------------------------------------------------------------
 */
 
 // View and manage document assignments.
 $route['admin/document-assignments']['GET'] = 'Administration/document_assignments';
 
-// View system audit records.
+// View Activity Logs.
 $route['admin/audit']['GET'] = 'Audit/index';
 
 // Save document assignments or assign documents to a location/category.
