@@ -8,9 +8,9 @@ $fields = System_information_service::FIELDS[$section] ?? [];
         <span class="info-icon"><i class="fa-solid <?= $icons[$section] ?>" aria-hidden="true"></i></span>
         <div class="info-description">
             <h1 id="information-title"><?= html_escape($title) ?></h1>
-            <?php if ($content && $updated_at): ?>
+            <?php if (($content || !empty($org_chart['members'])) && $updated_at): ?>
                 <p><?php if (!$fields): ?><?= html_escape($content['original_name']) ?> · <?= number_format(max(1, ceil($content['size'] / 1024))) ?> KB · <?php endif; ?>
-                    Updated <?= date('M j, Y', strtotime($updated_at)) ?></p>
+                    Updated <span class="info-date"><?= date('M j, Y', strtotime($updated_at)) ?></span></p>
             <?php endif; ?>
         </div>
         <?php if (!$fields && $content): ?>
@@ -20,13 +20,12 @@ $fields = System_information_service::FIELDS[$section] ?? [];
             </a>
         <?php endif; ?>
     </header>
-    <?php if (!$content): ?>
+    <?php if (!$content && $section !== 'about'): ?>
         <p class="info-empty"><?= match ($section) {
             'contact' => 'No contact details have been published.',
-            'about' => 'No organization information has been published.',
             default => 'No PDF has been published.'
         } ?></p>
-    <?php elseif ($fields): ?>
+    <?php elseif ($fields && $content): ?>
         <dl class="info-fields info-<?= $section ?>">
             <?php foreach ($fields as $field=>[$label]):
                 if (!isset($content[$field])) continue;
@@ -39,7 +38,10 @@ $fields = System_information_service::FIELDS[$section] ?? [];
                 </div>
             <?php endforeach; ?>
         </dl>
-    <?php else: ?>
+    <?php elseif (!$fields): ?>
         <div id="info-reader"></div>
     <?php endif; ?>
 </article>
+<?php if (isset($org_chart)) $this->load->view('pages/system_information/organization_chart', [
+    'org_chart'=>$org_chart, 'chart_admin'=>FALSE
+]); ?>

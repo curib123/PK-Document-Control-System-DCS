@@ -19,7 +19,7 @@ final class System_information_service
         'about' => [
             'organization_name' => ['Organization name', 180, 'text'],
             'overview' => ['Organization information', 4000, 'textarea'],
-            'organizational_structure' => ['Organizational structure', 8000, 'textarea']
+            'organizational_structure' => ['Structure notes (optional)', 8000, 'textarea']
         ]
     ];
     private const PREFIX = 'system_information.';

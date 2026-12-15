@@ -17,7 +17,8 @@ class System_information extends MY_Controller
         $this->render(System_information_service::SECTIONS[$section], 'pages/system_information/index', [
             'section'=>$section,
             'content'=>$published[$section]['content'] ?? [],
-            'updated_at'=>$published[$section]['updated_at'] ?? NULL
+            'updated_at'=>$published[$section]['updated_at'] ?? NULL,
+            'org_chart'=>$section === 'about' ? (new Organization_service())->chart() : NULL
         ]);
     }
 

@@ -40,6 +40,7 @@ def check_service(browser, base, admin, staff):
     update(admin, base, 'add', version, 409, **sample)
     second = update(admin, base, 'add', version+1, **dict(sample, name='Team lead', manager_id=first))['id']
     third = update(admin, base, 'add', version+2, **dict(sample, name='Analyst', manager_id=second))['id']
+    check_reader(staff, base)
     version += 3
     for target in [first, third, 999999]:
         update(admin, base, 'move', version, 422, id=first, manager_id=target)
@@ -55,6 +56,41 @@ def check_service(browser, base, admin, staff):
     update(admin, base, 'remove', version+3, id=first)
     assert staff.request.get(url).json()['members'] == []
     print('PASS chart permissions, invalid input, cycles, stale writes, rollback, promotion and root ordering')
+
+
+def check_reader(page, base):
+    page.goto(base + ABOUT)
+    chart = page.locator('#organization-chart')
+    expect(chart.locator('.org-tile')).to_have_count(3)
+    expect(chart.locator('.org-tree > ul > li > ul > li > ul > li .org-profile strong')).to_have_text('Analyst')
+    expect(chart.locator('form,[data-org-edit],.org-grip')).to_have_count(0)
+    chart.get_by_role('button', name='View Analyst').click()
+    expect(chart.locator('#org-person-manager')).to_have_text('Team lead')
+    page.keyboard.press('Escape')
+    chart.locator('.org-toggle').first.click()
+    expect(chart.locator('.org-tile')).to_have_count(1)
+    chart.locator('#org-search').fill('Analyst')
+    expect(chart.locator('.org-tile.is-match')).to_contain_text('Analyst')
+    chart.locator('[data-tool=collapse]').click()
+    expect(chart.locator('.org-tile')).to_have_count(1)
+    chart.locator('[data-tool=expand]').click()
+    expect(chart.locator('.org-tile')).to_have_count(3)
+    chart.locator('[data-tool=in]').click()
+    previous = chart.locator('#org-zoom').inner_text()
+    chart.locator('[data-tool=out]').click()
+    expect(chart.locator('#org-zoom')).not_to_have_text(previous)
+    stage = chart.locator('.org-stage').bounding_box()
+    before = chart.locator('.org-tile').first.bounding_box()
+    page.mouse.move(stage['x']+35, stage['y']+65)
+    page.mouse.down()
+    page.mouse.move(stage['x']+95, stage['y']+80, steps=6)
+    page.mouse.up()
+    assert chart.locator('.org-tile').first.bounding_box()['x'] > before['x'] + 45
+    chart.locator('[data-tool=fit]').click()
+    chart.locator('[data-tool=fullscreen]').click()
+    chart.get_by_role('button', name='Exit fullscreen').click()
+    expect(chart.get_by_role('button', name='Fullscreen', exact=True)).to_be_visible()
+    print('PASS read-only hierarchy, details, collapse, search, zoom, pan and fullscreen')
 
 
 if __name__ == '__main__':

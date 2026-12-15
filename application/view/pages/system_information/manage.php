@@ -72,7 +72,7 @@ $csrfValue = $this->security->get_csrf_hash();
                                         <textarea class="form-control" name="<?= $field ?>" id="info-<?= $field ?>" maxlength="<?= $max ?>"
                                             rows="<?= $field === 'organizational_structure' ? 6 : 3 ?>"><?= html_escape($content[$field] ?? '') ?></textarea>
                                         <?php if ($field === 'organizational_structure'): ?>
-                                            <div class="form-text">Use one line per role or team. Indent reporting lines with spaces.</div>
+                                            <div class="form-text">These notes appear above the organizational chart.</div>
                                         <?php endif; ?>
                                     <?php else: ?>
                                         <input class="form-control" name="<?= $field ?>" id="info-<?= $field ?>" type="<?= $type ?>"

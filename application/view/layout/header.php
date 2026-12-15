@@ -30,6 +30,9 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/document-header.css?v=' . filemtime(FCPATH . 'assets/css/document-header.css')) ?>">
     <?php if (strtolower($this->router->fetch_class()) === 'system_information'): ?>
         <link rel="stylesheet" href="<?= base_url('assets/css/system-information.css?v=' . filemtime(FCPATH . 'assets/css/system-information.css')) ?>">
+        <?php if (isset($org_chart)): ?>
+            <link rel="stylesheet" href="<?= base_url('assets/css/organization-chart.css?v=' . filemtime(FCPATH . 'assets/css/organization-chart.css')) ?>">
+        <?php endif; ?>
     <?php endif; ?>
     <?php if (!empty($login_transition)): ?>
         <link rel="preload" as="image" href="<?= base_url('assets/images/peanut-kisses.png') ?>">
