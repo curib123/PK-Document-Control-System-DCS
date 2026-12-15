@@ -12,8 +12,8 @@ $activeLayout = ($table['layout'] ?? 'table') === 'folder' ? 'folder' : 'table';
 // the shared permission-scoped View Details modal, not duplicated in the table.
 $dt_columns = $cfg['domain'] === 'hardcopy'
     ? [
-        'title' => 'Document Title',
         'sequence_number' => 'Sequence',
+        'title' => 'Document Title',
         'location_name' => 'Location',
         'holder_name' => 'Holder',
         'status' => 'Status'
