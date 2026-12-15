@@ -288,8 +288,9 @@
     match = null;
     find("#org-matches").textContent = "";
     draw();
-    if (focusId && people.has(focusId)) center(focusId);
-    else fit(true);
+    fit(true);
+    if (focusId && people.has(focusId) &&
+        (tree.offsetWidth * scale > stage.clientWidth || tree.offsetHeight * scale > stage.clientHeight)) center(focusId);
   }
   async function refresh() {
     if (refreshing || document.hidden || pointers.size || find("dialog[open]") || editor?.busy()) return;
@@ -306,6 +307,16 @@
     finally { refreshing = false; }
   }
   if (channel) channel.onmessage = refresh;
+  if (find("#org-editor")) {
+    editor = window.PKOrganizationEditor({
+      root, stage, people, children, avatar, find, icon, element, status, refresh, pan,
+      version: () => version,
+      published(chart, id) {
+        display(chart, id);
+        channel?.postMessage("changed");
+      },
+    });
+  }
   document.addEventListener("visibilitychange", refresh);
   window.addEventListener("pageshow", event => { if (event.persisted) refresh(); });
   setInterval(refresh, 12000);

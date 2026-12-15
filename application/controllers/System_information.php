@@ -26,7 +26,16 @@ class System_information extends MY_Controller
     {
         $this->require_permission('*', '*');
         $this->render('Manage System Information', 'pages/system_information/manage', [
-            'sections'=>(new System_information_service())->sections()
+            'sections'=>(new System_information_service())->sections(),
+            'has_chart'=>$this->db->count_all('organization_members') > 0
+        ]);
+    }
+
+    public function organization()
+    {
+        $this->require_permission('*', '*');
+        $this->render('Organizational Structure', 'pages/system_information/organization_chart', [
+            'org_chart'=>(new Organization_service())->chart(), 'chart_admin'=>TRUE
         ]);
     }
 

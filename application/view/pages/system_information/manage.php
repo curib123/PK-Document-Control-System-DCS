@@ -10,26 +10,32 @@ $csrfValue = $this->security->get_csrf_hash();
     <?php foreach ($labels as $key=>$label):
         $content = $sections[$key]['content'] ?? [];
         $pdf = !isset($fields[$key]);
-        $verb = !$pdf ? 'Edit' : ($content ? 'Manage' : 'Upload PDF');
+        $published = $content || ($key === 'about' && $has_chart);
+        $verb = !$pdf ? ($key === 'about' ? 'Edit info' : 'Edit') : ($content ? 'Manage' : 'Upload PDF');
     ?>
         <article class="info-row">
             <span class="info-icon"><i class="fa-solid <?= $pdf ? 'fa-file-pdf' : 'fa-file-lines' ?>" aria-hidden="true"></i></span>
             <div class="info-description">
                 <h2><?= html_escape($label) ?></h2>
-                <p><?php if (!$content): ?>Not published<?php else: ?>
+                <p><?php if (!$published): ?>Not published<?php else: ?>
                     <?php if ($pdf): ?><?= html_escape($content['original_name']) ?> · <?php endif; ?>
                     Updated <?= date('M j, Y', strtotime($sections[$key]['updated_at'])) ?>
                 <?php endif; ?></p>
             </div>
             <div class="info-controls">
-                <?php if ($content): ?>
+                <?php if ($published): ?>
                     <a class="btn btn-light btn-sm" href="<?= site_url('system-information/' . $key) ?>"
                         aria-label="View <?= html_escape($label) ?>">
                         <i class="fa-regular fa-eye me-1" aria-hidden="true"></i> View
                     </a>
                 <?php endif; ?>
+                <?php if ($key === 'about'): ?>
+                    <a class="btn btn-light btn-sm" href="<?= site_url('admin/system-information/organization') ?>">
+                        <i class="fa-solid fa-sitemap me-1" aria-hidden="true"></i> Edit chart
+                    </a>
+                <?php endif; ?>
                 <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#edit-<?= $key ?>"
-                    aria-label="<?= $verb ?> <?= html_escape($label) ?>">
+                    aria-label="<?= $pdf ? $verb : 'Edit' ?> <?= html_escape($label) ?>">
                     <i class="fa-solid <?= $pdf && !$content ? 'fa-upload' : 'fa-pen' ?> me-1" aria-hidden="true"></i>
                     <?= $verb ?>
                 </button>

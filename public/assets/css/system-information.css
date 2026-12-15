@@ -77,7 +77,8 @@
   .system-info header .btn { flex-basis: 100%; }
   #info-reader .pv-toolbar { justify-content: center; }
   #info-reader .pv-page-label { display: block; }
-  .info-controls { flex-basis: 100%; }
+  .info-controls { flex-basis: 100%; flex-wrap: wrap; }
+  .info-controls button { min-width: 0; }
   .info-controls .btn { flex: 1; }
 }
 @media (max-width: 389px) {

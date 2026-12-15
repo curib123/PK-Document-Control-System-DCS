@@ -1,4 +1,6 @@
 """Exercise the chart in an isolated MariaDB site with synthetic identities."""
+import re
+from pathlib import Path
 from playwright.sync_api import expect
 
 from dashboard_scope_browser import demo_site, signed_in, sql
@@ -93,8 +95,86 @@ def check_reader(page, base):
     print('PASS read-only hierarchy, details, collapse, search, zoom, pan and fullscreen')
 
 
+def save_member(page):
+    error = page.locator('#org-error')
+    expect(page.locator('#org-save')).to_be_enabled()
+    page.locator('#org-save').click()
+    page.wait_for_function("!document.querySelector('#org-editor').open || !document.querySelector('#org-error').hidden", timeout=6000)
+    assert not error.is_visible(), error.inner_text()
+
+
+def add_member(page, name, job, dept, parent='', image=False):
+    page.locator('#org-add').click()
+    page.locator('#org-name').fill(name)
+    page.locator('#org-job_title').fill(job)
+    page.locator('#org-department').fill(dept)
+    page.locator('#org-manager').select_option(value=str(parent))
+    if image:
+        page.locator('#org-photo').set_input_files(Path(__file__).resolve().parents[2] / 'public/assets/images/peanut-kisses.png')
+        expect(page.locator('#org-photo-preview img')).to_be_visible()
+        capture(page, 'org-member-editor')
+    save_member(page)
+    return int(page.locator('.org-tile').filter(has_text=name).get_attribute('data-id'))
+
+
+def check_editor(browser, base, admin, staff):
+    assert staff.request.get(base + ADMIN).status == 403
+    staff.goto(base + ABOUT)
+    expect(staff.locator('.org-empty')).to_be_visible()
+    admin.set_viewport_size({'width': 1440, 'height': 1000})
+    admin.goto(base + 'admin/system-information')
+    admin.get_by_role('link', name='Edit chart').click()
+    admin.wait_for_url(base + ADMIN)
+    director = add_member(admin, 'Emma Flores', 'General Manager', 'Executive Office', image=True)
+    lead = add_member(admin, 'Miguel Torres', 'Finance Manager', 'Finance', director)
+    operations = add_member(admin, 'Maya Santos', 'Operations Manager', 'Operations', director)
+    clerk = add_member(admin, 'June Lim', 'Clerk', 'Finance', lead)
+    expect(staff.locator('.org-tile')).to_have_count(4, timeout=16000)
+    avatar = staff.locator('.org-profile img').first
+    expect(avatar).to_be_visible()
+    assert avatar.evaluate('img => img.complete && img.naturalWidth === 320')
+    photo_url = avatar.get_attribute('src')
+    guest = browser.new_context(service_workers='block')
+    assert guest.request.get(photo_url, max_redirects=0).status in (302,307)
+    guest.close()
+    assert staff.request.get(photo_url).headers['content-type'].startswith('image/jpeg')
+    admin.get_by_role('button', name='Edit Emma Flores').click()
+    expect(admin.locator('#org-manager option')).to_have_count(1)
+    admin.locator('#org-photo').set_input_files(Path(__file__).resolve().parents[2] / 'public/assets/images/building.jpg')
+    expect(admin.locator('#org-photo-preview img')).to_have_attribute('src', re.compile('^blob:'))
+    save_member(admin)
+    assert staff.request.get(photo_url).status == 404
+    photo_url = admin.locator('.org-profile img').first.get_attribute('src')
+    assert staff.request.get(photo_url).ok
+    admin.get_by_role('button', name='Edit Emma Flores').click()
+    admin.locator('#org-clear-photo').click()
+    save_member(admin)
+    assert staff.request.get(photo_url).status == 404
+    expect(admin.locator(f'.org-tile[data-id="{director}"] .org-avatar')).to_have_text('EF')
+    admin.get_by_role('button', name='Edit June Lim').click()
+    admin.locator('#org-job_title').fill('Shift Supervisor')
+    admin.locator('#org-department').fill('Operations')
+    admin.locator('#org-manager').select_option(str(operations))
+    save_member(admin)
+    assert sql(f'SELECT manager_id FROM organization_members WHERE id={clerk}') == str(operations)
+    capture(admin, 'org-admin')
+    admin.get_by_role('button', name='Edit Maya Santos').click()
+    admin.locator('#org-remove').click()
+    expect(admin.locator('#org-removal')).to_contain_text('1 direct report will move under Emma Flores')
+    save_member(admin)
+    assert sql(f'SELECT manager_id FROM organization_members WHERE id={clerk}') == str(director)
+    assert sql(f'SELECT sort_order FROM organization_members WHERE id={lead}') == '1'
+    print('PASS automatic staff refresh, private photos, initials, editing, reparenting and confirmed removal')
+
+
 if __name__ == '__main__':
     with demo_site() as (browser, base):
         admin = signed_in(browser, base, 'admin')
         staff = signed_in(browser, base, 'staff')
+        errors = []
+        for page in [admin,staff]:
+            page.set_default_timeout(8000)
+            page.on('pageerror', lambda error: errors.append(str(error)))
         check_service(browser, base, admin, staff)
+        check_editor(browser, base, admin, staff)
+        assert not errors, errors

@@ -1,13 +1,20 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
+<?php if ($chart_admin): ?>
+    <a class="org-back" href="<?= site_url('admin/system-information') ?>"><i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Manage System Information</a>
+<?php endif; ?>
 <section id="organization-chart" class="org-chart workspace-card" aria-labelledby="org-title"
     data-chart-url="<?= site_url('system-information/about/chart') ?>"
     data-photo-url="<?= site_url('system-information/about/photo') ?>">
     <div class="org-heading">
         <span class="info-icon"><i class="fa-solid fa-sitemap" aria-hidden="true"></i></span>
         <div>
-            <h2 id="org-title">Organizational Structure</h2>
+            <?php if ($chart_admin): ?><h1 id="org-title">Organizational Structure</h1>
+            <?php else: ?><h2 id="org-title">Organizational Structure</h2><?php endif; ?>
             <div id="org-summary"></div>
         </div>
+        <?php if ($chart_admin): ?>
+            <button type="button" class="btn btn-primary btn-sm" id="org-add"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i> Add member</button>
+        <?php endif; ?>
     </div>
     <div class="org-toolbar">
         <label class="org-search">
@@ -32,13 +39,16 @@
         <div class="org-tree"></div>
         <div class="org-empty" hidden>
             <i class="fa-solid fa-people-group" aria-hidden="true"></i>
-            <p>No organizational members have been published.</p>
+            <p><?= $chart_admin ? 'Add a member to start your organizational chart.' : 'No organizational members have been published.' ?></p>
         </div>
     </div>
     <div class="org-footer">
-        <span id="org-instructions">Drag the background to pan. Select a member for details.</span>
+        <span id="org-instructions">Drag the background to pan. <?= $chart_admin ? 'Select a member to edit their details or reporting line.' : 'Select a member for details.' ?></span>
         <span id="org-status" role="status"></span>
     </div>
+    <?php if ($chart_admin): ?>
+        <?php $this->load->view('pages/system_information/organization_editor'); ?>
+    <?php else: ?>
     <dialog class="org-dialog" id="org-details" aria-labelledby="org-person-name">
         <div class="org-dialog-heading">
             <div id="org-person-photo"></div>
@@ -52,6 +62,7 @@
             <div><dt>Direct reports</dt><dd id="org-person-reports"></dd></div>
         </dl>
     </dialog>
+    <?php endif; ?>
     <script id="org-data" type="application/json"><?= json_encode($org_chart, JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) ?></script>
     <noscript>Enable JavaScript to explore the organizational chart.</noscript>
 </section>
