@@ -27,9 +27,13 @@ class Audit_file
         $path = $dir . '/' . $now->format('Y-m-d') . '.json';
         if (is_link($path))
             return FALSE;
+        // CodeIgniter only honors forwarding headers from configured proxies.
+        $ci = function_exists('get_instance') ? get_instance() : NULL;
+        $ip = isset($ci->input) ? $ci->input->ip_address() : ($_SERVER['REMOTE_ADDR'] ?? NULL);
         $entry = [
             'timestamp' => $now->format(DATE_ATOM),
             'actor_id' => (int) $actorId,
+            'ip_address' => $ip !== '0.0.0.0' && filter_var($ip, FILTER_VALIDATE_IP) ? $ip : NULL,
             'action' => substr((string) $action, 0, 120),
             'subject' => $subject === NULL ? NULL : (string) $subject,
             'status' => in_array($status, ['success', 'failed'], TRUE) ? $status : 'failed',

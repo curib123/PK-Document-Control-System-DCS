@@ -44,8 +44,7 @@ foreach ($rows as $row) {
         'header' => [
             'title' => $row['title'],
             'status' => ucfirst($row['status']),
-            'eyebrow' => 'EXTERNAL DOCUMENT',
-            'number' => $row['document_number'] ?? ''
+            'eyebrow' => 'EXTERNAL DOCUMENT'
         ],
         'sections' => [
             [
@@ -55,7 +54,6 @@ foreach ($rows as $row) {
                     'Document No.' => $row['document_number'] ?? '',
                     'Subsidiary' => $row['subsidiary_name'] ?? '',
                     'Category' => $row['category_name'] ?? 'Uncategorized',
-                    'Status' => ucfirst($row['status']),
                     'Description' => $row['description'] ?? '',
                     'Revision Level' => $row['revision_level'] ?? '00',
                     'Created Date' => $row['created_at'],
@@ -145,7 +143,7 @@ $dt_dir = strtolower($table['dir'] ?? 'desc');
 $dt_sortable = ['title', 'document_number', 'subsidiary_name', 'category_name', 'revision_level'];
 $dt_date_filters = TRUE;
 $dt_filters = [
-    'status' => ['all' => 'All Statuses', 'active' => 'Active', 'disposed' => 'Disposed'],
+    'status' => ['all' => 'Status (All)', 'active' => 'Active', 'disposed' => 'Disposed'],
     'category' => ['' => 'All Categories'] + array_column($external_category_options, 'name', 'id')
 ];
 if (!empty($owner_options)) {

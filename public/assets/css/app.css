@@ -139,6 +139,27 @@ a {
   font-size: 15px;
 }
 
+.side-section summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.side-section summary::-webkit-details-marker { display: none; }
+.side-section .fa-chevron-down {
+  margin-left: auto;
+  font-size: 11px;
+}
+.side-section[open] .fa-chevron-down { transform: rotate(180deg); }
+.side-sublinks {
+  margin-left: 21px;
+  padding-left: 9px;
+  border-left: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+}
+.side-sublinks .side-link {
+  padding-block: 9px;
+  font-size: 12px;
+}
+
 .side-link:hover {
   color: var(--ui-white);
   background: color-mix(in srgb, var(--ui-white) 7%, transparent);

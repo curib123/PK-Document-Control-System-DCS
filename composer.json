@@ -19,6 +19,7 @@
       "@php tools/tests/scanned_category_policy.php",
       "@php tools/tests/signatory_references.php",
       "@php tools/tests/softcopy_document_number_generator.php",
+      "@php tools/tests/organization_tree.php",
       "@php tools/tests/workflow_document_lock.php",
       "@php tools/tests/workflow_final_file_step.php",
       "@php tools/tests/backup_rotation.php",

@@ -1,0 +1,258 @@
+"""System information and activity regression checks in a disposable, synthetic site."""
+import os
+from pathlib import Path
+
+import pymupdf
+from playwright.sync_api import expect
+
+from dashboard_scope_browser import demo_site, signed_in, sql
+from revision_template_browser import post
+
+
+def capture(page, name):
+    output = os.environ.get('PK_TEST_SCREENSHOTS')
+    if output:
+        page.screenshot(path=str(Path(output) / (name + '.png')), animations='disabled', full_page=True)
+
+
+def pdf(title, compressed=False):
+    with pymupdf.open() as document:
+        document.new_page().insert_text((72, 72), title, fontsize=24)
+        return {'name': title + '.pdf', 'mimeType': 'application/pdf',
+                'buffer': document.tobytes(use_objstms=int(compressed))}
+
+
+def check_reader_fit(page):
+    page.wait_for_function("""() => {
+        const frame = document.querySelector('#info-reader .pv-stage')?.getBoundingClientRect();
+        const sheet = document.querySelector('#info-reader canvas')?.getBoundingClientRect();
+        return frame && sheet && Math.abs(sheet.left - frame.left - 12) < 1
+            && Math.abs(frame.right - sheet.right - 12) < 1;
+    }""", timeout=4000)
+
+
+def publish(page, section, values=None, upload=None, remove=False):
+    page.locator(f'[data-bs-target="#edit-{section}"]').click()
+    modal = page.locator('#edit-' + section)
+    for field, value in (values or {}).items():
+        modal.locator(f'[name="{field}"]').fill(value)
+    if upload:
+        modal.locator('input[type=file]').set_input_files(upload)
+    modal.locator('[name=remove]' if remove else 'button.btn-primary').click()
+    page.locator('#confirmProceed').click()
+    expect(page.locator('#appAlertMessage')).to_contain_text('updated.')
+    page.locator('#appAlertModal .btn-primary').click()
+    expect(page.locator('#appAlertModal')).to_be_hidden()
+
+
+def check_information(browser, base, admin):
+    url = base + 'system-information'
+    manage = base + 'admin/system-information'
+    guide_url = url + '/user-guide/pdf'
+    guest = browser.new_context(service_workers='block')
+    for path in [url, url + '/about', guide_url, manage]:
+        response = guest.request.get(path, max_redirects=0)
+        assert response.status in (302, 303, 307) and response.headers['location'] == base + 'login', response.status
+    guest.close()
+    menu = admin.locator('#appSidebar .side-section')
+    menu.locator('summary').click()
+    expect(menu.locator('a')).to_have_text(['Contact Us', 'About Us', 'User Guide', 'DFD (Data Flow Diagram)'])
+    menu.get_by_role('link', name='Contact Us').click()
+    expect(admin).to_have_url(url + '/contact')
+    expect(admin.locator('h1')).to_have_text('Contact Us')
+    expect(admin.locator('.info-empty')).to_be_visible()
+    expect(admin.locator('[id^="edit-"]')).to_have_count(0)
+    admin.locator('#appSidebar a[href$="admin/system-information"]').click()
+    expect(admin.locator('h1')).to_have_text('Manage System Information')
+    expect(admin.locator('#appSidebar [aria-current=page]')).to_have_text('Manage System Information')
+    assert admin.request.get(guide_url).status == 404
+    publish(admin, 'contact', {'contact_name': 'Records Office', 'email': 'records@example.org',
+                               'phone': '555-0110', 'address': 'Main building, ground floor',
+                               'office_hours': 'Monday to Friday, 8 am to 5 pm'})
+    publish(admin, 'contact', {'phone': '555-0111'})
+    publish(admin, 'about', {'organization_name': 'Sample Cooperative',
+                             'overview': 'Our records team maintains the document register.',
+                             'organizational_structure': 'General Manager\n    Document Control\n    Operations'})
+    guide = pdf('Guide')
+    dfd = pdf('Data Flow', compressed=True)
+    for key, file in [('user-guide', guide), ('dfd', dfd)]:
+        publish(admin, key, upload=file)
+        response = admin.request.get(url + '/' + key + '/pdf')
+        assert response.ok and response.body() == file['buffer']
+        assert response.headers['content-type'].startswith('application/pdf')
+        assert 'no-store' in response.headers['cache-control']
+    capture(admin, 'system-info-admin')
+    print('PASS signed-in publication, contact edits, organization structure and both PDF uploads')
+
+    # Delegating general settings access must not confer publishing rights.
+    sql("""INSERT IGNORE INTO role_permissions (role_id, permission_id)
+           SELECT 5, id FROM permissions WHERE module_key='settings' AND action_key='edit'""")
+    staff = signed_in(browser, base, 'staff')
+    staff_errors = []
+    staff.on('pageerror', lambda error: staff_errors.append(str(error)))
+    staff.goto(url)
+    expect(staff).to_have_url(url + '/contact')
+    expect(staff.locator('#appSidebar [aria-current=page]')).to_have_text('Contact Us')
+    expect(staff.locator('.topbar-module')).to_have_text('System Information')
+    expect(staff.locator('.info-fields a[href^="mailto:"]')).to_have_text('records@example.org')
+    expect(staff.locator('.system-info')).to_contain_text('555-0111')
+    expect(staff.locator('.system-info')).not_to_contain_text('General Manager')
+    expect(staff.locator('.system-info button')).to_have_count(0)
+    expect(staff.locator('#appSidebar a[href$="admin/system-information"]')).to_have_count(0)
+    assert staff.request.get(manage).status == 403
+    assert staff.request.get(base + 'admin/audit').status == 403
+    assert staff.request.get(url + '/unknown').status == 404
+    capture(staff, 'system-info-contact')
+    menu = staff.locator('#appSidebar .side-section')
+    menu.get_by_role('link', name='About Us').click()
+    expect(staff).to_have_url(url + '/about')
+    expect(staff.locator('h1')).to_have_text('About Us')
+    expect(staff.locator('.system-info')).to_contain_text('General Manager')
+    expect(staff.locator('.system-info')).not_to_contain_text('555-0111')
+    expect(staff.locator('[id^="edit-"]')).to_have_count(0)
+    staff.set_viewport_size({'width': 390, 'height': 844})
+    capture(staff, 'system-info-mobile')
+    opened = []
+    staff.on('request', lambda request: opened.append(request.url) if request.url.endswith('/pdf') else None)
+    for key, title in [('user-guide', 'User Guide'), ('dfd', 'DFD (Data Flow Diagram)')]:
+        staff.locator('#sidebarToggle').click()
+        menu.get_by_role('link', name=title).click()
+        staff.wait_for_url(url + '/' + key, wait_until='load')
+        expect(staff.locator('h1')).to_have_text(title)
+        expect(menu.locator('[aria-current=page]')).to_have_text(title)
+        expect(staff.locator('[id^="edit-"], input[name=pdf], form[action*="system-information"]')).to_have_count(0)
+        expect(staff.locator('a[data-info-pdf]')).to_have_count(1)
+        staff.evaluate('document.fonts.ready')
+        reader = staff.locator('#info-reader .pv')
+        expect(reader.locator('.pv-page canvas')).to_be_visible(timeout=10000)
+        expect(reader.locator('.pv-close')).to_be_hidden()
+        expect(reader).to_have_attribute('role', 'region')
+        capture(staff, 'system-info-' + key)
+        check_reader_fit(staff)
+        assert staff.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        staff.locator(f'a[href$="/{key}/pdf"]').click()
+        expect(staff.locator('.pv[role=dialog] .pv-page canvas')).to_be_visible()
+        staff.locator('.pv-close').click()
+        expect(reader.locator('.pv-page canvas')).to_be_visible()
+        check_reader_fit(staff)
+        assert opened.count(url + '/' + key + '/pdf') == 1
+    assert not staff_errors, staff_errors
+    post(staff, url + '/contact/save', statuses=(404,), version=3, phone='555-9999')
+    post(staff, manage + '/contact/save', statuses=(403,), version=3, phone='555-9999')
+    post(staff, manage + '/about/save', statuses=(403,), version=2, overview='Rejected')
+    post(staff, manage + '/user-guide/save', statuses=(403,), version=2, remove=1)
+    post(staff, manage + '/dfd/save', statuses=(403,), version=2, files={'pdf': guide})
+    assert staff.request.get(guide_url).body() == guide['buffer']
+    print('PASS four read-only sidebar pages, mobile PDF viewing and Administrator-only changes')
+
+    post(admin, manage + '/contact/save', version=2, phone='555-0000')
+    post(admin, manage + '/contact/save', version=3, email='bad@')
+    assert sql("SELECT version FROM settings WHERE setting_key='system_information.contact'") == '3'
+    for bad in [dict(guide, name='wrong.txt'), dict(guide, buffer=b'%PDF-1.4\ninvalid\n%%EOF')]:
+        post(admin, manage + '/user-guide/save', version=2, files={'pdf': bad})
+        admin.goto(manage)
+        expect(admin.locator('#appAlertMessage')).to_contain_text('PDF')
+        admin.locator('#appAlertModal .btn-primary').click()
+        assert staff.request.get(guide_url).body() == guide['buffer']
+    assert sql("SELECT COUNT(*) FROM files WHERE domain='system'") == '2'
+    assert admin.request.get(url + '/about/pdf').status == 404
+    revised = pdf('Guide revision')
+    publish(admin, 'user-guide', upload=revised)
+    assert staff.request.get(guide_url).body() == revised['buffer']
+    assert staff.request.get(url + '/dfd/pdf').body() == dfd['buffer']
+    admin.locator('.info-row a[href$="/user-guide"]').click()
+    expect(admin.locator('#info-reader .pv-page canvas')).to_be_visible(timeout=10000)
+    expect(admin.locator('.info-description')).to_contain_text('Guide revision.pdf')
+    capture(admin, 'system-info-guide-desktop')
+    check_reader_fit(admin)
+    admin.go_back()
+    publish(admin, 'user-guide', remove=True)
+    assert staff.request.get(guide_url).status == 404
+    staff.goto(url + '/user-guide')
+    expect(staff.locator('.info-empty')).to_have_text('No PDF has been published.')
+    expect(staff.locator('[data-info-pdf]')).to_have_count(0)
+    assert sql("SELECT COUNT(*) FROM files WHERE domain='system' AND status='approved'") == '1'
+    print('PASS invalid content and stale saves rejected, independent replacement and removal')
+
+
+def check_registers(page, base):
+    sql("UPDATE hardcopy_documents SET sequence_number='A01' WHERE id=1")
+    page.goto(base + 'documents/hardcopy')
+    expect(page.locator('thead th').first).to_have_text('Sequence')
+    row = page.locator('tr[data-record-id="1"]')
+    expect(row.locator('td').first).to_have_text('A01')
+    expect(page.locator('select[form=tableFilter][name=status] option:checked')).to_have_text('Status (All)')
+    row.locator('.js-view').click()
+    modal = page.locator('#viewModal')
+    expect(modal).to_be_visible()
+    expect(modal.get_by_text('Sample Inspection Record', exact=True)).to_have_count(1)
+    expect(modal.get_by_text('Active', exact=True)).to_have_count(1)
+    expect(modal.get_by_text('A01', exact=True)).to_have_count(1)
+    capture(page, 'hardcopy-view')
+    sql("UPDATE areas SET active=0 WHERE id=1")
+    page.goto(base + 'places/specific')
+    page.locator('tr[data-record-id="1"] .js-edit').click()
+    expect(page.get_by_role('combobox', name='Area Name')).to_have_value('Sample Office (Inactive)')
+    expect(page.locator('#f-area_id option[value="1"]')).to_be_disabled()
+    post(page, base + 'places/specific/save', name='Invalid area', area_id=1)
+    sql("UPDATE areas SET active=1 WHERE id=1")
+    post(page, base + 'places/specific/save', name='Invalid area', area_id='1incorrect')
+    assert sql("SELECT COUNT(*) FROM specifics WHERE name='Invalid area'") == '0'
+    page.goto(base + 'places/specific')
+    expect(page.locator('#appAlertMessage')).to_contain_text('Choose an area')
+    page.locator('#appAlertModal .btn-primary').click()
+    page.locator('tr[data-record-id="1"] .js-edit').click()
+    expect(page.get_by_role('combobox', name='Area Name')).to_have_value('Sample Office')
+    expect(page.locator('#f-area_id')).to_have_value('1')
+    capture(page, 'specific-area')
+    page.locator('#f-name').fill('Records Desk')
+    page.locator('#editModal [type=submit]').click()
+    page.locator('#confirmProceed').click()
+    expect(page.locator('#appAlertMessage')).to_contain_text('Record saved')
+    assert sql('SELECT name FROM specifics WHERE id=1') == 'Records Desk'
+    page.goto(base + 'places/location')
+    page.locator('tr[data-record-id="1"] .js-view').click()
+    expect(modal.get_by_text('Records Cabinet A', exact=True)).to_have_count(1)
+    expect(modal.get_by_text('Active', exact=True)).to_have_count(1)
+    sql("UPDATE requests SET type='softcopy_revise',softcopy_id=1 WHERE id=1")
+    page.goto(base + 'my-requests?q=DEMO-2026-001')
+    page.locator('tr[data-record-id="1"] .js-view').click()
+    expect(modal.get_by_text('Sample Revised Procedure', exact=True)).to_have_count(1)
+    expect(modal.get_by_text('Sample Quality Procedure', exact=True)).to_have_count(1)
+    print('PASS Sequence, singular Status, area name and unique document, place and request fields')
+
+
+def check_activity(page, base):
+    page.goto(base + 'admin/audit?q=places%2Fspecific%2Fsave&status=success')
+    expect(page.locator('#appSidebar [aria-current=page]')).to_have_text('Activity Logs')
+    row = page.locator('tr[data-record-id]').first
+    expect(row).to_contain_text('127.0.0.1')
+    row.locator('.js-view').click()
+    fields = page.locator('#viewModal .activity-changes')
+    expect(fields).to_be_visible()
+    expect(fields.locator('thead th')).to_have_text(['Field', 'Old value', 'New value'])
+    expect(fields.locator('tbody td')).to_have_text(['Records Section', 'Records Desk'])
+    capture(page, 'activity-view')
+    page.set_viewport_size({'width': 390, 'height': 844})
+    capture(page, 'activity-mobile')
+    assert fields.evaluate('t => t.getBoundingClientRect().right <= innerWidth')
+    page.set_viewport_size({'width': 1366, 'height': 850})
+    page.goto(base + 'admin/audit?q=system-information%2Fcontact%2Fsave&status=success')
+    page.locator('tr[data-record-id] .js-view').first.click()
+    expect(fields.locator('tbody td')).to_have_text(['555-0110', '555-0111'])
+    page.goto(base + 'admin/audit?q=127.0.0.1')
+    expect(page.locator('tr[data-record-id]').first).to_contain_text('127.0.0.1')
+    print('PASS activity comparisons, IP display, search and mobile layout')
+
+
+if __name__ == '__main__':
+    with demo_site() as (browser, base):
+        page = signed_in(browser, base, 'admin')
+        page.set_default_timeout(8000)
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.set_viewport_size({'width': 1366, 'height': 850})
+        check_information(browser, base, page)
+        check_registers(page, base)
+        check_activity(page, base)
+        assert not errors, errors

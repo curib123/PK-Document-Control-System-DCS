@@ -1,0 +1,1198 @@
+{
+  "admin-role": {
+    "file": "admin-role.png",
+    "width": 1090,
+    "height": 100.796875,
+    "marks": {
+      "name": {
+        "x": 21,
+        "y": 43.796875,
+        "width": 693.328125,
+        "height": 40
+      },
+      "active": {
+        "x": 730.328125,
+        "y": 43.796875,
+        "width": 114.6875,
+        "height": 40
+      }
+    }
+  },
+  "admin-scan": {
+    "file": "admin-scan.png",
+    "width": 352.65625,
+    "height": 192.4375,
+    "marks": {
+      "update": {
+        "x": 18.0,
+        "y": 86.4375,
+        "width": 147.125,
+        "height": 40
+      },
+      "delete": {
+        "x": 123.84375,
+        "y": 38.4375,
+        "width": 153.15625,
+        "height": 40
+      }
+    }
+  },
+  "admin-new": {
+    "file": "admin-new.png",
+    "width": 800,
+    "height": 756.171875,
+    "marks": {
+      "name": {
+        "x": 17,
+        "y": 88.0,
+        "width": 383,
+        "height": 66.796875
+      },
+      "username": {
+        "x": 400,
+        "y": 170.796875,
+        "width": 383,
+        "height": 66.796875
+      },
+      "position": {
+        "x": 17,
+        "y": 253.59375,
+        "width": 383,
+        "height": 66.796875
+      },
+      "role": {
+        "x": 400,
+        "y": 253.59375,
+        "width": 383,
+        "height": 66.796875
+      },
+      "leader": {
+        "x": 17,
+        "y": 336.390625,
+        "width": 383,
+        "height": 66.796875
+      },
+      "save": {
+        "x": 674.9375,
+        "y": 696.171875,
+        "width": 97.0625,
+        "height": 40
+      }
+    }
+  },
+  "admin-staff": {
+    "file": "admin-staff.png",
+    "width": 800,
+    "height": 800.171875,
+    "marks": {
+      "roles": {
+        "x": 25,
+        "y": 445.984375,
+        "width": 750,
+        "height": 80
+      },
+      "leader": {
+        "x": 17,
+        "y": 336.390625,
+        "width": 383,
+        "height": 66.796875
+      },
+      "save": {
+        "x": 674.9375,
+        "y": 740.171875,
+        "width": 97.0625,
+        "height": 40
+      }
+    }
+  },
+  "_actions": {
+    "softcopy_create": "Create Softcopy Document",
+    "softcopy_revise": "Revise Softcopy Document",
+    "softcopy_revision_template": "Request Template for Revision",
+    "external_create": "Create External Document",
+    "external_revise": "Revise External Document",
+    "scanned_create": "Upload Scanned Document",
+    "scanned_update": "Update Scanned Document",
+    "scanned_delete": "Delete Scanned Document",
+    "scanned_category_create": "Create Scanned Category",
+    "transfer": "Transfer Hardcopy Document",
+    "disposal": "Dispose Document",
+    "access": "Request Document Access",
+    "assignment": "Request Document Assignment"
+  },
+  "softcopy_create": {
+    "file": "softcopy_create.png",
+    "width": 800,
+    "height": 755.46875,
+    "marks": {
+      "action": {
+        "x": 25,
+        "y": 114.796875,
+        "width": 750,
+        "height": 40
+      },
+      "submit": {
+        "x": 635.375,
+        "y": 695.46875,
+        "width": 136.625,
+        "height": 40
+      },
+      "reqSubject": {
+        "x": 17,
+        "y": 170.796875,
+        "width": 383,
+        "height": 66.796875
+      },
+      "reqTitle": {
+        "x": 400,
+        "y": 170.796875,
+        "width": 383,
+        "height": 66.796875
+      },
+      "reqCategory": {
+        "x": 17,
+        "y": 253.59375,
+        "width": 383,
+        "height": 66.796875
+      },
+      "revisionFile": {
+        "x": 17,
+        "y": 419.1875,
+        "width": 766,
+        "height": 112.984375
+      }
+    }
+  },
+  "send": {
+    "file": "send.png",
+    "width": 440,
+    "height": 304.84375,
+    "marks": {
+      "confirm": {
+        "x": 225,
+        "y": 229.84375,
+        "width": 186,
+        "height": 46
+      }
+    }
+  },
+  "demo-timeline": {
+    "file": "demo-timeline.png",
+    "width": 1100,
+    "height": 1010.828125,
+    "marks": {
+      "timeline": {
+        "x": 167.65625,
+        "y": 434.34375,
+        "width": 210.8125,
+        "height": 40
+      }
+    }
+  },
+  "softcopy_create-review": {
+    "file": "softcopy_create-review.png",
+    "width": 1100,
+    "height": 1232.53125,
+    "marks": {
+      "approve": {
+        "x": 338.921875,
+        "y": 1169.53125,
+        "width": 106.46875,
+        "height": 44
+      }
+    }
+  },
+  "noted": {
+    "file": "noted.png",
+    "width": 440,
+    "height": 329.34375,
+    "marks": {
+      "confirm": {
+        "x": 225,
+        "y": 254.34375,
+        "width": 186,
+        "height": 46
+      }
+    }
+  },
+  "final-softcopy_create": {
+    "file": "final-softcopy_create.png",
+    "width": 560,
+    "height": 507.59375,
+    "marks": {
+      "download": {
+        "x": 33,
+        "y": 194.59375,
+        "width": 177.8125,
+        "height": 34.1875
+      },
+      "file": {
+        "x": 29,
+        "y": 320.40625,
+        "width": 502,
+        "height": 44
+      },
+      "save": {
+        "x": 285,
+        "y": 432.59375,
+        "width": 246,
+        "height": 46
+      }
+    }
+  },
+  "softcopy_create-receipt": {
+    "file": "softcopy_create-receipt.png",
+    "width": 1234,
+    "height": 68,
+    "marks": {}
+  },
+  "softcopy_revision_template": {
+    "file": "softcopy_revision_template.png",
+    "width": 800,
+    "height": 460.890625,
+    "marks": {
+      "action": {
+        "x": 25,
+        "y": 114.796875,
+        "width": 750,
+        "height": 40
+      },
+      "submit": {
+        "x": 635.375,
+        "y": 400.890625,
+        "width": 136.625,
+        "height": 40
+      },
+      "reqSubject": {
+        "x": 17,
+        "y": 170.796875,
+        "width": 383,
+        "height": 66.796875
+      },
+      "reqSoftcopy": {
+        "x": 400,
+        "y": 170.796875,
+        "width": 383,
+        "height": 66.796875
+      }
+    }
+  },
+  "softcopy_revision_template-review": {
+    "file": "softcopy_revision_template-review.png",
+    "width": 1100,
+    "height": 793.21875,
+    "marks": {
+      "approve": {
+        "x": 338.921875,
+        "y": 730.21875,
+        "width": 106.46875,
+        "height": 44
+      }
+    }
+  },
+  "approve-template": {
+    "file": "approve-template.png",
+    "width": 560,
+    "height": 500.65625,
+    "marks": {
+      "file": {
+        "x": 29,
+        "y": 200.9375,
+        "width": 502,
+        "height": 44
+      },
+      "expiry": {
+        "x": 29,
+        "y": 336.5625,
+        "width": 502,
+        "height": 44
+      },
+      "save": {
+        "x": 285,
+        "y": 425.65625,
+        "width": 246,
+        "height": 46
+      }
+    }
+  },
+  "softcopy_revision_template-receipt": {
+    "file": "softcopy_revision_template-receipt.png",
+    "width": 1234,
+    "height": 87.5,
+    "marks": {}
+  },
+  "softcopy_revise": {
+    "file": "softcopy_revise.png",
+    "width": 800,
+    "height": 672.671875,
+    "marks": {
+      "action": {
+        "x": 25,
+        "y": 114.796875,
+        "width": 750,
+        "height": 40
+      },
+      "submit": {
+        "x": 635.375,
+        "y": 612.671875,
+        "width": 136.625,
+        "height": 40
+      },
+      "reqSubject": {
+        "x": 17,
+        "y": 170.796875,
+        "width": 383,
+        "height": 66.796875
+      },
+      "reqSoftcopy": {
+        "x": 400,
+        "y": 170.796875,
+        "width": 383,
+        "height": 66.796875
+      },
+      "reqTitle": {
+        "x": 17,
+        "y": 253.59375,
+        "width": 383,
+        "height": 66.796875
+      },
+      "revisionPages": {
+        "x": 400,
+        "y": 253.59375,
+        "width": 383,
+        "height": 66.796875
+      },
+      "revisionFile": {
+        "x": 17,
+        "y": 336.390625,
+        "width": 766,
+        "height": 112.984375
+      }
+    }
+  },
+  "softcopy_revise-review": {
+    "file": "softcopy_revise-review.png",
+    "width": 1100,
+    "height": 1270.46875,
+    "marks": {
+      "approve": {
+        "x": 338.921875,
+        "y": 1207.46875,
+        "width": 106.46875,
+        "height": 44
+      }
+    }
+  },
+  "final-softcopy_revise": {
+    "file": "final-softcopy_revise.png",
+    "width": 560,
+    "height": 507.59375,
+    "marks": {
+      "download": {
+        "x": 33,
+        "y": 194.59375,
+        "width": 177.8125,
+        "height": 34.1875
+      },
+      "file": {
+        "x": 29,
+        "y": 320.40625,
+        "width": 502,
+        "height": 44
+      },
+      "save": {
+        "x": 285,
+        "y": 432.59375,
+        "width": 246,
+        "height": 46
+      }
+    }
+  },
+  "softcopy_revise-receipt": {
+    "file": "softcopy_revise-receipt.png",
+    "width": 1234,
+    "height": 68,
+    "marks": {}
+  },
+  "external_create": {
+    "file": "external_create.png",
+    "width": 800,
+    "height": 892.765625,
+    "marks": {
+      "action": {
+        "x": 25,
+        "y": 114.796875,
+        "width": 750,
+        "height": 40
+      },
+      "submit": {
+        "x": 635.375,
+        "y": 832.765625,
+        "width": 136.625,
+        "height": 40
+      },
+      "externalRequestSubject": {
+        "x": 17,
+        "y": 170.796875,
+        "width": 383,
+        "height": 66.796875
+      },
+      "externalRequestTitle": {
+        "x": 400,
+        "y": 170.796875,
+        "width": 383,
+        "height": 66.796875
+      },
+      "externalRequestNumber": {
+        "x": 17,
+        "y": 253.59375,
+        "width": 383,
+        "height": 66.796875
+      },
+      "externalRequestCategory": {
+        "x": 17,
+        "y": 336.390625,
+        "width": 383,
+        "height": 66.796875
+      },
+      "externalRequestAttachment": {
+        "x": 17,
+        "y": 540.484375,
+        "width": 766,
+        "height": 89.890625
+      }
+    }
+  },
+  "external_create-review": {
+    "file": "external_create-review.png",
+    "width": 1100,
+    "height": 1253.96875,
+    "marks": {
+      "approve": {
+        "x": 338.921875,
+        "y": 1190.96875,
+        "width": 106.46875,
+        "height": 44
+      }
+    }
+  },
+  "external_create-receipt": {
+    "file": "external_create-receipt.png",
+    "width": 1234,
+    "height": 68,
+    "marks": {}
+  },
+  "external_revise": {
+    "file": "external_revise.png",
+    "width": 800,
+    "height": 906,
+    "marks": {
+      "action": {
+        "x": 25,
+        "y": 114.796875,
+        "width": 750,
+        "height": 40
+      },
+      "submit": {
+        "x": 635.375,
+        "y": 846,
+        "width": 136.625,
+        "height": 40
+      },
+      "externalRequestSubject": {
+        "x": 17,
+        "y": 170.796875,
+        "width": 383,
+        "height": 66.296875
+      },
+      "reqExternal": {
+        "x": 17,
+        "y": 253.09375,
+        "width": 766,
+        "height": 66.796875
+      },
+      "externalRequestTitle": {
+        "x": 17,
+        "y": 335.890625,
+        "width": 383,
+        "height": 66.796875
+      },
+      "externalRequestNumber": {
+        "x": 400,
+        "y": 335.890625,
+        "width": 383,
+        "height": 66.796875
+      },
+      "externalRequestCategory": {
+        "x": 400,
+        "y": 418.6875,
+        "width": 383,
+        "height": 66.796875
+      },
+      "externalRequestAttachment": {
+        "x": 17,
+        "y": 622.78125,
+        "width": 766,
+        "height": 89.890625
+      }
+    }
+  },
+  "external_revise-review": {
+    "file": "external_revise-review.png",
+    "width": 1100,
+    "height": 1353.34375,
+    "marks": {
+      "approve": {
+        "x": 338.921875,
+        "y": 1290.34375,
+        "width": 106.46875,
+        "height": 44
+      }
+    }
+  },
+  "external_revise-receipt": {
+    "file": "external_revise-receipt.png",
+    "width": 1234,
+    "height": 68,
+    "marks": {}
+  },
+  "scanned_category_create": {
+    "file": "scanned_category_create.png",
+    "width": 800,
+    "height": 590.46875,
+    "marks": {
+      "action": {
+        "x": 25,
+        "y": 114.796875,
+        "width": 750,
+        "height": 40
+      },
+      "submit": {
+        "x": 635.375,
+        "y": 530.46875,
+        "width": 136.625,
+        "height": 40
+      },
+      "scannedRequestSubject": {
+        "x": 17,
+        "y": 232.984375,
+        "width": 383,
+        "height": 66.796875
+      },
+      "scanTitle": {
+        "x": 17,
+        "y": 315.78125,
+        "width": 766,
+        "height": 66.796875
+      },
+      "scanParent": {
+        "x": 17,
+        "y": 398.578125,
+        "width": 766,
+        "height": 89.890625
+      }
+    }
+  },
+  "scanned_category_create-review": {
+    "file": "scanned_category_create-review.png",
+    "width": 1100,
+    "height": 755.28125,
+    "marks": {
+      "approve": {
+        "x": 338.921875,
+        "y": 692.28125,
+        "width": 106.46875,
+        "height": 44
+      }
+    }
+  },
+  "scanned_category_create-receipt": {
+    "file": "scanned_category_create-receipt.png",
+    "width": 1234,
+    "height": 68,
+    "marks": {}
+  },
+  "scanned_create": {
+    "file": "scanned_create.png",
+    "width": 800,
+    "height": 906,
+    "marks": {
+      "action": {
+        "x": 25,
+        "y": 114.796875,
+        "width": 750,
+        "height": 40
+      },
+      "scannedRequestSubject": {
+        "x": 17,
+        "y": 232.984375,
+        "width": 383,
+        "height": 66.796875
+      },
+      "scanTitle": {
+        "x": 17,
+        "y": 315.78125,
+        "width": 766,
+        "height": 66.796875
+      },
+      "scanDescription": {
+        "x": 17,
+        "y": 398.578125,
+        "width": 766,
+        "height": 128.390625
+      },
+      "scanCategory": {
+        "x": 17,
+        "y": 542.96875,
+        "width": 766,
+        "height": 66.796875
+      }
+    }
+  },
+  "scanned_create-bottom": {
+    "file": "scanned_create-bottom.png",
+    "width": 800,
+    "height": 906,
+    "marks": {
+      "submit": {
+        "x": 635.375,
+        "y": 846,
+        "width": 136.625,
+        "height": 40
+      },
+      "scanRetentionStart": {
+        "x": 17,
+        "y": 584.765625,
+        "width": 383,
+        "height": 89.890625
+      },
+      "scanRetentionEnd": {
+        "x": 400,
+        "y": 584.765625,
+        "width": 383,
+        "height": 89.890625
+      },
+      "scanFiles": {
+        "x": 17,
+        "y": 690.65625,
+        "width": 766,
+        "height": 112.984375
+      }
+    }
+  },
+  "scanned_create-review": {
+    "file": "scanned_create-review.png",
+    "width": 1100,
+    "height": 1169.640625,
+    "marks": {
+      "approve": {
+        "x": 338.921875,
+        "y": 1106.640625,
+        "width": 106.46875,
+        "height": 44
+      }
+    }
+  },
+  "scanned_create-receipt": {
+    "file": "scanned_create-receipt.png",
+    "width": 1234,
+    "height": 68,
+    "marks": {}
+  },
+  "scanned_update": {
+    "file": "scanned_update.png",
+    "width": 800,
+    "height": 906,
+    "marks": {
+      "action": {
+        "x": 25,
+        "y": 114.796875,
+        "width": 750,
+        "height": 40
+      },
+      "submit": {
+        "x": 635.375,
+        "y": 846,
+        "width": 136.625,
+        "height": 40
+      },
+      "scannedRequestSubject": {
+        "x": 17,
+        "y": 232.984375,
+        "width": 383,
+        "height": 66.796875
+      },
+      "scanDocument": {
+        "x": 17,
+        "y": 315.78125,
+        "width": 766,
+        "height": 66.796875
+      },
+      "scanDescription": {
+        "x": 17,
+        "y": 481.375,
+        "width": 766,
+        "height": 128.390625
+      }
+    }
+  },
+  "scanned_update-review": {
+    "file": "scanned_update-review.png",
+    "width": 1100,
+    "height": 876.09375,
+    "marks": {
+      "approve": {
+        "x": 338.921875,
+        "y": 813.09375,
+        "width": 106.46875,
+        "height": 44
+      }
+    }
+  },
+  "scanned_update-receipt": {
+    "file": "scanned_update-receipt.png",
+    "width": 1234,
+    "height": 68,
+    "marks": {}
+  },
+  "scanned_delete": {
+    "file": "scanned_delete.png",
+    "width": 800,
+    "height": 484.578125,
+    "marks": {
+      "action": {
+        "x": 25,
+        "y": 114.796875,
+        "width": 750,
+        "height": 40
+      },
+      "submit": {
+        "x": 635.375,
+        "y": 424.578125,
+        "width": 136.625,
+        "height": 40
+      },
+      "scannedRequestSubject": {
+        "x": 17,
+        "y": 232.984375,
+        "width": 383,
+        "height": 66.796875
+      },
+      "scanDocument": {
+        "x": 17,
+        "y": 315.78125,
+        "width": 766,
+        "height": 66.796875
+      }
+    }
+  },
+  "scanned_delete-review": {
+    "file": "scanned_delete-review.png",
+    "width": 1100,
+    "height": 776.71875,
+    "marks": {
+      "approve": {
+        "x": 338.921875,
+        "y": 713.71875,
+        "width": 106.46875,
+        "height": 44
+      }
+    }
+  },
+  "scanned_delete-receipt": {
+    "file": "scanned_delete-receipt.png",
+    "width": 1234,
+    "height": 68,
+    "marks": {}
+  },
+  "transfer": {
+    "file": "transfer.png",
+    "width": 800,
+    "height": 906,
+    "marks": {
+      "action": {
+        "x": 25,
+        "y": 114.796875,
+        "width": 750,
+        "height": 40
+      },
+      "transferSource": {
+        "x": 17,
+        "y": 170.796875,
+        "width": 766,
+        "height": 66.796875
+      }
+    }
+  },
+  "transfer-bottom": {
+    "file": "transfer-bottom.png",
+    "width": 800,
+    "height": 906,
+    "marks": {
+      "submit": {
+        "x": 635.375,
+        "y": 846,
+        "width": 136.625,
+        "height": 40
+      },
+      "transfer-location": {
+        "x": 400,
+        "y": 516.359375,
+        "width": 383,
+        "height": 66.796875
+      },
+      "transferRecipient": {
+        "x": 17,
+        "y": 599.15625,
+        "width": 383,
+        "height": 66.796875
+      },
+      "transferSubject": {
+        "x": 400,
+        "y": 599.15625,
+        "width": 383,
+        "height": 66.796875
+      }
+    }
+  },
+  "transfer-review": {
+    "file": "transfer-review.png",
+    "width": 1100,
+    "height": 1108.203125,
+    "marks": {
+      "approve": {
+        "x": 338.921875,
+        "y": 1045.203125,
+        "width": 106.46875,
+        "height": 44
+      }
+    }
+  },
+  "move-Dispatch": {
+    "file": "move-Dispatch.png",
+    "width": 440,
+    "height": 329.34375,
+    "marks": {
+      "confirm": {
+        "x": 225,
+        "y": 254.34375,
+        "width": 186,
+        "height": 46
+      }
+    }
+  },
+  "move-Accept": {
+    "file": "move-Accept.png",
+    "width": 440,
+    "height": 353.84375,
+    "marks": {
+      "confirm": {
+        "x": 225,
+        "y": 278.84375,
+        "width": 186,
+        "height": 46
+      }
+    }
+  },
+  "transfer-receipt": {
+    "file": "transfer-receipt.png",
+    "width": 1234,
+    "height": 68,
+    "marks": {}
+  },
+  "access": {
+    "file": "access.png",
+    "width": 800,
+    "height": 626.484375,
+    "marks": {
+      "action": {
+        "x": 25,
+        "y": 114.796875,
+        "width": 750,
+        "height": 40
+      },
+      "submit": {
+        "x": 635.375,
+        "y": 566.484375,
+        "width": 136.625,
+        "height": 40
+      },
+      "accessRequestSubject": {
+        "x": 17,
+        "y": 170.796875,
+        "width": 383,
+        "height": 66.796875
+      },
+      "accessRequestSoftcopy": {
+        "x": 400,
+        "y": 170.796875,
+        "width": 383,
+        "height": 66.796875
+      },
+      "recipient": {
+        "x": 408,
+        "y": 280.390625,
+        "width": 367,
+        "height": 40
+      },
+      "accessRequestExpires": {
+        "x": 17,
+        "y": 336.390625,
+        "width": 383,
+        "height": 66.796875
+      }
+    }
+  },
+  "access-review": {
+    "file": "access-review.png",
+    "width": 1100,
+    "height": 1030.265625,
+    "marks": {
+      "approve": {
+        "x": 338.921875,
+        "y": 967.265625,
+        "width": 106.46875,
+        "height": 44
+      }
+    }
+  },
+  "access-receipt": {
+    "file": "access-receipt.png",
+    "width": 1234,
+    "height": 68,
+    "marks": {}
+  },
+  "assignment": {
+    "file": "assignment.png",
+    "width": 800,
+    "height": 543.6875,
+    "marks": {
+      "action": {
+        "x": 25,
+        "y": 114.796875,
+        "width": 750,
+        "height": 40
+      },
+      "submit": {
+        "x": 635.375,
+        "y": 483.6875,
+        "width": 136.625,
+        "height": 40
+      },
+      "accessRequestSubject": {
+        "x": 17,
+        "y": 170.796875,
+        "width": 383,
+        "height": 66.796875
+      },
+      "accessRequestSoftcopy": {
+        "x": 400,
+        "y": 170.796875,
+        "width": 383,
+        "height": 66.796875
+      },
+      "recipient": {
+        "x": 408,
+        "y": 280.390625,
+        "width": 367,
+        "height": 40
+      }
+    }
+  },
+  "assignment-review": {
+    "file": "assignment-review.png",
+    "width": 1100,
+    "height": 1030.265625,
+    "marks": {
+      "approve": {
+        "x": 338.921875,
+        "y": 967.265625,
+        "width": 106.46875,
+        "height": 44
+      }
+    }
+  },
+  "assignment-receipt": {
+    "file": "assignment-receipt.png",
+    "width": 1234,
+    "height": 68,
+    "marks": {}
+  },
+  "disposal": {
+    "file": "disposal.png",
+    "width": 800,
+    "height": 650.6875,
+    "marks": {
+      "action": {
+        "x": 25,
+        "y": 114.796875,
+        "width": 750,
+        "height": 40
+      },
+      "submit": {
+        "x": 635.375,
+        "y": 590.6875,
+        "width": 136.625,
+        "height": 40
+      },
+      "disposalRequestSubject": {
+        "x": 17,
+        "y": 170.796875,
+        "width": 383,
+        "height": 66.796875
+      },
+      "disposalDocumentDomain": {
+        "x": 400,
+        "y": 170.796875,
+        "width": 383,
+        "height": 66.796875
+      },
+      "disposalRequestHardcopy": {
+        "x": 17,
+        "y": 253.59375,
+        "width": 766,
+        "height": 66.796875
+      },
+      "requestDisposalReason": {
+        "x": 17,
+        "y": 336.390625,
+        "width": 383,
+        "height": 66.796875
+      },
+      "requestDisposalOther": {
+        "x": 400,
+        "y": 336.390625,
+        "width": 383,
+        "height": 66.796875
+      }
+    }
+  },
+  "disposal-review": {
+    "file": "disposal-review.png",
+    "width": 1100,
+    "height": 546.640625,
+    "marks": {
+      "approve": {
+        "x": 338.921875,
+        "y": 483.640625,
+        "width": 106.46875,
+        "height": 44
+      }
+    }
+  },
+  "disposal-receipt": {
+    "file": "disposal-receipt.png",
+    "width": 1234,
+    "height": 68,
+    "marks": {}
+  },
+  "_tests": {
+    "softcopy_create": {
+      "reference": "REQ-20261215-C261C781E2",
+      "stages": [
+        "leader",
+        "manager",
+        "controller"
+      ],
+      "status": "completed"
+    },
+    "softcopy_revision_template": {
+      "reference": "REQ-20261215-60AD1872D5",
+      "stages": [
+        "controller"
+      ],
+      "status": "approved"
+    },
+    "softcopy_revise": {
+      "reference": "REQ-20261215-BDA3322D0B",
+      "stages": [
+        "leader",
+        "manager",
+        "controller"
+      ],
+      "status": "completed"
+    },
+    "external_create": {
+      "reference": "REQ-20261215-592DD6B779",
+      "stages": [
+        "leader",
+        "manager",
+        "controller"
+      ],
+      "status": "completed"
+    },
+    "external_revise": {
+      "reference": "REQ-20261215-635EBD0F80",
+      "stages": [
+        "leader",
+        "manager",
+        "controller"
+      ],
+      "status": "completed"
+    },
+    "scanned_category_create": {
+      "reference": "REQ-20261215-2E2A17779D",
+      "stages": [
+        "controller"
+      ],
+      "status": "completed"
+    },
+    "scanned_create": {
+      "reference": "REQ-20261215-E568EBC8FC",
+      "stages": [
+        "controller"
+      ],
+      "status": "completed"
+    },
+    "scanned_update": {
+      "reference": "REQ-20261215-3F5F60363E",
+      "stages": [
+        "controller"
+      ],
+      "status": "completed"
+    },
+    "scanned_delete": {
+      "reference": "REQ-20261215-24634EEB72",
+      "stages": [
+        "controller"
+      ],
+      "status": "completed"
+    },
+    "transfer": {
+      "reference": "REQ-20261215-EAF016BBCB",
+      "stages": [
+        "manager",
+        "controller",
+        "staff"
+      ],
+      "status": "completed"
+    },
+    "access": {
+      "reference": "REQ-20261215-C577949B34",
+      "stages": [
+        "manager",
+        "controller",
+        "staff"
+      ],
+      "status": "completed"
+    },
+    "assignment": {
+      "reference": "REQ-20261215-44A429A12C",
+      "stages": [
+        "manager",
+        "controller",
+        "leader"
+      ],
+      "status": "completed"
+    },
+    "disposal": {
+      "reference": "REQ-20261215-B41502AC5A",
+      "stages": [
+        "manager",
+        "controller",
+        "staff"
+      ],
+      "status": "completed"
+    }
+  }
+}

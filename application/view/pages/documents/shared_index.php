@@ -12,8 +12,8 @@ $activeLayout = ($table['layout'] ?? 'table') === 'folder' ? 'folder' : 'table';
 // the shared permission-scoped View Details modal, not duplicated in the table.
 $dt_columns = $cfg['domain'] === 'hardcopy'
     ? [
-        'title' => 'Document Title',
         'sequence_number' => 'Sequence',
+        'title' => 'Document Title',
         'location_name' => 'Location',
         'holder_name' => 'Holder',
         'status' => 'Status'
@@ -176,7 +176,7 @@ $dt_dir = strtolower($table['dir']);
 $dt_sortable = $cfg['domain'] === 'hardcopy'
     ? ['title', 'sequence_number', 'status'] : ['title', 'document_number', 'status'];
 $dt_date_filters = TRUE;
-$dt_filters = ['status' => ['' => 'All Statuses', 'active' => 'Active', 'disposed' => 'Disposed', 'cancelled' => 'Cancelled']];
+$dt_filters = ['status' => ['' => 'Status (All)', 'active' => 'Active', 'disposed' => 'Disposed', 'cancelled' => 'Cancelled']];
 if ($cfg['domain'] === 'hardcopy')
     $dt_filters['retention'] = [
         '' => 'All Retention',

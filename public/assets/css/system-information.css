@@ -1,0 +1,95 @@
+.system-info {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 26px);
+}
+.system-info header, .info-row, .info-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.system-info :is(h1, h2) {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ui-ink-950);
+}
+.system-info h2 { font-size: .94rem; }
+.info-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--ui-brand-50);
+  color: var(--ui-brand-700);
+  font-size: 1.1rem;
+}
+.info-empty, .info-fields {
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--ui-line);
+}
+.info-fields {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.info-contact { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.info-about dd { max-width: 80ch; }
+.info-fields dt, .info-empty, .info-description p {
+  color: var(--ui-ink-700);
+  font-size: .82rem;
+}
+.info-fields dt { font-weight: 500; }
+.info-fields dd {
+  margin: 4px 0 0;
+  font-size: .92rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.info-fields a { color: var(--ui-brand-700); }
+.info-row {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ui-line);
+}
+.info-description { flex: 1; min-width: 0; }
+.info-description p { margin: 5px 0 0; overflow-wrap: anywhere; }
+.info-controls { gap: 8px; }
+.info-controls button { min-width: 118px; }
+#info-reader:not(:empty) {
+  margin-top: 18px;
+  height: clamp(350px, calc(100dvh - 260px), 1200px);
+}
+#info-reader .pv {
+  position: relative;
+  height: 100%;
+  z-index: auto;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#info-reader .pv-title, #info-reader .pv-hint { display: none; }
+#info-reader .pv-page-label { margin-right: auto; }
+@media (max-width: 620px) {
+  .info-row, .system-info header { flex-wrap: wrap; }
+  .system-info header .btn { flex-basis: 100%; }
+  #info-reader .pv-toolbar { justify-content: center; }
+  #info-reader .pv-page-label { display: block; }
+  .info-controls { flex-basis: 100%; flex-wrap: wrap; }
+  .info-controls button { min-width: 0; }
+  .info-controls .btn { flex: 1; }
+  .info-controls:has(.org-edit-link) .btn {
+    font-size: .76rem;
+    padding-inline: 5px;
+    white-space: nowrap;
+  }
+  .info-controls .org-edit-link { flex-grow: 1.25; }
+}
+@media (max-width: 369px) {
+  .info-controls:has(.org-edit-link) .btn i { display: none; }
+}
+@media (max-width: 389px) {
+  #info-reader .pv-page-label { display: none; }
+}

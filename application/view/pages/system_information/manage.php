@@ -1,0 +1,103 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+$labels = System_information_service::SECTIONS;
+$fields = System_information_service::FIELDS;
+$csrfName = $this->security->get_csrf_token_name();
+$csrfValue = $this->security->get_csrf_hash();
+?>
+<section class="system-info workspace-card" aria-labelledby="manage-title">
+    <h1 id="manage-title"><?= html_escape($title) ?></h1>
+    <?php foreach ($labels as $key=>$label):
+        $content = $sections[$key]['content'] ?? [];
+        $pdf = !isset($fields[$key]);
+        $published = $content || ($key === 'about' && $has_chart);
+        $verb = !$pdf ? ($key === 'about' ? 'Edit info' : 'Edit') : ($content ? 'Manage' : 'Upload PDF');
+    ?>
+        <article class="info-row">
+            <span class="info-icon"><i class="fa-solid <?= $pdf ? 'fa-file-pdf' : 'fa-file-lines' ?>" aria-hidden="true"></i></span>
+            <div class="info-description">
+                <h2><?= html_escape($label) ?></h2>
+                <p><?php if (!$published): ?>Not published<?php else: ?>
+                    <?php if ($pdf): ?><?= html_escape($content['original_name']) ?> · <?php endif; ?>
+                    Updated <?= date('M j, Y', strtotime($sections[$key]['updated_at'])) ?>
+                <?php endif; ?></p>
+            </div>
+            <div class="info-controls">
+                <?php if ($published): ?>
+                    <a class="btn btn-light btn-sm" href="<?= site_url('system-information/' . $key) ?>"
+                        aria-label="View <?= html_escape($label) ?>">
+                        <i class="fa-regular fa-eye me-1" aria-hidden="true"></i> View
+                    </a>
+                <?php endif; ?>
+                <?php if ($key === 'about'): ?>
+                    <a class="btn btn-light btn-sm org-edit-link" href="<?= site_url('admin/system-information/organization') ?>">
+                        <i class="fa-solid fa-sitemap me-1" aria-hidden="true"></i> Edit chart
+                    </a>
+                <?php endif; ?>
+                <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#edit-<?= $key ?>"
+                    aria-label="<?= $pdf ? $verb : 'Edit' ?> <?= html_escape($label) ?>">
+                    <i class="fa-solid <?= $pdf && !$content ? 'fa-upload' : 'fa-pen' ?> me-1" aria-hidden="true"></i>
+                    <?= $verb ?>
+                </button>
+            </div>
+        </article>
+    <?php endforeach; ?>
+</section>
+
+<?php foreach ($labels as $key=>$label):
+    $pdf = !isset($fields[$key]);
+    $content = $sections[$key]['content'] ?? [];
+    $verb = !$pdf ? 'Edit' : ($content ? 'Manage' : 'Upload');
+?>
+    <div class="modal fade" id="edit-<?= $key ?>" tabindex="-1" data-bs-backdrop="static"
+        aria-labelledby="editor-title-<?= $key ?>" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable <?= $pdf ? '' : 'modal-lg' ?>">
+            <form class="modal-content" method="post" action="<?= site_url('admin/system-information/' . $key . '/save') ?>"
+                <?= $pdf ? 'enctype="multipart/form-data"' : '' ?> data-confirm="Publish changes to <?= html_escape($label) ?> for all signed-in users?">
+                <input type="hidden" name="<?= $csrfName ?>" value="<?= $csrfValue ?>">
+                <input type="hidden" name="confirmed" value="no">
+                <input type="hidden" name="version" value="<?= (int) ($sections[$key]['version'] ?? 0) ?>">
+                <div class="modal-header">
+                    <h2 id="editor-title-<?= $key ?>" class="modal-title fs-6"><?= $verb ?> <?= html_escape($label) ?></h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <?php if ($pdf): ?>
+                        <?php if ($content): ?>
+                            <p class="text-break">Current file <strong><?= html_escape($content['original_name']) ?></strong></p>
+                        <?php endif; ?>
+                        <label class="form-label" for="pdf-<?= $key ?>"><?= $content ? 'Replacement PDF' : 'PDF file' ?></label>
+                        <input class="form-control" id="pdf-<?= $key ?>" type="file" name="pdf" accept=".pdf,application/pdf" required>
+                        <div class="form-text">Choose a PDF up to 15 MB without password protection.</div>
+                    <?php else: ?>
+                        <div class="row g-3">
+                            <?php foreach ($fields[$key] as $field=>[$fieldLabel, $max, $type]): ?>
+                                <div class="<?= $key === 'contact' && $type !== 'textarea' ? 'col-md-6' : 'col-12' ?>">
+                                    <label class="form-label" for="info-<?= $field ?>"><?= html_escape($fieldLabel) ?></label>
+                                    <?php if ($type === 'textarea'): ?>
+                                        <textarea class="form-control" name="<?= $field ?>" id="info-<?= $field ?>" maxlength="<?= $max ?>"
+                                            rows="<?= $field === 'organizational_structure' ? 6 : 3 ?>"><?= html_escape($content[$field] ?? '') ?></textarea>
+                                        <?php if ($field === 'organizational_structure'): ?>
+                                            <div class="form-text">These notes appear above the organizational chart.</div>
+                                        <?php endif; ?>
+                                    <?php else: ?>
+                                        <input class="form-control" name="<?= $field ?>" id="info-<?= $field ?>" type="<?= $type ?>"
+                                            maxlength="<?= $max ?>" value="<?= html_escape($content[$field] ?? '') ?>">
+                                    <?php endif; ?>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+                <div class="modal-footer">
+                    <?php if ($pdf && $content): ?>
+                        <button type="submit" name="remove" value="1" formnovalidate class="btn btn-outline-danger me-auto"
+                            data-confirm="Remove the published <?= html_escape($label) ?> PDF?">Remove PDF</button>
+                    <?php endif; ?>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><?= !$pdf ? 'Save changes' : ($content ? 'Replace PDF' : 'Publish PDF') ?></button>
+                </div>
+            </form>
+        </div>
+    </div>
+<?php endforeach; ?>

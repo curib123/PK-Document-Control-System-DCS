@@ -105,6 +105,9 @@ class Place_model extends CI_Model
     }
     public function options($table)
     {
+        // The Specific editor can display a previous parent even after it was deactivated.
+        if ($table === 'all_areas')
+            return $this->db->select('id,name,active')->order_by('name')->get('areas')->result_array();
         $defs = [
             'areas' => 'name',
             'specifics' => 'name',

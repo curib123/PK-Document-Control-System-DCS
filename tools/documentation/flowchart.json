@@ -409,15 +409,15 @@
     },
     {
       "id": "audit-trail",
-      "title": "Trace an action in the audit trail",
+      "title": "Trace an action in Activity Logs",
       "start": "An authorized audit reviewer needs to trace a recorded action",
-      "action": "Open Internal Audit Trail; search or filter by date and result; review who acted and what happened",
+      "action": "Open Activity Logs; search or filter by date and result; review who acted and what happened",
       "question": "Did you find the action you need?",
       "yes": "Check the time, person, result and details against the document or request history",
       "no": "Change the search or dates; ask the Administrator to investigate missing records",
       "result": "The reviewer understands the recorded action and any follow-up needed",
       "notes": [
-        "The supplied Administrator, Document Control Officer and Internal Auditor roles can view the audit trail; custom grants may differ.",
+        "The supplied Administrator, Document Control Officer and Internal Auditor roles can view Activity Logs; custom grants may differ.",
         "Use success or failed outcomes to narrow the list. Audit review does not change a document or reverse an approval.",
         "Document details and request approval history provide related context for the recorded action."
       ]

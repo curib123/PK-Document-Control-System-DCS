@@ -70,7 +70,7 @@ $dt_total = $total;
 $dt_sort = $table['sort'];
 $dt_dir = strtolower($table['dir']);
 $dt_sortable = ['name', 'username', 'position', 'role', 'active'];
-$dt_filters = ['status' => ['' => 'All Statuses', '1' => 'Active', '0' => 'Inactive']];
+$dt_filters = ['status' => ['' => 'Status (All)', '1' => 'Active', '0' => 'Inactive']];
 $dt_filters['role'] = ['' => 'All Roles'] + array_column($roles, 'name', 'id');
 $dt_filter_values = ['status' => $dt_filter, 'role' => $table['role']];
 $dt_badges = ['active'];

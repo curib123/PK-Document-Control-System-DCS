@@ -63,7 +63,8 @@ class Audit_service
         $descending = ($filters['dir'] ?? 'DESC') !== 'ASC';
         if ($descending)
             $files = array_reverse($files);
-        $limit = in_array((int) ($filters['limit'] ?? 10), [10, 25, 50, 100], TRUE) ? (int) $filters['limit'] : 10;
+        $limit = (int) ($filters['limit'] ?? 10);
+        if (!in_array($limit, [10, 25, 50, 100], TRUE)) $limit = 10;
         $page = max(1, (int) ($filters['page'] ?? 1));
         $offset = ($page - 1) * $limit;
         $tail = [];
@@ -161,6 +162,7 @@ class Audit_service
         return [
             'timestamp' => $timestamp,
             'actor_id' => (int) $entry['actor_id'],
+            'ip_address' => filter_var($entry['ip_address'] ?? NULL, FILTER_VALIDATE_IP) ?: NULL,
             'action' => (string) $entry['action'],
             'subject' => (string) ($entry['subject'] ?? ''),
             'status' => $entry['status'],
@@ -176,6 +178,7 @@ class Audit_service
         return $query === '' || mb_stripos(implode(' ', [
             $entry['timestamp'],
             $entry['actor_id'],
+            $entry['ip_address'],
             $entry['action'],
             $entry['subject'],
             $entry['status']

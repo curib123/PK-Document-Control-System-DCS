@@ -20,6 +20,7 @@
     transfers: "fa-arrow-right-arrow-left",
     disposal: "fa-box-archive",
     audit: "fa-clock-rotate-left",
+    changes: "fa-code-compare",
   };
   var HISTORY = {
     requests: true,
@@ -136,7 +137,6 @@
     "Document No.": "fa-code-branch",
     Subsidiary: "fa-user",
     Category: "fa-folder-open",
-    Status: "fa-circle-info",
     Description: "fa-circle-info",
     "Revision Level": "fa-code-branch",
     "Created Date": "fa-calendar-plus",
@@ -210,18 +210,12 @@
     return route;
   }
 
-  function renderOverview(sections, domain) {
+  function renderOverview(sections, domain, header) {
     var summary = document.getElementById("viewDocumentSummary");
     if (!summary) return;
     summary.replaceChildren();
 
-    // Document name, type and status are already displayed
-    // in the modal title bar; avoid repeating them as metadata tiles.
-    var repeated = {
-      Title: true,
-      "Document Type": true,
-      Status: true,
-    };
+    var titleFields = ["Title", "Name", "Role", "Document", "Workflow", "Username"];
 
     // Physical storage stays first in the body; provenance belongs to the
     // title header. Preserve the remaining section order and supplied data.
@@ -234,7 +228,9 @@
     orderedSections.forEach(function (section) {
       var entries = normalizedEntries(section.fields).filter(function (entry) {
         return (
-          !(section.key === "overview" && (repeated[entry[0]] || Object.prototype.hasOwnProperty.call(HEADER_FIELDS, entry[0]))) &&
+          !(section.key === "overview" && (entry[0] === "Status" ||
+            (titleFields.includes(entry[0]) && String(entry[1]) === header.title) ||
+            Object.prototype.hasOwnProperty.call(HEADER_FIELDS, entry[0]))) &&
           !(section.key === "revision" && Object.prototype.hasOwnProperty.call(REVISION_HEADER_FIELDS, entry[0])) &&
           !(domain === "softcopy" && entry[0] === "Document Number" && hasStorageValue(entry[1])) &&
           !(
@@ -270,7 +266,7 @@
       if (entries.length) group.append(grid);
       summary.append(group);
     });
-    summary.hidden = false;
+    summary.hidden = !summary.children.length;
   }
 
   // Every list/table action shares this same visual hierarchy. Requests for
@@ -375,7 +371,6 @@
         normalizedEntries(fields).forEach(function (entry) {
           var label = entry[0];
           if (!Object.prototype.hasOwnProperty.call(icons, label)) return;
-          if (isExternalDocument && label === "Status") return;
           var metadataValue = fieldValue([label, fields[label]]);
           var item = node(
             "div",
@@ -452,28 +447,17 @@
         "completed",
         "draft",
       ];
-      var key = String(h.status || "").toLowerCase();
+      var label = String(h.status || "");
+      var key = label.toLowerCase();
       status.className =
         "doc-modal-status status-" + (allowed.includes(key) ? key : "neutral");
       status.textContent = key
-        ? key.charAt(0).toUpperCase() + key.slice(1)
+        ? label.charAt(0).toUpperCase() + label.slice(1)
         : "Unknown";
       status.hidden = !key;
     }
     var footnote = document.getElementById("viewDocumentFootnote");
     if (footnote) footnote.hidden = false;
-  }
-
-  function sectionTitle(section) {
-    var heading = node("div", "doc-modal-section-heading");
-    heading.append(
-      node("h3", "doc-modal-section-title", section.title || "Details"),
-    );
-    if (section.description)
-      heading.append(
-        node("p", "doc-modal-section-subtitle", section.description),
-      );
-    return heading;
   }
 
   function emptyState(message) {
@@ -482,7 +466,6 @@
     circle.append(icon("overview"));
     empty.append(
       circle,
-      node("strong", "doc-modal-empty-heading", "No entries to display"),
       node(
         "p",
         "doc-modal-empty-message",
@@ -826,16 +809,7 @@
     return timeline;
   }
 
-  function makeStepHistory(history, order) {
-    var group = node("div", "doc-workflow-history");
-    group.append(
-      node("h5", "doc-workflow-history-title", "Workflow Activity Log"),
-      makeDecisionTimeline(history, order),
-    );
-    return group;
-  }
-
-  function makeWorkflowSteps(steps, order) {
+  function makeWorkflowSteps(steps) {
     var list = node("ol", "doc-workflow-steps");
     list.setAttribute("aria-label", "Steps");
     steps.filter(function (step) { return step && typeof step === "object"; }).forEach(function (step, index) {
@@ -869,12 +843,9 @@
       );
       if (step.lock === "locked" || step.lock === "locks")
         heading.append(lockBadge(step.lock));
-      tile.append(
-        heading,
-        node("p", "doc-workflow-step-approver", valueText(step.approver_label)),
-      );
-      if (Array.isArray(step.history) && step.history.length)
-        tile.append(makeStepHistory(step.history, order));
+      tile.append(heading);
+      if (step.approver_label && step.approver_label !== step.label)
+        tile.append(node("p", "doc-workflow-step-approver", valueText(step.approver_label)));
       list.append(tile);
     });
     return list;
@@ -989,9 +960,42 @@
     return wrapper;
   }
 
+  function renderChanges(panel, section) {
+    if (section.description) panel.append(node("p", "small", section.description));
+    if (!section.records.length) {
+      panel.append(emptyState(section.empty));
+      return;
+    }
+    var table = node("table", "activity-changes");
+    table.setAttribute("aria-label", "Changed fields");
+    var headings = table.createTHead().insertRow();
+    ["Field", "Old value", "New value"].forEach(function (text) {
+      var th = node("th", "", text);
+      th.scope = "col";
+      headings.append(th);
+    });
+    section.records.forEach(function (record) {
+      var body = table.createTBody();
+      var title = node("th", "", record.record + " · " + record.operation);
+      title.colSpan = 3;
+      title.scope = "rowgroup";
+      body.insertRow().append(title);
+      record.fields.forEach(function (field) {
+        var label = node("th", "", field.label);
+        label.scope = "row";
+        body.insertRow().append(label, node("td", "", field.old), node("td", "", field.new));
+      });
+    });
+    panel.append(table);
+  }
+
   function renderSection(panel, section) {
+    if (section.key === "changes" && Array.isArray(section.records)) {
+      renderChanges(panel, section);
+      return;
+    }
     if (Array.isArray(section.documents)) {
-      panel.append(sectionTitle(section), makeAssignedDocuments(section));
+      panel.append(makeAssignedDocuments(section));
       return;
     }
     var entries = section.key === "files"
@@ -1001,18 +1005,19 @@
       section.key === "approvals" &&
       Array.isArray(section.steps) &&
       section.steps.length;
-    if (hasSteps || Array.isArray(section.events)) {
+    if (hasSteps) {
+      panel.classList.add("has-workflow-steps");
+      if (entries.length) panel.append(makeGrid(entries));
+      panel.append(makeWorkflowSteps(section.steps));
+      return;
+    }
+    if (Array.isArray(section.events)) {
+      if (!section.events.length) {
+        panel.append(emptyState(section.empty || "No approval decisions yet."));
+        return;
+      }
       panel.classList.add("has-workflow-steps");
       var toolbar = node("div", "doc-workflow-toolbar");
-      toolbar.append(
-        node(
-          "h3",
-          "doc-modal-section-title",
-          section.key === "transfers" || section.title === "Approval History"
-            ? section.title
-            : "Approval Workflow",
-        ),
-      );
       var label = node("label", "doc-workflow-sort-label", "Sort by timestamp");
       var sort = node("select", "form-select form-select-sm doc-workflow-sort");
       sort.setAttribute(
@@ -1033,36 +1038,20 @@
       label.append(sort);
       toolbar.append(label);
       panel.append(toolbar);
-      var metadata = entries.filter(function (entry) {
-        return entry[0] !== "Steps";
-      });
-      if (hasSteps && metadata.length) panel.append(makeGrid(metadata));
       var result = node("div", "doc-workflow-results");
       result.setAttribute("aria-live", "polite");
       function update() {
-        result.replaceChildren(
-          hasSteps
-            ? makeWorkflowSteps(section.steps, sort.value)
-            : section.events.length
-              ? makeDecisionTimeline(
-                  section.events,
-                  sort.value,
-                  section.key === "transfers",
-                )
-              : emptyState(section.empty || "No approval decisions yet."),
-        );
+        result.replaceChildren(makeDecisionTimeline(section.events, sort.value, section.key === "transfers"));
       }
-      sort.disabled = hasSteps
-        ? !section.steps.some(function (step) {
-            return step && Array.isArray(step.history) && step.history.length;
-          })
-        : !section.events.length;
+      toolbar.hidden = section.events.length < 2;
       sort.addEventListener("change", update);
       update();
       panel.append(result);
       return;
     }
-    panel.append(sectionTitle(section));
+    // The tab already labels its panel. Keep only additional context here.
+    if (section.description && entries.length)
+      panel.append(node("p", "doc-modal-section-subtitle", section.description));
     if (!entries.length) {
       panel.append(emptyState(section.empty));
     } else if (section.key === "files") {
@@ -1143,7 +1132,7 @@
       });
       container.append(totals);
     } else {
-      renderOverview(overview, data.domain);
+      renderOverview(overview, data.domain, data.header || {});
     }
 
     // Each tab is one separately scoped concern. Overview is NEVER a tab.

@@ -1424,7 +1424,7 @@
     {
       "id": "notifications-and-audit",
       "title": "Follow reminders and review past actions",
-      "summary": "Use notices to find work needing attention. Authorized reviewers can trace recorded actions in the audit trail.",
+      "summary": "Use notices to find work needing attention. Authorized reviewers can trace recorded actions in Activity Logs.",
       "steps": [
         {
           "actor": "Staff member",
@@ -1444,15 +1444,15 @@
         },
         {
           "actor": "Auditor",
-          "text": "Open Internal Audit Trail. Search or filter to find the action."
+          "text": "Open Activity Logs. Search or filter to find the action."
         },
         {
           "actor": "Auditor",
-          "text": "Open View Details. Check who acted, when it happened and the result."
+          "text": "Select View. Check the user, IP address and result. Compare changed fields under Changes."
         }
       ],
       "notes": [
-        "Approval Process Timeline and request history explain request decisions. Internal Audit Trail records wider system actions.",
+        "Approval Process Timeline and request history explain request decisions. Activity Logs record wider system actions.",
         "Reminders do not approve, dispatch, accept or dispose of documents; the responsible person still confirms the action.",
         "Counts and alerts reflect the signed-in account's allowed work. Dates and times use Asia/Manila."
       ]

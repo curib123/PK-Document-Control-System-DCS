@@ -119,8 +119,7 @@ foreach ($rows as $row) {
   $decisionEvents = [];
   foreach ($entries as $event) {
     $decisionEvents[] = [
-      'step_label' => $stepLabels[(int) ($event['step_id'] ?? 0)] ??
-        ucwords(str_replace('_', ' ', $event['action'])),
+      'step_label' => $stepLabels[(int) ($event['step_id'] ?? 0)] ?? '',
       'action' => $event['action'],
       'user_name' => $event['user_name'],
       'position_title' => $event['position_title'] ?? '',
@@ -129,35 +128,14 @@ foreach ($rows as $row) {
       'locked' => $lockedByEvent($event)
     ];
   }
-  $historyByStep = [];
-  foreach ($entries as $event)
-    if (!empty($event['step_id'])) {
-      $historyByStep[(int) $event['step_id']][] = [
-        'action' => $event['action'],
-        'user_name' => $event['user_name'],
-        'position_title' => $event['position_title'] ?? '',
-        'comments' => $event['comments'] ?? '',
-        'created_at' => $event['created_at'],
-        'locked' => $lockedByEvent($event)
-      ];
-    }
-  $historyText = [];
-  foreach ($entries as $h) {
-    $historyText[] = ucfirst($h['action']) . ' — ' . $h['user_name'] . ' — ' . $h['created_at'] .
-      (!empty($h['comments']) ? ' — ' . $h['comments'] : '');
-  }
-  $routeText = [];
+  // The timeline shows the route. Decisions and remarks belong in the activity log.
   $routeSteps = [];
   foreach ($approval_routes[$row['id']] ?? [] as $step) {
     $tile = ['label' => $step['label'], 'approver_label' => $step['approver_label'], 'status' => $step['status']];
     if (!empty($lockStepIds[(int) ($step['step_id'] ?? 0)]))
       // 'locked' once this step's approval has locked the file; otherwise it is the step that will.
       $tile['lock'] = $step['status'] === 'approved' && !empty($row['locked_attachment']) ? 'locked' : 'locks';
-    if (!empty($historyByStep[(int) ($step['step_id'] ?? 0)]))
-      $tile['history'] = $historyByStep[(int) $step['step_id']];
     $routeSteps[] = $tile;
-    $routeText[] = $step['label'] . ' → ' . $step['approver_label'] .
-      ' [' . ucwords(str_replace('_', ' ', $step['status'])) . ']';
   }
   $requestStatus = (string) $row['status'];
   if (!$task && $requestStatus === 'submitted') {
@@ -201,6 +179,21 @@ foreach ($rows as $row) {
     unset($requestOverview['Remarks'], $requestOverview['Subject / Reason']);
     $requestOverview['Subject'] = $payload['subject'] ?? '';
   }
+  // Keep different current and proposed values visible, including a changed title.
+  $titles = [$headerTitle];
+  foreach (['Selected Document', 'Selected External Document', 'Selected Scanned Document', 'Proposed Title'] as $label) {
+    if (!isset($detail[$label])) continue;
+    $value = trim((string) $detail[$label]);
+    if (in_array($value, $titles, TRUE)) unset($detail[$label]);
+    else $titles[] = $value;
+  }
+  if (isset($detail['Document Number']) && $detail['Document Number'] === ($detail['Proposed Document Number'] ?? NULL))
+    unset($detail['Proposed Document Number']);
+  foreach (['Subject', 'Subject / Reason', 'Remarks'] as $label) {
+    $value = trim((string) ($requestOverview[$label] ?? ''));
+    if ($value === '' || in_array($value, $titles, TRUE)) unset($requestOverview[$label]);
+    else $titles[] = $value;
+  }
   $requestSections = [
     ['key' => 'overview', 'title' => 'Request & Ownership', 'fields' => $requestOverview],
     [
@@ -215,17 +208,13 @@ foreach ($rows as $row) {
       'title' => 'Approval Process Timeline',
       'fields' => [
         'Workflow Version' => $row['workflow_version_id'] ? 'Assigned at submission' : 'Awaiting submission',
-        'Steps' => implode("\n", $routeText) ?: 'No steps assigned yet'
-      ],
+      ] + ($routeSteps ? [] : ['Steps' => 'No steps assigned yet']),
       'steps' => $routeSteps
     ],
     [
       'key' => 'audit',
       'title' => 'Workflow Activity Log',
-      'events' => $decisionEvents,
-      'fields' => [
-        'History' => implode("\n", $historyText) ?: 'No approval decisions yet'
-      ]
+      'events' => $decisionEvents
     ]
   ];
   if ($row['type'] === 'disposal')
@@ -299,11 +288,7 @@ foreach ($rows as $row) {
     'domain' => $documentDomain,
     'header' => [
       'title' => $headerTitle,
-      'status' => $requestStatus,
-      'record_version' => $row['version'],
-      'context_label' => 'Requested By',
-      'context_value' => $row['requester_name'],
-      'updated_at' => $row['updated_at']
+      'status' => $requestStatus
     ],
     'sections' => $requestSections
   ];
@@ -488,14 +473,14 @@ $dt_filters = [
   'type' => ['' => 'All Actions'] + $actionLabels
 ];
 $dt_filters['status'] = $task ? [
-  '' => 'All Statuses',
+  '' => 'Status (All)',
   'submitted' => 'Pending Approval',
   'handoffs' => 'Outstanding Handoffs',
   'for_transfer' => 'For Transfer',
   'in_transit' => 'In Transit'
 ] :
   [
-    '' => 'All Statuses',
+    '' => 'Status (All)',
     'draft' => 'Draft',
     'submitted' => 'In Progress',
     'completed' => 'Completed',

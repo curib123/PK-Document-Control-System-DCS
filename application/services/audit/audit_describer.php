@@ -12,8 +12,11 @@ final class Audit_describer
         'area' => 'areas', 'specific' => 'specific areas', 'location' => 'locations',
         'subsidiary' => 'subsidiaries', 'asset' => 'assets', 'users' => 'user accounts',
         'roles' => 'roles and permissions', 'workflows' => 'approval workflows',
-        'backups' => 'backups', 'audit' => 'the audit trail',
-        'document-assignments' => 'document assignments',
+        'backups' => 'backups', 'admin/audit' => 'Activity Logs', 'audit' => 'Activity Logs',
+        'document-assignments' => 'document assignments', 'system-information' => 'System Information',
+        'admin/system-information' => 'managing System Information',
+        'admin/system-information/organization' => 'managing the organizational chart',
+        'user-guide' => 'User Guide', 'dfd' => 'Data Flow Diagram', 'contact' => 'Contact Us', 'about' => 'About Us',
         'user-assigned-documents' => 'documents assigned to the user'
     ];
     private const DECISIONS = ['approved' => 'approved', 'rejected' => 'rejected', 'returned' => 'returned for correction'];
@@ -27,7 +30,7 @@ final class Audit_describer
         $body = self::sentence($action, $meta, $input);
         if ($failed && strpos($body, 'PERMANENTLY DELETED') === 0)
             $body = 'tried to permanently delete' . substr($body, strlen('PERMANENTLY DELETED'));
-        $text = $who . ' ' . $body . '.';
+        $text = ($who === '' ? ucfirst($body) : $who . ' ' . $body) . '.';
         if ($failed && $action !== 'auth/login')
             $text .= ' This did NOT go through' . (!empty($meta['reason']) ? ': ' . rtrim((string) $meta['reason'], '.') : ' (it was refused or had an error)') . '.';
         if ($failed && $action === 'auth/login')
@@ -37,7 +40,7 @@ final class Audit_describer
 
     private static function area(string $slug): string
     {
-        return self::AREAS[$slug] ?? str_replace('-', ' ', $slug);
+        return self::AREAS[$slug] ?? self::AREAS[basename($slug)] ?? str_replace('-', ' ', $slug);
     }
 
     private static function sentence(string $a, array $m, array $in): string
@@ -46,6 +49,10 @@ final class Audit_describer
         if ($a === 'auth/login') return 'signed in to the system';
         if ($a === 'auth/logout') return 'signed out of the system';
         if ($a === 'change-password') return 'changed an account password';
+        if (preg_match('#^(?:admin/)?system-information/([a-z-]+)/save$#', $a, $x))
+            return 'updated ' . self::area($x[1]) . ' in System Information';
+        if (preg_match('#^system-information/([a-z-]+)/pdf$#', $a, $x))
+            return 'opened the ' . self::area($x[1]) . ' PDF';
         if (strpos($a, 'view/') === 0) return 'opened the page for ' . self::area(substr($a, 5) ?: 'home');
         if (preg_match('#^documents/(\w+)/hard-delete$#', $a, $x))
             return 'PERMANENTLY DELETED a disposed ' . $x[1] . ' document' . $title .
@@ -62,6 +69,10 @@ final class Audit_describer
         if (preg_match('#^places/([\w-]+)/save$#', $a, $x)) return 'added or changed an item in ' . self::area($x[1]);
         if (preg_match('#^places/([\w-]+)/deactivate$#', $a, $x)) return 'deactivated an item in ' . self::area($x[1]);
         $map = [
+            'admin/system-information/organization/add' => 'added an organizational member',
+            'admin/system-information/organization/edit' => 'edited an organizational member',
+            'admin/system-information/organization/move' => 'moved a member in the organizational chart',
+            'admin/system-information/organization/remove' => 'removed an organizational member',
             'files/preview' => 'previewed a document file', 'files/preview-content' => 'previewed a document file',
             'files/review' => 'viewed a file attached to a request',
             'files/review-content' => 'opened a request file in an office app',
@@ -82,7 +93,8 @@ final class Audit_describer
             'admin/backups/cleanup' => 'cleaned up old backups',
             'admin/backups/restore' => 'RESTORED the system from a backup (replaces current data)',
             'admin/document-assignments/location' => 'assigned documents of a location to a user',
-            'hardcopy_location_bulk_assigned' => 'assigned all documents of a location to a user'
+            'hardcopy_location_bulk_assigned' => 'assigned all documents of a location to a user',
+            'softcopy_category_bulk_assigned' => 'assigned documents in a category and its subcategories to a user'
         ];
         return $map[$a] ?? 'performed the action "' . $a . '"';
     }

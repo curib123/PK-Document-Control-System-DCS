@@ -56,7 +56,7 @@ $dt_total = $total;
 $dt_sort = $table['sort'];
 $dt_dir = strtolower($table['dir']);
 $dt_sortable = ['name', 'active'];
-$dt_filters = ['status' => ['' => 'All Statuses', '1' => 'Active', '0' => 'Inactive']];
+$dt_filters = ['status' => ['' => 'Status (All)', '1' => 'Active', '0' => 'Inactive']];
 $dt_filter_values = ['status' => $dt_filter];
 $dt_badges = ['active'];
 $dt_create = $canRole('add') ? 'Add Role' : '';

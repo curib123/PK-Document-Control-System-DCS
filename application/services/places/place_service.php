@@ -11,6 +11,10 @@ class Place_service
 
     public function save($c, $post, $actorId)
     {
+        if ($c['slug'] === 'specific' && !filter_var($post['area_id'] ?? NULL, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1]
+        ]))
+            throw new DomainException('Choose an area by name.');
         $id = (int) ($post['id'] ?? 0);
         $data = [];
         foreach ($c['fields'] as $field) {
@@ -28,8 +32,6 @@ class Place_service
             if (isset($data[$key]) && mb_strlen((string) $data[$key]) > 150)
                 throw new DomainException('Value is too long.');
         }
-        if ($c['slug'] === 'specific' && !$data['area_id'])
-            throw new DomainException('Choose an area.');
         $specificIds = [];
         if ($c['slug'] === 'asset') {
             // One Asset Number can belong to many Specifics.

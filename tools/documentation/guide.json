@@ -822,19 +822,19 @@
     },
     {
       "id": "audit",
-      "title": "Review the audit trail",
+      "title": "Review Activity Logs",
       "audience": "Administrator, Internal Auditor, or authorized reviewer",
       "steps": [
-        "Open Internal Audit Trail.",
-        "Search by user ID, action, subject, recorded time or outcome. Search does not match displayed user names.",
+        "Open Activity Logs.",
+        "Search by IP address, user ID, action, subject, recorded time or outcome. Search does not match displayed user names.",
         "Choose All Results, Success or Failed. Set date filters and adjust the order or page controls.",
-        "Select View. Check Recorded At, User, Action, Subject, Result and Details.",
+        "Select View. Check the user, IP address and result. Open Changes to compare the old and new values when available.",
         "Compare the event with the document details or the request Workflow Activity Log."
       ],
       "result": "You can trace recorded actions within your audit access.",
       "notes": [
         "Success and Failed help you tell completed actions from unsuccessful attempts.",
-        "The audit trail is for review. Correct records on their management pages."
+        "Activity Logs are for review. Correct records on their management pages."
       ]
     },
     {

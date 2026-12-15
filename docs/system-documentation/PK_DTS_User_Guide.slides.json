@@ -6398,7 +6398,7 @@
       ]
     },
     {
-      "title": "Inspect the Internal Audit Trail",
+      "title": "Inspect Activity Logs",
       "chapter": "SYSTEM MODULES",
       "screenshot": "audit.png",
       "crop": [

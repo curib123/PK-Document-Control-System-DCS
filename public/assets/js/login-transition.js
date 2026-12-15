@@ -21,6 +21,11 @@
     if (gated) root.setAttribute("data-login-presented", "");
     root.removeAttribute("data-login-transition");
     root.removeAttribute("data-login-stage");
+    // The sign-in animation is complete. Ordinary destination pages do not
+    // opt into cross-document transitions. Sign-out enables its own transition.
+    const navigation = document.createElement("style");
+    navigation.textContent = "@view-transition { navigation: none; }";
+    document.head.append(navigation);
     if (app && gated) {
       app.inert = originalInert;
       if (originalBusy === null) app.removeAttribute("aria-busy");

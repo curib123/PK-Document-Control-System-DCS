@@ -235,7 +235,7 @@ Locked Files** permission (the Administrator has it; it can be granted to other
 roles such as Document Control Officer). Locked files cannot be replaced or deleted.
 The Approval Process Timeline and Workflow Activity Log mark the approval that
 locked the file with a **Locked** badge. The lock and approver are
-recorded in the audit trail. The initial document workflow defaults designate
+recorded in Activity Logs. The initial document workflow defaults designate
 the configured Plant Manager step.
 
 For installations with earlier requests, the
@@ -325,6 +325,66 @@ hardcopy disposal requests clear Location and revoke grants. Disposed status
 restricts document use. External disposal keeps stored files and revision
 records, but prevents normal download.
 
+## System Information
+
+Expand **System Information** in the sidebar to choose a read-only page.
+All signed-in users have access.
+
+- **Contact Us** shows the published phone number, email, address and office hours.
+- **About Us** describes the organization and its reporting structure.
+- **User Guide** opens the current guide in a PDF viewer.
+- **DFD (Data Flow Diagram)** opens the current diagram in its own viewer.
+
+On either PDF page, use **Fullscreen** for a larger view. Choose **Close** to
+return to the page.
+
+### Publish or change information
+
+Only administrators can open **System Administration → Manage System Information**.
+Choose **Edit** for Contact Us or **Edit info** for About Us. Existing organizational
+structure text appears as optional notes above the chart. Choose **Upload PDF**
+for an unencrypted guide or diagram up to 15 MB. **Manage** lets you replace or
+remove an existing PDF. Each section saves independently. Use **View** to check
+the published page.
+
+### Explore the organizational chart
+
+Open **System Information → About Us → Organizational Structure**. Select a
+member to see their position, department, manager and direct reports. Search by
+name, job or department. Press Enter to move through matches. The number under
+a manager shows the direct report count. Select it to hide or show that branch.
+
+Drag the background to pan. Use **+**, **−**, the mouse wheel or a pinch to
+zoom. **Fit** brings the whole chart into view. The last toolbar button opens
+fullscreen. Use that button again or press Escape to leave fullscreen.
+
+### Manage members and reporting lines
+
+In **System Administration → Manage System Information**, choose **Edit chart**
+beside **About Us**. Only administrators can change the chart.
+
+1. Choose **Add member** or select a member to edit. Enter their full name, job
+   position and department. You can select a suggested department or type a new one.
+2. Choose **Reports to** and **Display order**. **Top level** is for someone
+   without a manager. The editor excludes the member and their own branch from
+   manager choices.
+3. Optionally choose a JPG, PNG or WebP photo up to 10 MB. Check the square
+   preview before saving. The system stores a 320 × 320 thumbnail and uses
+   initials when a photo is missing or unavailable.
+4. Save to publish the change. Open About Us pages check for updates every 12
+   seconds while visible. If another administrator saved first, close the
+   editor, review the updated chart and reapply your change.
+
+Drag a card onto another card's center to report to that person. Drop on the
+left or right edge to place the member before or after a peer. Drop on
+**Move to top level** to clear the manager. A valid drop saves immediately
+and moves the entire branch together.
+
+To remove a member, select their card and choose **Remove**. Review the
+confirmation. Direct reports move up one level in their current order and keep
+their teams. Removing a member leaves login accounts and approval routing
+unchanged. **Activity Logs** records chart changes and the administrator's IP.
+
 ## Maintain the system
 
 Use these areas only when your account has the required permission.
@@ -335,7 +395,7 @@ Use these areas only when your account has the required permission.
 | **User Management** | Set account details, Primary role, Assigned roles and leader. Share temporary passwords securely. New or reset users replace them at sign-in. You cannot deactivate yourself or remove the last active Administrator. |
 | **Roles & Permissions** | Set allowed actions. Administrator access is fixed. Resolve account and workflow dependencies before deactivating or removing a role. |
 | **Workflow Builder** | Choose **Step Actions > Create Next Draft**, or **Start First Draft**. Arrange 1-30 steps and select approvers. For Softcopy or External workflows, optionally select one configured step as the document-locking approver. Then choose **Validate & Publish**. Future submissions use the new default. |
-| **Internal Audit Trail** | Search actions and filter by date or **All Results**, **Success** and **Failed**. Compare the user, time and action with the document or request history. |
+| **Activity Logs** | Search by user ID, action or IP address. Filter by date and result. Select **View** and open **Changes** to compare the old and new values for recorded edits. Older entries may lack an IP address or a comparison. |
 | **Notifications** | Open the bell or task notice to reach the work. Acknowledging one notice does not complete the task or mark every notice as read. |
 
 ## Back up or restore records

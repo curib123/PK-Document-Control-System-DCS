@@ -1,3 +1,26 @@
+#viewModal .activity-changes {
+  width: 100%;
+  table-layout: fixed;
+  font-size: .85rem;
+}
+#viewModal .activity-changes :is(th, td) {
+  border-bottom: 1px solid var(--ui-line);
+  padding: .65rem .5rem;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+  white-space: pre-wrap;
+}
+#viewModal .activity-changes thead th:first-child { width: 27%; }
+#viewModal .activity-changes th[scope="rowgroup"] {
+  background: var(--ui-brand-50);
+  color: var(--ui-brand-700);
+  font-weight: 600;
+}
+#viewModal .activity-changes td:last-child { font-weight: 600; }
+@media (max-width: 575px) {
+  #viewModal .activity-changes :is(th, td) { padding: .5rem .25rem; font-size: .78rem; }
+}
+
 /* User assignment browsing stays inside the shared read-only View surface. */
 #viewModal .doc-assignment-loading {
   padding: 32px;
@@ -631,18 +654,8 @@
   outline: 2px solid var(--ui-brand-300);
   outline-offset: 5px;
 }
-#viewModal.is-document-view .doc-modal-section-heading {
-  margin-bottom: 22px;
-}
-#viewModal.is-document-view .doc-modal-section-title {
-  margin: 0;
-  color: var(--ui-ink-900);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
 #viewModal.is-document-view .doc-modal-section-subtitle {
-  margin: 6px 0 0;
+  margin: 0 0 14px;
   color: var(--ui-ink-600);
   font-size: 12px;
   line-height: 1.6;
@@ -790,11 +803,6 @@
   margin-bottom: 12px;
   color: var(--ui-ink-400);
   font-size: 22px;
-}
-#viewModal.is-document-view .doc-modal-empty-heading {
-  color: var(--ui-ink-700);
-  font-size: 13px;
-  font-weight: 600;
 }
 #viewModal.is-document-view .doc-modal-empty-message {
   margin: 8px 0 0;
@@ -1042,17 +1050,6 @@
   font-size: 12px;
   line-height: 1.6;
   overflow-wrap: anywhere;
-}
-#viewModal.is-document-view .doc-workflow-history {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--ui-line);
-}
-#viewModal.is-document-view .doc-workflow-history-title {
-  margin: 0 0 14px;
-  color: var(--ui-ink-600);
-  font-size: 11px;
-  font-weight: 700;
 }
 #viewModal.is-document-view .doc-workflow-day + .doc-workflow-day {
   margin-top: 24px;
@@ -1311,7 +1308,6 @@
   font-size: 20px; font-weight: 750; line-height: 1.15; color: var(--ui-ink-950);
 }
 #viewModal.is-assignment-view .doc-assignment-stat-label { font-size: 11px; color: var(--ui-ink-500); }
-#viewModal.is-assignment-view .doc-modal-section-heading { margin: 0 0 10px; }
 #viewModal.is-assignment-view .doc-assignment-toolbar { gap: 8px; }
 #viewModal.is-assignment-view .doc-assignment-results { margin-top: 10px; }
 #viewModal.is-assignment-view .doc-assignment-item { min-height: 64px; padding: 11px 12px; }

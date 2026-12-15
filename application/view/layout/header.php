@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/vendor/fontawesome.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/vendor/poppins.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/colors.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/app.css?v=' . filemtime(FCPATH . 'assets/css/app.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/document-view.css?v=' . filemtime(FCPATH . 'assets/css/document-view.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/unified-ux.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/roles-permission.css') ?>">
@@ -28,6 +28,12 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/pwa.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/theme.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/document-header.css?v=' . filemtime(FCPATH . 'assets/css/document-header.css')) ?>">
+    <?php if (strtolower($this->router->fetch_class()) === 'system_information'): ?>
+        <link rel="stylesheet" href="<?= base_url('assets/css/system-information.css?v=' . filemtime(FCPATH . 'assets/css/system-information.css')) ?>">
+        <?php if (isset($org_chart)): ?>
+            <link rel="stylesheet" href="<?= base_url('assets/css/organization-chart.css?v=' . filemtime(FCPATH . 'assets/css/organization-chart.css')) ?>">
+        <?php endif; ?>
+    <?php endif; ?>
     <?php if (!empty($login_transition)): ?>
         <link rel="preload" as="image" href="<?= base_url('assets/images/peanut-kisses.png') ?>">
         <link rel="stylesheet" href="<?= base_url('assets/css/login-transition.css') ?>">
@@ -51,7 +57,7 @@
                 }
             </style>
         </noscript>
-        <script src="<?= base_url('assets/js/login-transition.js') ?>"></script>
+        <script src="<?= base_url('assets/js/login-transition.js?v=' . filemtime(FCPATH . 'assets/js/login-transition.js')) ?>"></script>
     <?php endif; ?>
 </head>
 

@@ -9,7 +9,7 @@ class Audit extends MY_Controller
         require_once APPPATH . 'services/audit/audit_service.php';
         $table = $this->table_state('timestamp');
         if (!in_array($table['status'], ['', 'success', 'failed'], TRUE))
-            show_error('Choose a valid audit status.', 400);
+            show_error('Choose a valid activity result.', 400);
         $table['sort'] = 'timestamp';
         if ($this->input->get('dir') === NULL)
             $table['dir'] = 'DESC';
@@ -19,9 +19,9 @@ class Audit extends MY_Controller
         $names = $ids ? array_column($this->db->select('id,CONCAT_WS(" ",first_name,last_name) AS name', FALSE)
             ->from('users')->where_in('id', $ids)->get()->result_array(), 'name', 'id') : [];
         foreach ($result['rows'] as &$row)
-            $row['actor_name'] = $names[$row['actor_id']] ?? 'User #' . $row['actor_id'];
+            $row['actor_name'] = $names[$row['actor_id']] ?? ($row['actor_id'] ? 'User #' . $row['actor_id'] : 'Unauthenticated');
         unset($row);
-        $this->render('Audit Trail', 'pages/administration/audit', [
+        $this->render('Activity Logs', 'pages/administration/audit', [
             'rows' => $result['rows'],
             'total' => $result['total'],
             'table' => $table,

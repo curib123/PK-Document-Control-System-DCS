@@ -10,7 +10,9 @@ class Audit_context
     private $targets = [];
     private $before;
     private $truncated = FALSE;
-    private const FIELDS = ['id','title','description','name','username','asset_number','folder_name','version','status','active',
+    public const FIELDS = ['id','title','description','name','username','asset_number','folder_name','version','status','active',
+        'reference','category_type','code_pattern','subsidiary_id','revision_level','stage','locked_by','locked_at','scan_due_date',
+        'signatory_title','signatory_full_name','signatory_position','sort_order','published_at','decision','acted_at',
         'holder_id','area_id','specific_id','asset_id','location_id','category_id','parent_id',
         'role_id','leader_id','position_title','document_id','softcopy_id','hardcopy_id','user_id',
         'recipient_id','current_holder_id','destination','recipient_status','transferred_by','accepted_by',
@@ -23,6 +25,11 @@ class Audit_context
         'first_name','middle_name','last_name','require_password_change','domain','original_name','extension','mime_type','size','fingerprint',
         'allocated_by','allocated_at','approved_by','approved_at','rejected_by','rejected_at','rejection_reason','uploaded_by','created_by','source_request_id',
         'granted_by','granted_at','revoked_by','disposal_action','disposed_by','disposed_at'];
+    public const PROPOSAL = ['subject','remarks','title','description','document_number','external_document_number',
+        'generated_document_number','generated_series_number','category_id','external_category_id','scanned_category_id',
+        'parent_id','subsidiary_id','recipient_id','destination_location_id','destination_area_id','destination_asset_id',
+        'destination_specific_id','effective_date','page_number','expires_at','revision_level','retention_start_date',
+        'retention_end_date','disposal_reason','disposal_other','date_received','date_released','creation_reason'];
 
     public function __construct($db, string $route, array $post)
     {
@@ -35,16 +42,15 @@ class Audit_context
         $id = (int) ($post['id'] ?? 0);
         $table = NULL;
         if ($route === 'change-password') $table = 'users';
-        if (($parts[0] ?? '') === 'documents') $table = ($parts[1] ?? '') === 'hardcopy'
-            ? 'hardcopy_documents'
-            : (($parts[1] ?? '') === 'external' ? 'external_documents' : 'softcopy_documents');
+        if ($parts[0] === 'documents' && in_array($parts[1] ?? '', ['hardcopy','softcopy','external','scanned'], TRUE))
+            $table = $parts[1] . '_documents';
         if (in_array($parts[0] ?? '', ['my-requests','my-tasks'], TRUE))
             $table = in_array($parts[2] ?? '', ['accept','dispatch'], TRUE) ? 'transfers' : 'requests';
         if (($parts[0] ?? '') === 'places') $table = ['area'=>'areas','specific'=>'specifics','asset'=>'assets','location'=>'locations','softcopy-categories'=>'categories','external-categories'=>'external_categories','scanned-categories'=>'scanned_categories'][$parts[1] ?? ''] ?? NULL;
         if (($parts[0] ?? '') === 'admin') $table = ['users'=>'users','roles'=>'roles','workflows'=>'workflow_versions'][$parts[1] ?? ''] ?? NULL;
         if ($table && $id) $this->add($table, $id);
-        if (($parts[0] ?? '') === 'documents' && ($parts[1] ?? '') === 'external' && !empty($post['external_document_id']))
-            $this->add('external_documents', (int) $post['external_document_id']);
+        foreach (['external_document_id'=>'external_documents','scanned_document_id'=>'scanned_documents'] as $key=>$target)
+            if (!empty($post[$key])) $this->add($target, (int) $post[$key]);
         foreach (['hardcopy_id'=>'hardcopy_documents','softcopy_id'=>'softcopy_documents','document_id'=>'softcopy_documents','request_id'=>'requests','workflow_id'=>'workflows','version_id'=>'workflow_versions','step_id'=>'workflow_steps'] as $key=>$target)
             if (!empty($post[$key])) $this->add($target, (int) $post[$key]);
         $this->before = $this->snapshot();
@@ -61,7 +67,8 @@ class Audit_context
         $this->db->where_in($key, array_values($ids));
         if ($bounded) $this->db->limit(2001);
         $query = $this->db->get($table);
-        $rows = $query ? $query->result_array() : [];
+        if (!$query) throw new RuntimeException('Unable to read activity data for ' . $table);
+        $rows = $query->result_array();
         if ($bounded && count($rows) === 2001) $this->truncated = TRUE;
         return $rows;
     }
@@ -94,6 +101,11 @@ class Audit_context
                 if ($table === 'transfers' && !empty($row['request_id'])) $this->add('requests',(int)$row['request_id']);
                 if ($table === 'requests') {
                     $payload = json_decode((string)($row['payload'] ?? ''), TRUE);
+                    if (!is_array($payload)) continue;
+                    $proposal = array_filter(array_intersect_key($payload, array_flip(self::PROPOSAL)), 'is_scalar');
+                    if ($proposal) $out['request_details:' . $row['id']] = $proposal;
+                    foreach (['scanned_document_id'=>'scanned_documents','external_document_id'=>'external_documents'] as $key=>$target)
+                        if (!empty($payload[$key])) $this->add($target,(int)$payload[$key]);
                     foreach (['controlled_file_id','revision_file_id'] as $key)
                         if (!empty($payload[$key])) $this->add('files',(int)$payload[$key]);
                 }
@@ -104,8 +116,10 @@ class Audit_context
                 $out[$table . ':' . $row['id']] = array_intersect_key($row, array_flip(self::FIELDS));
         $related = [
             ['assignments','softcopy_id',$this->targets['softcopy_documents'] ?? []],
-            ['files','document_id',$this->targets['softcopy_documents'] ?? []],
             ['softcopy_revisions','document_id',$this->targets['softcopy_documents'] ?? []],
+            ['softcopy_signatory_references','softcopy_id',$this->targets['softcopy_documents'] ?? []],
+            ['external_revisions','document_id',$this->targets['external_documents'] ?? []],
+            ['asset_specifics','asset_id',$this->targets['assets'] ?? []],
             ['access_grants','request_id',$this->targets['requests'] ?? []],
             ['workflow_steps','request_id',$this->targets['requests'] ?? []],
             ['scanned_category_allocations','category_id',$this->targets['scanned_categories'] ?? []],
@@ -114,9 +128,22 @@ class Audit_context
             ['user_roles','user_id',$this->targets['users'] ?? []],
             ['role_permissions','role_id',$this->targets['roles'] ?? []]
         ];
-        foreach ($related as [$table,$key,$ids])
-            foreach ($this->rows($table,$key,$ids,FALSE) as $index=>$row)
-                $out[$table . ':' . ($row['id'] ?? ($row[$key] . ':' . $index))] = array_intersect_key($row,array_flip(self::FIELDS));
+        // Compare join rows by their actual keys. Row positions change when a grant is removed.
+        $secondKey = ['user_roles'=>'role_id', 'role_permissions'=>'permission_id',
+            'scanned_category_allocations'=>'user_id', 'asset_specifics'=>'specific_id'];
+        foreach ($related as [$table,$key,$ids]) {
+            foreach ($this->rows($table,$key,$ids,FALSE) as $row) {
+                $identity = $row['id'] ?? ($row[$key] . ':' . $row[$secondKey[$table]]);
+                $out[$table . ':' . $identity] = array_intersect_key($row,array_flip(self::FIELDS));
+            }
+        }
+        foreach (['softcopy','external','scanned'] as $domain) {
+            $ids = $this->targets[$domain . '_documents'] ?? [];
+            if (!$ids) continue;
+            $this->db->where('domain',$domain);
+            foreach ($this->rows('files','document_id',$ids,FALSE) as $row)
+                $out['files:' . $row['id']] = array_intersect_key($row,array_flip(self::FIELDS));
+        }
         foreach (['hardcopy','softcopy'] as $domain) {
             $ids = $this->targets[$domain . '_documents'] ?? [];
             if (!$ids) continue;

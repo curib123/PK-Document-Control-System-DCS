@@ -1,5 +1,6 @@
 
 <?php
+require_once APPPATH . 'services/administration/system_information_service.php';
 
 $visible = function ($module, $action = 'view') use ($permissions) {
     return isset($permissions['*']) || !empty($permissions[$module][$action]);
@@ -25,6 +26,7 @@ foreach (['areas', 'specifics', 'assets', 'locations', 'categories', 'external_c
 $navModule = 'Overview';
 
 foreach ([
+    'system-information/' => 'System Information',
     'documents/'   => 'Document Management',
     'places'       => 'Master Data',
     'my-requests' => 'Requests & Workflow',
@@ -71,6 +73,24 @@ $navPage = end($navParts);
                     Overview
                 </a>
             <?php endif; ?>
+
+            <details class="side-section" <?= $active('system-information/') ? 'open' : '' ?>>
+                <summary class="side-link">
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                    System Information
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </summary>
+                <div class="side-sublinks">
+                    <?php foreach (System_information_service::SECTIONS as $slug => $sectionLabel):
+                        $sectionPath = 'system-information/' . $slug; ?>
+                        <a class="side-link<?= $path === $sectionPath ? ' active' : '' ?>"
+                            <?= $path === $sectionPath ? 'aria-current="page"' : '' ?>
+                            href="<?= site_url($sectionPath) ?>">
+                            <?= html_escape($sectionLabel) ?>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            </details>
 
             <!-- Document Management -->
             <?php if ($visible('hardcopy') || $visible('softcopy') || $visible('external_documents') || $visible('scanned_documents')): ?>
@@ -187,6 +207,7 @@ $navPage = end($navParts);
                 || $visible('roles')
                 || $visible('audit')
                 || $visible('backups')
+                || $visible('*', '*')
             ): ?>
                 <div class="side-heading">System Administration</div>
 
@@ -212,6 +233,17 @@ $navPage = end($navParts);
                     </a>
                 <?php endif; ?>
 
+                <?php if ($visible('*', '*')): ?>
+                    <a
+                        class="side-link<?= $active('admin/system-information') ?>"
+                        <?= $active('admin/system-information') ? 'aria-current="page"' : '' ?>
+                        href="<?= site_url('admin/system-information') ?>"
+                    >
+                        <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                        Manage System Information
+                    </a>
+                <?php endif; ?>
+
                 <?php if ($visible('audit')): ?>
                     <a
                         class="side-link<?= $active('admin/audit') ?>"
@@ -219,7 +251,7 @@ $navPage = end($navParts);
                         href="<?= site_url('admin/audit') ?>"
                     >
                         <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
-                        Internal Audit Trail
+                        Activity Logs
                     </a>
                 <?php endif; ?>
 

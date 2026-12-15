@@ -15,7 +15,7 @@ $labels = [
     'folder_name' => 'Folder',
     'code_pattern' => 'Document No. Code Pattern',
     'category_type' => 'Category Type',
-    'area_name' => 'Area',
+    'area_name' => $cfg['slug'] === 'specific' ? 'Area Name' : 'Area',
     'specific_name' => 'Specific',
     'asset_name' => 'Asset',
     'parent_name' => 'Parent'
@@ -52,7 +52,7 @@ foreach ($rows as $row) {
     if ($cfg['slug'] === 'scanned-categories') $cells += ['title' => $row['name'], 'status' => 'Folder'];
     $display = [];
     foreach ($dt_columns as $field => $label)
-        $display[$label] = $cells[$field];
+        $display[$label] = $field === 'active' ? ($row['active'] ? 'Active' : 'Inactive') : $cells[$field];
     $record = [];
     foreach (array_merge(['id', 'version'], $cfg['fields'], ['active']) as $field) {
         if (array_key_exists($field, $row))
@@ -93,7 +93,7 @@ $dt_filter = $table['status'];
 $dt_page = $table['page'];
 $dt_limit = $table['limit'];
 $dt_total = $total;
-$dt_filters = $cfg['active'] ? ['status' => ['' => 'All Statuses', '1' => 'Active', '0' => 'Inactive']] : [];
+$dt_filters = $cfg['active'] ? ['status' => ['' => 'Status (All)', '1' => 'Active', '0' => 'Inactive']] : [];
 $parentSources = [
     'specific' => 'areas',
     'asset' => 'specifics',
@@ -102,7 +102,7 @@ $parentSources = [
     'external-categories' => 'external_categories'
 ];
 if (isset($parentSources[$cfg['slug']])) {
-    $dt_filters['parent'] = ['' => 'All Parent Folders'];
+    $dt_filters['parent'] = ['' => $parentSources[$cfg['slug']] === 'areas' ? 'All Areas' : 'All Parent Folders'];
     foreach ($options[$parentSources[$cfg['slug']]] as $option)
         $dt_filters['parent'][$option['id']] = $option['name'];
 }
@@ -197,15 +197,22 @@ $this->load->view('reusable_components/reusable_datatable', $dtArgs); ?>
                                         : 'categories'
                                 ];
                                 if (isset($references[$field])):
-                                    $optName = $references[$field]; ?>
+                                    $optName = $references[$field];
+                                    $area = $field === 'area_id';
+                                    $label = $area ? 'Area Name' : ($cfg['slug'] === 'softcopy-categories' ? 'Parent Folder (optional)' : 'Parent Category (optional)'); ?>
                                     <div class="col-md-6">
-                                        <label class="form-label"
-                                            for="f-<?= html_escape($field) ?>"><?= $field === 'parent_id' && $cfg['slug'] === 'softcopy-categories' ? 'Parent Folder (optional)' : html_escape(ucwords(str_replace('_', ' ', $field))) ?></label>
+                                        <label class="form-label" for="f-<?= html_escape($field) ?>"><?= html_escape($label) ?></label>
                                         <select class="form-select" id="f-<?= html_escape($field) ?>"
-                                            name="<?= html_escape($field) ?>" data-searchable autocomplete="off">
-                                            <option value="">No parent (root)</option>
-                                            <?php foreach ($options[$optName] as $option): ?>
-                                                <option value="<?= (int) $option['id'] ?>" <?= $field === 'parent_id' && $cfg['slug'] === 'softcopy-categories' ? 'data-category-parent-kind="' . html_escape($option['category_type'] ?? 'pattern') . '"' : '' ?>><?= html_escape($field === 'parent_id' && $cfg['slug'] === 'softcopy-categories' ? ($option['display_path'] ?? $option['name']) : $option['name']) ?><?= $field === 'parent_id' && $cfg['slug'] === 'softcopy-categories' ? html_escape(($option['category_type'] ?? 'pattern') === 'folder' ? ' (Folder)' : ' (Legacy pattern category)') : '' ?></option>
+                                            name="<?= html_escape($field) ?>" <?= $area ? 'required' : '' ?> data-searchable autocomplete="off">
+                                            <option value=""><?= $area ? 'Choose an area' : 'No parent (root)' ?></option>
+                                            <?php foreach ($options[$optName] as $option):
+                                                $inactive = $area && empty($option['active']);
+                                                $kind = $optName === 'categories' ? ($option['category_type'] ?? 'pattern') : NULL;
+                                                $optionLabel = $option['display_path'] ?? $option['name'];
+                                                if ($kind) $optionLabel .= $kind === 'folder' ? ' (Folder)' : ' (Legacy pattern category)';
+                                                if ($inactive) $optionLabel .= ' (Inactive)'; ?>
+                                                <option value="<?= (int) $option['id'] ?>" <?= $inactive ? 'disabled' : '' ?>
+                                                    <?= $kind ? 'data-category-parent-kind="' . html_escape($kind) . '"' : '' ?>><?= html_escape($optionLabel) ?></option>
                                             <?php endforeach; ?>
                                         </select>
                                     </div>

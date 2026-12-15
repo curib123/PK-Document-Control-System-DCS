@@ -132,17 +132,12 @@ class Document_detail_model extends CI_Model
                     'key' => 'overview',
                     'title' => 'Overview',
                     'description' => 'Document information and ownership',
-                    'fields' => array_merge(
-                        ['Title' => $document['title']],
-                        $domain === 'softcopy' ? ['Document Number' => $document['document_number'] ?? ''] : [],
-                        [
-                        'Document Type' => ucfirst($domain),
-                        'Status' => ucfirst($document['status']),
+                    'fields' => ($domain === 'softcopy' ? ['Document Number' => $document['document_number'] ?? ''] : []) + [
                         'Created By' => $document['creator_name'],
                         'Created' => $document['created_at'],
                         'Modified' => $document['updated_at'],
                         'Record Version' => $document['version']
-                    ])
+                    ]
                 ]
             ];
             if ($domain === 'hardcopy') {
@@ -275,12 +270,7 @@ class Document_detail_model extends CI_Model
                 'domain' => $domain,
                 'header' => [
                     'title' => (string) ($document['title'] ?? ''),
-                    'status' => (string) ($document['status'] ?? ''),
-                    'updated_at' => (string) ($document['updated_at'] ?? ''),
-                    'record_version' => (int) ($document['version'] ?? 0),
-                    'context_label' => $domain === 'hardcopy' ? 'Current holder' : 'Category',
-                    'context_value' => (string) ($domain === 'hardcopy'
-                        ? ($document['holder_name'] ?? '') : ($document['category_name'] ?? ''))
+                    'status' => (string) ($document['status'] ?? '')
                 ],
                 'sections' => $sections
             ];

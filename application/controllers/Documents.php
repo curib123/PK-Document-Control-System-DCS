@@ -236,14 +236,10 @@ class Documents extends MY_Controller
         try {
             $this->require_password_confirmation();
             $service = new Document_service();
-            $title = $service->hard_delete($domain, $id, (int) $this->user['id']);
-            $this->audit_event('documents/' . $domain . '/hard-delete', $domain . '_documents:' . $id,
-                ['title' => $title] + $service->last_hard_delete);
-            $this->notice('Document permanently deleted.');
+            $service->hard_delete($domain, $id, (int) $this->user['id']);
+            $this->notice('Document permanently deleted.', 'success', $service->last_hard_delete, $domain . '_documents:' . $id);
         } catch (Throwable $e) {
-            $this->audit_event('documents/' . $domain . '/hard-delete', $domain . '_documents:' . $id,
-                ['reason' => $e instanceof DomainException ? $e->getMessage() : 'error'], NULL, 'failed');
-            $this->error_notice($e);
+            $this->error_notice($e, $domain . '_documents:' . $id);
         }
         $this->back_to_register($domain);
     }
