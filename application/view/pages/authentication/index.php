@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/vendor/poppins.css') ?>">
 
     <link rel="stylesheet" href="<?= base_url('assets/css/colors.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/app.css?v=' . filemtime(FCPATH . 'assets/css/app.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/motion.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/unified-ux.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/login-transition.css') ?>">
@@ -154,6 +154,13 @@
                     </button>
 
                 </form>
+
+                <section class="login-contact" aria-labelledby="login-contact-heading">
+                    <h3 id="login-contact-heading">Contact Us</h3>
+                    <?php $this->load->view('pages/system_information/contact_details', [
+                        'contact'=>$contact, 'compact'=>TRUE
+                    ]); ?>
+                </section>
 
                 <p class="login-footnote">
                     Account access is managed by your system administrator.

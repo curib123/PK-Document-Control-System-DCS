@@ -53,7 +53,8 @@ $csrfValue = $this->security->get_csrf_hash();
         aria-labelledby="editor-title-<?= $key ?>" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable <?= $pdf ? '' : 'modal-lg' ?>">
             <form class="modal-content" method="post" action="<?= site_url('admin/system-information/' . $key . '/save') ?>"
-                <?= $pdf ? 'enctype="multipart/form-data"' : '' ?> data-confirm="Publish changes to <?= html_escape($label) ?> for all signed-in users?">
+                <?= $pdf ? 'enctype="multipart/form-data"' : '' ?>
+                data-confirm="<?= $key === 'contact' ? 'Publish these contact details on the sign-in page and in System Information?' : 'Publish changes to ' . html_escape($label) . ' for all signed-in users?' ?>">
                 <input type="hidden" name="<?= $csrfName ?>" value="<?= $csrfValue ?>">
                 <input type="hidden" name="confirmed" value="no">
                 <input type="hidden" name="version" value="<?= (int) ($sections[$key]['version'] ?? 0) ?>">
@@ -62,6 +63,9 @@ $csrfValue = $this->security->get_csrf_hash();
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
+                    <?php if ($key === 'contact'): ?>
+                        <p class="form-text mt-0">Anyone who opens the sign-in page can see these contact details.</p>
+                    <?php endif; ?>
                     <?php if ($pdf): ?>
                         <?php if ($content): ?>
                             <p class="text-break">Current file <strong><?= html_escape($content['original_name']) ?></strong></p>

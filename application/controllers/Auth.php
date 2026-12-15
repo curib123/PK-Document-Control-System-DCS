@@ -18,7 +18,16 @@ class Auth extends MY_Controller
             return redirect(!empty($this->user['require_password_change']) ? 'change-password' : 'dashboard');
         $expired = $this->session->flashdata('auth_expired') === TRUE;
         $this->session->unset_userdata('auth_expired');
-        $this->load->view('pages/authentication/index', ['logout_expired' => $expired]);
+        require_once APPPATH . 'services/administration/system_information_service.php';
+        try {
+            $contact = (new System_information_service())->sections('contact')['contact']['content'] ?? [];
+        } catch (Throwable $error) {
+            // Optional contact information must not prevent signing in.
+            log_message('error', 'Could not read the published sign-in contact details.');
+            $contact = [];
+        }
+        $this->output->set_header('Cache-Control: no-store, private');
+        $this->load->view('pages/authentication/index', ['logout_expired'=>$expired, 'contact'=>$contact]);
     }
 
     public function login()
