@@ -623,12 +623,6 @@
         "width": 750,
         "height": 40
       },
-      "submit": {
-        "x": 635.375,
-        "y": 846,
-        "width": 136.625,
-        "height": 40
-      },
       "scannedRequestSubject": {
         "x": 17,
         "y": 232.984375,
@@ -652,22 +646,35 @@
         "y": 542.96875,
         "width": 766,
         "height": 66.796875
+      }
+    }
+  },
+  "scanned_create-bottom": {
+    "file": "scanned_create-bottom.png",
+    "width": 800,
+    "height": 906,
+    "marks": {
+      "submit": {
+        "x": 635.375,
+        "y": 846,
+        "width": 136.625,
+        "height": 40
       },
       "scanRetentionStart": {
         "x": 17,
-        "y": 625.765625,
+        "y": 584.765625,
         "width": 383,
         "height": 89.890625
       },
       "scanRetentionEnd": {
         "x": 400,
-        "y": 625.765625,
+        "y": 584.765625,
         "width": 383,
         "height": 89.890625
       },
       "scanFiles": {
         "x": 17,
-        "y": 731.65625,
+        "y": 690.65625,
         "width": 766,
         "height": 112.984375
       }
@@ -805,37 +812,44 @@
     "marks": {
       "action": {
         "x": 25,
-        "y": -17.203125,
+        "y": 114.796875,
         "width": 750,
         "height": 40
       },
+      "transferSource": {
+        "x": 17,
+        "y": 170.796875,
+        "width": 766,
+        "height": 66.796875
+      }
+    }
+  },
+  "transfer-bottom": {
+    "file": "transfer-bottom.png",
+    "width": 800,
+    "height": 906,
+    "marks": {
       "submit": {
         "x": 635.375,
         "y": 846,
         "width": 136.625,
         "height": 40
       },
-      "transferSource": {
-        "x": 17,
-        "y": 38.796875,
-        "width": 766,
-        "height": 66.796875
-      },
       "transfer-location": {
         "x": 400,
-        "y": 686.359375,
+        "y": 516.359375,
         "width": 383,
         "height": 66.796875
       },
       "transferRecipient": {
         "x": 17,
-        "y": 769.15625,
+        "y": 599.15625,
         "width": 383,
         "height": 66.796875
       },
       "transferSubject": {
         "x": 400,
-        "y": 769.15625,
+        "y": 599.15625,
         "width": 383,
         "height": 66.796875
       }
@@ -1074,7 +1088,7 @@
   },
   "_tests": {
     "softcopy_create": {
-      "reference": "REQ-20261215-52D7D31E30",
+      "reference": "REQ-20261215-C261C781E2",
       "stages": [
         "leader",
         "manager",
@@ -1083,14 +1097,14 @@
       "status": "completed"
     },
     "softcopy_revision_template": {
-      "reference": "REQ-20261215-2DE5248677",
+      "reference": "REQ-20261215-60AD1872D5",
       "stages": [
         "controller"
       ],
       "status": "approved"
     },
     "softcopy_revise": {
-      "reference": "REQ-20261215-90837F3569",
+      "reference": "REQ-20261215-BDA3322D0B",
       "stages": [
         "leader",
         "manager",
@@ -1099,7 +1113,7 @@
       "status": "completed"
     },
     "external_create": {
-      "reference": "REQ-20261215-8E380989F6",
+      "reference": "REQ-20261215-592DD6B779",
       "stages": [
         "leader",
         "manager",
@@ -1108,7 +1122,7 @@
       "status": "completed"
     },
     "external_revise": {
-      "reference": "REQ-20261215-4CEACA28B0",
+      "reference": "REQ-20261215-635EBD0F80",
       "stages": [
         "leader",
         "manager",
@@ -1117,35 +1131,35 @@
       "status": "completed"
     },
     "scanned_category_create": {
-      "reference": "REQ-20261215-4D20802DC6",
+      "reference": "REQ-20261215-2E2A17779D",
       "stages": [
         "controller"
       ],
       "status": "completed"
     },
     "scanned_create": {
-      "reference": "REQ-20261215-35F1521F63",
+      "reference": "REQ-20261215-E568EBC8FC",
       "stages": [
         "controller"
       ],
       "status": "completed"
     },
     "scanned_update": {
-      "reference": "REQ-20261215-A7E003AF7E",
+      "reference": "REQ-20261215-3F5F60363E",
       "stages": [
         "controller"
       ],
       "status": "completed"
     },
     "scanned_delete": {
-      "reference": "REQ-20261215-F7CAE9FCB5",
+      "reference": "REQ-20261215-24634EEB72",
       "stages": [
         "controller"
       ],
       "status": "completed"
     },
     "transfer": {
-      "reference": "REQ-20261215-04F6D93D7F",
+      "reference": "REQ-20261215-EAF016BBCB",
       "stages": [
         "manager",
         "controller",
@@ -1154,7 +1168,7 @@
       "status": "completed"
     },
     "access": {
-      "reference": "REQ-20261215-C0E1938FF3",
+      "reference": "REQ-20261215-C577949B34",
       "stages": [
         "manager",
         "controller",
@@ -1163,7 +1177,7 @@
       "status": "completed"
     },
     "assignment": {
-      "reference": "REQ-20261215-6F66AE0C63",
+      "reference": "REQ-20261215-44A429A12C",
       "stages": [
         "manager",
         "controller",
@@ -1172,7 +1186,7 @@
       "status": "completed"
     },
     "disposal": {
-      "reference": "REQ-20261215-9EBF73EFF0",
+      "reference": "REQ-20261215-B41502AC5A",
       "stages": [
         "manager",
         "controller",

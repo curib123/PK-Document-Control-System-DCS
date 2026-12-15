@@ -2,7 +2,9 @@
 from datetime import date, timedelta
 import json
 from pathlib import Path
+import shutil
 import sys
+from tempfile import TemporaryDirectory
 
 from playwright.sync_api import expect
 
@@ -11,7 +13,7 @@ sys.path.insert(0, str(HERE.parent))
 import capture_guide as guide
 from capture_screenshots import demo_site, sql, insert, PASSWORD, pymupdf
 
-OUT = HERE / 'examples'
+EXAMPLES = HERE / 'examples'
 example = {}
 today = date.today()
 EDIT = '#editModal .modal-content'
@@ -67,6 +69,8 @@ def capture(page, key, region, **targets):
         b = field.bounding_box()
         assert b and b['width'] > 0 and b['height'] > 0, (key, name, sel)
         marks[name] = {**b, 'x': b['x'] - box['x'], 'y': b['y'] - box['y']}
+        assert all(-1 <= marks[name][axis] <= box[dimension] - b[dimension] + 1
+                   for axis, dimension in [('x', 'width'), ('y', 'height')]), (key, name, marks[name])
     example[key] = dict(file=key + '.png', width=box['width'], height=box['height'], marks=marks)
 
 
@@ -74,19 +78,20 @@ def visit(page, route):
     response = page.goto(page.base + route)
     assert response.status == 200, route
     page.wait_for_timeout(300)
-    for _ in range(4):
-        modal = page.locator('.modal.show:is(#appAlertModal,#taskNotificationModal,#retentionNotificationModal)').first
-        if not modal.is_visible():
-            break
-        modal.evaluate('el => bootstrap.Modal.getOrCreateInstance(el).hide()')
-        page.wait_for_timeout(250)
+    page.locator('.modal.show:is(#taskNotificationModal,#retentionNotificationModal)').first.wait_for(state='hidden')
 
 
 def login(browser, base, user):
     page = browser.new_page(viewport={'width': 1600, 'height': 1460}, device_scale_factor=1.5,
                             service_workers='block', reduced_motion='reduce')
     page.base = base
-    page.set_default_timeout(5200)
+    page.set_default_timeout(15000)
+    # A notification can arrive after navigation has settled. Dismiss it when Bootstrap
+    # finishes showing it, without bypassing any form, decision or confirmation.
+    page.add_init_script("""document.addEventListener('shown.bs.modal', e => {
+      if (e.target.matches('#taskNotificationModal,#retentionNotificationModal'))
+        bootstrap.Modal.getInstance(e.target).hide();
+    });""")
     visit(page, 'login')
     page.locator('[name=login]').fill('demo-' + user)
     page.locator('[name=password]').fill(PASSWORD)
@@ -229,7 +234,17 @@ def fill_sample(p, kind):
         marks['recipient'] = '#accessRequestUser'
         if kind == 'access':
             field('accessRequestExpires').fill(plus)
-    capture(p, kind, EDIT, **marks)
+    # Long forms scroll inside the dialog. Show the top and the final fields separately.
+    if kind in ('transfer', 'scanned_create'):
+        picker.evaluate('(el) => el.scrollIntoView({block:"center"})')
+        initial = (['action', 'transferSource'] if kind == 'transfer' else
+                   ['action', 'scannedRequestSubject', 'scanTitle', 'scanDescription', 'scanCategory'])
+        capture(p, kind, EDIT, **{key: marks.pop(key) for key in initial})
+        field_id = '#transferSubject' if kind == 'transfer' else '#scanFiles'
+        form.locator(field_id).evaluate('(el) => el.scrollIntoView({block:"center"})')
+        capture(p, kind + '-bottom', EDIT, **marks)
+    else:
+        capture(p, kind, EDIT, **marks)
     p.locator('#requestFormSubmit').click()
     if kind == 'softcopy_create':
         capture(p, 'send', CONF, confirm='#confirmProceed')
@@ -339,8 +354,7 @@ def check_result(p, kind, rid, ref):
     return state
 
 
-def main():
-    OUT.mkdir(exist_ok=True)
+def run():
     tests = {}
     errors = []
     with demo_site() as (browser, base):
@@ -372,4 +386,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    with TemporaryDirectory(prefix='pk-tutorial-') as work:
+        OUT = Path(work)
+        run()
+        shutil.copytree(OUT, EXAMPLES, dirs_exist_ok=True)
