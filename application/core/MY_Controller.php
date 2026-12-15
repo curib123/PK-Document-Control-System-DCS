@@ -115,29 +115,29 @@ class MY_Controller extends CI_Controller
         return $written;
     }
 
-    protected function error_notice(Throwable $error)
+    protected function error_notice(Throwable $error, ?string $subject = NULL)
     {
         if ($error instanceof DomainException) {
-            $this->notice($error->getMessage(), 'danger');
+            $this->notice($error->getMessage(), 'danger', $subject ? ['reason'=>$error->getMessage()] : [], $subject);
             return;
         }
         log_message('error', get_class($error) . ': ' . $error->getMessage());
-        $this->notice('The action could not be completed. Please try again or contact your administrator.', 'danger');
+        $this->notice('The action could not be completed. Please try again or contact your administrator.', 'danger', [], $subject);
     }
 
-    protected function notice($message, $type = 'success')
+    protected function notice($message, $type = 'success', array $metadata = [], ?string $subject = NULL, ?string $action = NULL)
     {
         // Daily JSON audit is filesystem-only; never insert operational audit
         // events into an additional SQL table.
         if ($this->user && $this->input->method(TRUE) === 'POST') {
-            $metadata = ['result_type' => $type];
+            $metadata['result_type'] = $type;
             try {
                 if ($this->auditContext) $metadata += $this->auditContext->finish();
             } catch (Throwable $error) {
                 $metadata['snapshot_unavailable'] = TRUE;
                 log_message('error', 'Audit result snapshot failed: ' . $error->getMessage());
             }
-            if (!$this->audit_event(trim(uri_string(), '/'), NULL, $metadata, NULL, $type === 'danger' ? 'failed' : 'success')) {
+            if (!$this->audit_event($action ?? trim(uri_string(), '/'), $subject, $metadata, NULL, $type === 'danger' ? 'failed' : 'success')) {
                 $message .= ' Audit logging failed. Contact your administrator.';
                 if ($type === 'success') $type = 'warning';
             }

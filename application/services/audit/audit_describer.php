@@ -82,7 +82,8 @@ final class Audit_describer
             'admin/backups/cleanup' => 'cleaned up old backups',
             'admin/backups/restore' => 'RESTORED the system from a backup (replaces current data)',
             'admin/document-assignments/location' => 'assigned documents of a location to a user',
-            'hardcopy_location_bulk_assigned' => 'assigned all documents of a location to a user'
+            'hardcopy_location_bulk_assigned' => 'assigned all documents of a location to a user',
+            'softcopy_category_bulk_assigned' => 'assigned documents in a category and its subcategories to a user'
         ];
         return $map[$a] ?? 'performed the action "' . $a . '"';
     }

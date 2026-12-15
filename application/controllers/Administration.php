@@ -230,29 +230,12 @@ class Administration extends MY_Controller
             if ($this->db->trans_status() === FALSE || $this->db->trans_commit() === FALSE)
                 throw new DomainException('Location assignment transaction failed.');
 
-            $this->load->library('Audit_file');
-            $written = $this->audit_file->append(
-                (int) $this->user['id'],
-                'hardcopy_location_bulk_assigned',
-                'location:' . $locationId,
-                [
-                    'location_id' => $locationId,
-                    'recipient_id' => $recipientId,
-                    'document_ids' => array_map('intval', array_column($rows, 'id')),
-                    'count' => count($rows)
-                ],
-                'success'
-            );
-            if (!$written) {
-                log_message('error', 'Bulk Location assignment committed without a durable audit entry.');
-                $this->notice(
-                    'Documents were assigned, but audit logging failed. Contact your administrator.',
-                    'warning'
-                );
-            } else {
-                $this->notice(count($rows) . ' Hardcopy documents assigned successfully.');
-            }
-
+            $this->notice(count($rows) . ' Hardcopy documents assigned successfully.', 'success', [
+                'location_id' => $locationId,
+                'recipient_id' => $recipientId,
+                'document_ids' => array_map('intval', array_column($rows, 'id')),
+                'count' => count($rows)
+            ], 'location:' . $locationId, 'hardcopy_location_bulk_assigned');
         } catch (Throwable $e) {
             $this->db->trans_rollback();
             $this->notice($e instanceof DomainException ? $e->getMessage() :
@@ -302,30 +285,12 @@ class Administration extends MY_Controller
                 );
             if ($this->db->trans_status() === FALSE || $this->db->trans_commit() === FALSE)
                 throw new DomainException('Category assignment transaction failed.');
-            $this->load->library('Audit_file');
-            if (
-                !$this->audit_file->append(
-                    (int) $this->user['id'],
-                    'softcopy_category_bulk_assigned',
-                    "category:{$categoryId}",
-                    [
-                        'category_ids' => $categoryIds,
-                        'recipient_id' => $recipientId,
-                        'document_ids' => array_map(
-                            'intval',
-                            array_column($rows, 'id')
-                        ),
-                        'count' => count($rows)
-                    ]
-                )
-            ) {
-                $this->notice('Documents assigned, but audit logging failed. Contact your administrator.', 'warning');
-            } else {
-                $this->notice(sprintf(
-                    '%d softcopy documents assigned, including subcategories.',
-                    count($rows)
-                ));
-            }
+            $this->notice(count($rows) . ' softcopy documents assigned, including subcategories.', 'success', [
+                'category_ids' => $categoryIds,
+                'recipient_id' => $recipientId,
+                'document_ids' => array_map('intval', array_column($rows, 'id')),
+                'count' => count($rows)
+            ], 'category:' . $categoryId, 'softcopy_category_bulk_assigned');
         } catch (Throwable $e) {
             $this->db->trans_rollback();
             $this->error_notice($e);

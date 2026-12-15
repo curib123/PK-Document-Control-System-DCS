@@ -191,14 +191,10 @@ class External_documents extends MY_Controller
             $this->load->model('Document_model');
             require_once APPPATH . 'services/documents/document_service.php';
             $service = new Document_service();
-            $title = $service->hard_delete('external', $id, (int) $this->user['id']);
-            $this->audit_event('documents/external/hard-delete', 'external_documents:' . $id,
-                ['title' => $title] + $service->last_hard_delete);
-            $this->notice('External document permanently deleted.');
+            $service->hard_delete('external', $id, (int) $this->user['id']);
+            $this->notice('External document permanently deleted.', 'success', $service->last_hard_delete, 'external_documents:' . $id);
         } catch (Throwable $error) {
-            $this->audit_event('documents/external/hard-delete', 'external_documents:' . $id,
-                ['reason' => $error instanceof DomainException ? $error->getMessage() : 'error'], NULL, 'failed');
-            $this->error_notice($error);
+            $this->error_notice($error, 'external_documents:' . $id);
         }
         // Stay on the same view (status filter, layout, folder).
         $allowed = ['q', 'page', 'limit', 'sort', 'dir', 'folder', 'layout', 'status', 'owner', 'category', 'period', 'from', 'to'];
