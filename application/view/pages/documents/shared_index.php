@@ -176,7 +176,7 @@ $dt_dir = strtolower($table['dir']);
 $dt_sortable = $cfg['domain'] === 'hardcopy'
     ? ['title', 'sequence_number', 'status'] : ['title', 'document_number', 'status'];
 $dt_date_filters = TRUE;
-$dt_filters = ['status' => ['' => 'All Statuses', 'active' => 'Active', 'disposed' => 'Disposed', 'cancelled' => 'Cancelled']];
+$dt_filters = ['status' => ['' => 'Status (All)', 'active' => 'Active', 'disposed' => 'Disposed', 'cancelled' => 'Cancelled']];
 if ($cfg['domain'] === 'hardcopy')
     $dt_filters['retention'] = [
         '' => 'All Retention',

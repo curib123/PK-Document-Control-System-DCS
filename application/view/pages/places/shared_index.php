@@ -93,7 +93,7 @@ $dt_filter = $table['status'];
 $dt_page = $table['page'];
 $dt_limit = $table['limit'];
 $dt_total = $total;
-$dt_filters = $cfg['active'] ? ['status' => ['' => 'All Statuses', '1' => 'Active', '0' => 'Inactive']] : [];
+$dt_filters = $cfg['active'] ? ['status' => ['' => 'Status (All)', '1' => 'Active', '0' => 'Inactive']] : [];
 $parentSources = [
     'specific' => 'areas',
     'asset' => 'specifics',

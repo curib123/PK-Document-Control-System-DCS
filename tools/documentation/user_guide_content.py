@@ -534,10 +534,10 @@ SECTIONS = [
                       do=['Select **New Request** to start a request.',
                           'Narrow **All Categories** to one kind of request.',
                           'Choose a specific action, such as a revision, under **All Actions**.',
-                          'Change **All Statuses** to Draft, Returned or another status.',
+                          'Change **Status (All)** to Draft, Returned or another status.',
                           'Use **All time** or select a date range.',
                           'Select **View** to follow a request.'],
-                      box=('good', 'The list starts with all categories, actions and statuses. Clear filters to find '
+                      box=('good', 'The list starts with every category, action and status. Clear filters to find '
                                    'a request outside your current selection.')),
              ]),
         dict(id='req-start', title='Start, save and submit a request', who=REQUESTER,
@@ -1058,7 +1058,7 @@ SECTIONS = [
              ],
              box=('good', 'When asking for help, give the document or request reference, what you did, the time and '
                           'the exact message. Never share your password.')),
-        dict(id='statuses', kind='reference', title='Request and document statuses', who='Everyone',
+        dict(id='statuses', kind='reference', title='Request and document status', who='Everyone',
              header=['Status', 'Meaning', 'What you can do'], widths=[200, 400, 288], size=10.5,
              rows=[
                  ['Draft', 'Saved for later. The request has yet to enter approval.', 'Edit, Submit or Cancel'],

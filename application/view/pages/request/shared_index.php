@@ -488,14 +488,14 @@ $dt_filters = [
   'type' => ['' => 'All Actions'] + $actionLabels
 ];
 $dt_filters['status'] = $task ? [
-  '' => 'All Statuses',
+  '' => 'Status (All)',
   'submitted' => 'Pending Approval',
   'handoffs' => 'Outstanding Handoffs',
   'for_transfer' => 'For Transfer',
   'in_transit' => 'In Transit'
 ] :
   [
-    '' => 'All Statuses',
+    '' => 'Status (All)',
     'draft' => 'Draft',
     'submitted' => 'In Progress',
     'completed' => 'Completed',

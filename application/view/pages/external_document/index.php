@@ -145,7 +145,7 @@ $dt_dir = strtolower($table['dir'] ?? 'desc');
 $dt_sortable = ['title', 'document_number', 'subsidiary_name', 'category_name', 'revision_level'];
 $dt_date_filters = TRUE;
 $dt_filters = [
-    'status' => ['all' => 'All Statuses', 'active' => 'Active', 'disposed' => 'Disposed'],
+    'status' => ['all' => 'Status (All)', 'active' => 'Active', 'disposed' => 'Disposed'],
     'category' => ['' => 'All Categories'] + array_column($external_category_options, 'name', 'id')
 ];
 if (!empty($owner_options)) {
