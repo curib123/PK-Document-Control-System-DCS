@@ -35,7 +35,7 @@ when the application is running; you will be asked to sign in if needed.
 | Area | Main tasks |
 | --- | --- |
 | **System Information** | Expand the sidebar menu and open **Contact Us**, **About Us**, **User Guide** or **DFD (Data Flow Diagram)**. Each page is read-only for all signed-in users. |
-| **Manage System Information** | Administrators can publish text and PDFs under **System Administration**. |
+| **Manage System Information** | Administrators can publish text and PDFs under **System Administration**. Choose **Edit chart** beside About Us to manage members, photos and reporting relationships. |
 | **Hardcopy Documents** | Register physical records, track their holder and storage location, and review retention dates. |
 | **Softcopy Documents** | Manage approved electronic files and revisions. Open **View → Document Files** for authorized downloads and file history. |
 | **External Documents** | Manage documents received from outside the organization, using separate categories, revisions and downloads. |
@@ -175,6 +175,14 @@ For installations through December 1, 2026, apply
 [20261215_system_information.sql](database/migrations/20261215_system_information.sql).
 The first updates the existing permission label while retaining grants. The second
 initializes four independent settings without overwriting published content.
+
+For installations without the organizational chart, apply
+[20261215_system_information_tree.sql](database/migrations/20261215_system_information_tree.sql)
+after the System Information settings. It adds an empty `organization_members`
+table. The database backup includes members, reporting order and profile
+thumbnails. Existing About Us structure text remains available as optional
+notes. Chart membership is independent of accounts and approval assignments.
+
 Publish the guide and DFD in **System Administration → Manage System Information**.
 Only accounts with an active **Administrator** role can publish. The guide and
 DFD each accept one PDF up to 15 MB. Both use private document storage and are
@@ -232,6 +240,7 @@ python -m pip install playwright pymupdf
 $env:TEST_MYSQL = 'C:\xampp\mysql\bin\mysql.exe'
 python tools/tests/dashboard_scope_browser.py
 python tools/tests/system_information_browser.py
+python tools/tests/organization_browser.py
 python tools/tests/revision_template_browser.py
 python tools/tests/scanned_browser.py
 python tools/tests/softcopy_manual_number_browser.py

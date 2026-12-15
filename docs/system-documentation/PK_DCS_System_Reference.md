@@ -341,11 +341,49 @@ return to the page.
 ### Publish or change information
 
 Only administrators can open **System Administration → Manage System Information**.
-Choose **Edit** for Contact Us or About Us. In **Organizational structure**, use
-one line per team and indent reporting lines with spaces. Choose **Upload PDF**
+Choose **Edit** for Contact Us or **Edit info** for About Us. Existing organizational
+structure text appears as optional notes above the chart. Choose **Upload PDF**
 for an unencrypted guide or diagram up to 15 MB. **Manage** lets you replace or
 remove an existing PDF. Each section saves independently. Use **View** to check
 the published page.
+
+### Explore the organizational chart
+
+Open **System Information → About Us → Organizational Structure**. Select a
+member to see their position, department, manager and direct reports. Search by
+name, job or department. Press Enter to move through matches. The number under
+a manager shows the direct report count. Select it to hide or show that branch.
+
+Drag the background to pan. Use **+**, **−**, the mouse wheel or a pinch to
+zoom. **Fit** brings the whole chart into view. The last toolbar button opens
+fullscreen. Use that button again or press Escape to leave fullscreen.
+
+### Manage members and reporting lines
+
+In **System Administration → Manage System Information**, choose **Edit chart**
+beside **About Us**. Only administrators can change the chart.
+
+1. Choose **Add member** or select a member to edit. Enter their full name, job
+   position and department. You can select a suggested department or type a new one.
+2. Choose **Reports to** and **Display order**. **Top level** is for someone
+   without a manager. The editor excludes the member and their own branch from
+   manager choices.
+3. Optionally choose a JPG, PNG or WebP photo up to 10 MB. Check the square
+   preview before saving. The system stores a 320 × 320 thumbnail and uses
+   initials when a photo is missing or unavailable.
+4. Save to publish the change. Open About Us pages check for updates every 12
+   seconds while visible. If another administrator saved first, close the
+   editor, review the updated chart and reapply your change.
+
+Drag a card onto another card's center to report to that person. Drop on the
+left or right edge to place the member before or after a peer. Drop on
+**Move to top level** to clear the manager. A valid drop saves immediately
+and moves the entire branch together.
+
+To remove a member, select their card and choose **Remove**. Review the
+confirmation. Direct reports move up one level in their current order and keep
+their teams. Removing a member leaves login accounts and approval routing
+unchanged. **Activity Logs** records chart changes and the administrator's IP.
 
 ## Maintain the system
 
