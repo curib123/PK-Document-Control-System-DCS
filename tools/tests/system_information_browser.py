@@ -38,14 +38,18 @@ def publish(page, section, values=None, upload=None, remove=False):
 
 def check_information(browser, base, admin):
     url = base + 'system-information'
+    manage = base + 'admin/system-information'
     guide_url = url + '/user-guide/pdf'
     guest = browser.new_context(service_workers='block')
-    for path in [url, guide_url]:
+    for path in [url, guide_url, manage]:
         response = guest.request.get(path, max_redirects=0)
         assert response.status in (302, 303, 307) and response.headers['location'] == base + 'login', response.status
     guest.close()
-    admin.locator('#appSidebar a[href$="system-information"]').click()
+    admin.goto(url)
     expect(admin.locator('h1')).to_have_text('System Information')
+    expect(admin.locator('[id^="edit-"]')).to_have_count(0)
+    admin.locator('#appSidebar a[href$="admin/system-information"]').click()
+    expect(admin.locator('h1')).to_have_text('Manage System Information')
     assert admin.request.get(guide_url).status == 404
     publish(admin, 'contact', {'contact_name': 'Records Office', 'email': 'records@example.org',
                                'phone': '555-0110', 'address': 'Main building, ground floor',
@@ -65,12 +69,17 @@ def check_information(browser, base, admin):
     capture(admin, 'system-info-admin')
     print('PASS signed-in publication, contact edits, organization structure and both PDF uploads')
 
+    # Delegating general settings access must not confer publishing rights.
+    sql("""INSERT IGNORE INTO role_permissions (role_id, permission_id)
+           SELECT 5, id FROM permissions WHERE module_key='settings' AND action_key='edit'""")
     staff = signed_in(browser, base, 'staff')
     staff.goto(url)
     expect(staff.locator('.info-fields a[href^="mailto:"]')).to_have_text('records@example.org')
     expect(staff.locator('.system-info')).to_contain_text('555-0111')
     expect(staff.locator('.system-info')).to_contain_text('General Manager')
     expect(staff.locator('.system-info button')).to_have_count(0)
+    expect(staff.locator('#appSidebar a[href$="admin/system-information"]')).to_have_count(0)
+    assert staff.request.get(manage).status == 403
     assert staff.request.get(base + 'admin/audit').status == 403
     for key in ['user-guide', 'dfd']:
         staff.locator(f'a[href$="/{key}/pdf"]').click()
@@ -81,17 +90,20 @@ def check_information(browser, base, admin):
     staff.evaluate('window.scrollTo(0, 0)')
     capture(staff, 'system-info-mobile')
     assert staff.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    post(staff, url + '/contact/save', statuses=(403,), version=3, phone='555-9999')
-    post(staff, url + '/user-guide/save', statuses=(403,), version=2, remove=1)
+    post(staff, url + '/contact/save', statuses=(404,), version=3, phone='555-9999')
+    post(staff, manage + '/contact/save', statuses=(403,), version=3, phone='555-9999')
+    post(staff, manage + '/about/save', statuses=(403,), version=2, overview='Rejected')
+    post(staff, manage + '/user-guide/save', statuses=(403,), version=2, remove=1)
+    post(staff, manage + '/dfd/save', statuses=(403,), version=2, files={'pdf': guide})
     assert staff.request.get(guide_url).body() == guide['buffer']
     print('PASS staff PDF viewing, mobile layout, editor and activity permissions')
 
-    post(admin, url + '/contact/save', version=2, phone='555-0000')
-    post(admin, url + '/contact/save', version=3, email='bad@')
+    post(admin, manage + '/contact/save', version=2, phone='555-0000')
+    post(admin, manage + '/contact/save', version=3, email='bad@')
     assert sql("SELECT version FROM settings WHERE setting_key='system_information.contact'") == '3'
     for bad in [dict(guide, name='wrong.txt'), dict(guide, buffer=b'%PDF-1.4\ninvalid\n%%EOF')]:
-        post(admin, url + '/user-guide/save', version=2, files={'pdf': bad})
-        admin.goto(url)
+        post(admin, manage + '/user-guide/save', version=2, files={'pdf': bad})
+        admin.goto(manage)
         expect(admin.locator('#appAlertMessage')).to_contain_text('PDF')
         admin.locator('#appAlertModal .btn-primary').click()
         assert staff.request.get(guide_url).body() == guide['buffer']

@@ -193,6 +193,7 @@ $navPage = end($navParts);
                 || $visible('roles')
                 || $visible('audit')
                 || $visible('backups')
+                || $visible('*', '*')
             ): ?>
                 <div class="side-heading">System Administration</div>
 
@@ -215,6 +216,17 @@ $navPage = end($navParts);
                     >
                         <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
                         Roles &amp; Permissions
+                    </a>
+                <?php endif; ?>
+
+                <?php if ($visible('*', '*')): ?>
+                    <a
+                        class="side-link<?= $active('admin/system-information') ?>"
+                        <?= $active('admin/system-information') ? 'aria-current="page"' : '' ?>
+                        href="<?= site_url('admin/system-information') ?>"
+                    >
+                        <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                        Manage System Information
                     </a>
                 <?php endif; ?>
 

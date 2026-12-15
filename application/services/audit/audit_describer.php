@@ -14,6 +14,7 @@ final class Audit_describer
         'roles' => 'roles and permissions', 'workflows' => 'approval workflows',
         'backups' => 'backups', 'admin/audit' => 'Activity Logs', 'audit' => 'Activity Logs',
         'document-assignments' => 'document assignments', 'system-information' => 'System Information',
+        'admin/system-information' => 'managing System Information',
         'user-guide' => 'User Guide', 'dfd' => 'Data Flow Diagram', 'contact' => 'Contact Us', 'about' => 'About Us',
         'user-assigned-documents' => 'documents assigned to the user'
     ];
@@ -47,7 +48,7 @@ final class Audit_describer
         if ($a === 'auth/login') return 'signed in to the system';
         if ($a === 'auth/logout') return 'signed out of the system';
         if ($a === 'change-password') return 'changed an account password';
-        if (preg_match('#^system-information/([a-z-]+)/save$#', $a, $x))
+        if (preg_match('#^(?:admin/)?system-information/([a-z-]+)/save$#', $a, $x))
             return 'updated ' . self::area($x[1]) . ' in System Information';
         if (preg_match('#^system-information/([a-z-]+)/pdf$#', $a, $x))
             return 'opened the ' . self::area($x[1]) . ' PDF';

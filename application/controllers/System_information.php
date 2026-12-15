@@ -9,13 +9,22 @@ class System_information extends MY_Controller
         $this->authenticate();
         $this->render('System Information', 'pages/system_information/index', [
             'sections'=>(new System_information_service())->sections(),
-            'can_edit'=>$this->can('settings', 'edit')
+            'can_edit'=>FALSE
+        ]);
+    }
+
+    public function manage()
+    {
+        $this->require_permission('*', '*');
+        $this->render('Manage System Information', 'pages/system_information/index', [
+            'sections'=>(new System_information_service())->sections(),
+            'can_edit'=>TRUE
         ]);
     }
 
     public function save($section = '')
     {
-        $this->require_permission('settings', 'edit');
+        $this->require_permission('*', '*');
         if (!isset(System_information_service::SECTIONS[$section])) { show_404(); return; }
         $this->confirmed();
         try {
@@ -26,7 +35,7 @@ class System_information extends MY_Controller
         } catch (Throwable $error) {
             $this->error_notice($error);
         }
-        redirect('system-information');
+        redirect('admin/system-information');
     }
 
     public function pdf($section = '')

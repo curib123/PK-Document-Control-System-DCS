@@ -6,7 +6,7 @@ $csrfName = $this->security->get_csrf_token_name();
 $csrfValue = $this->security->get_csrf_hash();
 ?>
 <div class="system-info">
-    <h1 class="visually-hidden">System Information</h1>
+    <h1 class="visually-hidden"><?= html_escape($title) ?></h1>
     <?php foreach (['contact'=>'fa-address-book', 'about'=>'fa-building'] as $key=>$icon):
         $content = $sections[$key]['content'] ?? [];
     ?>
@@ -86,7 +86,7 @@ $csrfValue = $this->security->get_csrf_hash();
         <div class="modal fade" id="edit-<?= $key ?>" tabindex="-1" data-bs-backdrop="static"
             aria-labelledby="editor-title-<?= $key ?>" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable <?= $pdf ? '' : 'modal-lg' ?>">
-                <form class="modal-content" method="post" action="<?= site_url('system-information/' . $key . '/save') ?>"
+                <form class="modal-content" method="post" action="<?= site_url('admin/system-information/' . $key . '/save') ?>"
                     <?= $pdf ? 'enctype="multipart/form-data"' : '' ?> data-confirm="Publish changes to <?= html_escape($label) ?> for all signed-in users?">
                     <input type="hidden" name="<?= $csrfName ?>" value="<?= $csrfValue ?>">
                     <input type="hidden" name="confirmed" value="no">
