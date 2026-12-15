@@ -1,16 +1,17 @@
 <?php
 require_once APPPATH . 'services/audit/audit_describer.php';
 $dt_path = 'admin/audit';
-$dt_columns = ['timestamp' => 'Recorded At', 'actor' => 'User', 'summary' => 'What Happened', 'status' => 'Result'];
+$dt_columns = ['timestamp' => 'Recorded At', 'actor' => 'User', 'ip_address' => 'IP Address', 'summary' => 'What Happened', 'status' => 'Result'];
 $dt_rows = [];
 foreach ($rows as $row) {
     $summary = Audit_describer::describe($row, (string) $row['actor_name']);
-    $resultText = $row['status'] === 'success' ? 'Done' : 'Not completed';
+    $address = $row['ip_address'] ?? 'Not recorded';
     $dt_rows[] = [
         'id' => $row['id'],
         'cells' => [
             'timestamp' => $row['timestamp'],
             'actor' => $row['actor_name'],
+            'ip_address' => $address,
             'summary' => $summary,
             'status' => $row['status']
         ],
@@ -24,8 +25,8 @@ foreach ($rows as $row) {
                     'fields' => [
                         'What happened' => $summary,
                         'Who' => $row['actor_name'],
-                        'When' => $row['timestamp'],
-                        'Result' => $resultText
+                        'Recorded At' => $row['timestamp'],
+                        'IP Address' => $address
                     ]
                 ],
                 [
@@ -46,7 +47,7 @@ foreach ($rows as $row) {
 $dt_q = $table['q'];
 $dt_filter = $table['status'];
 $dt_filter_values = ['status' => $table['status'], 'from' => $table['from'], 'to' => $table['to']];
-$dt_filters = ['status' => ['' => 'All Results', 'success' => 'Done', 'failed' => 'Not completed']];
+$dt_filters = ['status' => ['' => 'All Results', 'success' => 'Success', 'failed' => 'Failed']];
 $dt_page = $table['page'];
 $dt_limit = $table['limit'];
 $dt_total = $total;

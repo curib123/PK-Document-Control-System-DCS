@@ -36,10 +36,14 @@ $audit = new Audit_file();
 
 try {
     // 1. First write creates a valid array.
+    $_SERVER['REMOTE_ADDR'] = '192.0.2.10';
+    $_SERVER['HTTP_X_FORWARDED_FOR'] = '192.0.2.91';
     check_audit($audit->append(1, 'auth/login', 'users:1') === TRUE, 'first append succeeds');
     $one = json_decode(file_get_contents($path), TRUE);
     check_audit(is_array($one) && count($one) === 1 && $one[0]['action'] === 'auth/login', 'new file is a valid one-entry array');
 
+    check_audit($one[0]['ip_address'] === '192.0.2.10', 'uses the client address, ignoring untrusted forwarded values');
+    $_SERVER['REMOTE_ADDR'] = '2001:db8::42';
     // 2. Several appends stay valid, ordered, and byte-identical to a full pretty-print.
     $audit->append(2, 'documents/save', 'softcopy:9', ['title' => "Ünï / \"quoted\"\nline", 'nested' => ['a' => [1, 2]]], 'success');
     $audit->append(3, 'files/download', NULL, [], 'bogus-status');
@@ -52,10 +56,15 @@ try {
     // 3. The viewer reads the appended file without warnings.
     $listing = (new Audit_service($dir))->listing(['limit' => 10, 'page' => 1, 'dir' => 'DESC']);
     check_audit($listing['total'] === 3 && $listing['warnings'] === [], 'Audit_service lists appended entries cleanly');
+    $byIp = (new Audit_service($dir))->listing(['q' => '2001:db8::42']);
+    check_audit($byIp['total'] === 2 && $byIp['rows'][0]['ip_address'] === '2001:db8::42', 'IPv6 is displayed and searchable for successes and failures');
 
     // 4. A file in the old writer's format (written whole) is extended in place.
     $legacy = $all;
+    unset($legacy[0]['ip_address']);
     file_put_contents($path, $pretty($legacy));
+    $old = (new Audit_service($dir))->listing(['q' => 'auth/login']);
+    check_audit($old['total'] === 1 && $old['rows'][0]['ip_address'] === NULL, 'older activity has no invented IP address');
     $audit->append(4, 'view/dashboard');
     $after = json_decode(file_get_contents($path), TRUE);
     check_audit(count($after) === 4 && file_get_contents($path) === $pretty($after), 'previously written file is extended in place');
