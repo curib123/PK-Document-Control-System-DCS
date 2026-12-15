@@ -34,7 +34,8 @@ when the application is running; you will be asked to sign in if needed.
 
 | Area | Main tasks |
 | --- | --- |
-| **System Information** | View contact details, organization information and structure, the User Guide and the Data Flow Diagram. Accounts with **Settings → Edit** can update each section. |
+| **System Information** | Expand the sidebar menu and open **Contact Us**, **About Us**, **User Guide** or **DFD (Data Flow Diagram)**. Each page is read-only for all signed-in users. |
+| **Manage System Information** | Administrators can publish text and PDFs under **System Administration**. |
 | **Hardcopy Documents** | Register physical records, track their holder and storage location, and review retention dates. |
 | **Softcopy Documents** | Manage approved electronic files and revisions. Open **View → Document Files** for authorized downloads and file history. |
 | **External Documents** | Manage documents received from outside the organization, using separate categories, revisions and downloads. |
@@ -174,8 +175,10 @@ For installations through December 1, 2026, apply
 [20261215_system_information.sql](database/migrations/20261215_system_information.sql).
 The first updates the existing permission label while retaining grants. The second
 initializes four independent settings without overwriting published content.
-Publish the guide and DFD in **System Information**. Each accepts one PDF up to
-15 MB. Both use private document storage and are included in normal backups.
+Publish the guide and DFD in **System Administration → Manage System Information**.
+Only accounts with an active **Administrator** role can publish. The guide and
+DFD each accept one PDF up to 15 MB. Both use private document storage and are
+included in normal backups.
 The activity viewer uses the existing private daily JSON files. Older records
 without a client address show **Not recorded**.
 

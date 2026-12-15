@@ -327,15 +327,25 @@ records, but prevents normal download.
 
 ## System Information
 
-All signed-in users can open **System Information** from the sidebar. **Contact Us**
-shows the contact details that have been published. **About Us** describes the
-organization and its reporting structure. Choose **View PDF** beside the **User
-Guide** or **DFD (Data Flow Diagram)** to open it. You can zoom, pan and close the viewer.
+Expand **System Information** in the sidebar to choose a read-only page.
+All signed-in users have access.
 
-With **Settings → Edit** permission, choose **Edit** in either text section.
-Indent teams under their managers in **Organizational structure**. Use **Upload PDF**
-to publish a PDF up to 15 MB without password protection. **Manage** lets you
-replace or remove a published PDF. Each section saves separately.
+- **Contact Us** shows the published phone number, email, address and office hours.
+- **About Us** describes the organization and its reporting structure.
+- **User Guide** opens the current guide in a PDF viewer.
+- **DFD (Data Flow Diagram)** opens the current diagram in its own viewer.
+
+On either PDF page, use **Fullscreen** for a larger view. Choose **Close** to
+return to the page.
+
+### Publish or change information
+
+Only administrators can open **System Administration → Manage System Information**.
+Choose **Edit** for Contact Us or About Us. In **Organizational structure**, use
+one line per team and indent reporting lines with spaces. Choose **Upload PDF**
+for an unencrypted guide or diagram up to 15 MB. **Manage** lets you replace or
+remove an existing PDF. Each section saves independently. Use **View** to check
+the published page.
 
 ## Maintain the system
 
