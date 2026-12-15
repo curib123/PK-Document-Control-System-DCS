@@ -997,6 +997,36 @@
     panel.append(table);
   }
 
+  function activityReference(reference) {
+    const button = node("button", "activity-reference");
+    const code = node("span", "", reference);
+    const symbol = node("i", "fa-regular fa-copy");
+    const feedback = node("span", "visually-hidden");
+    symbol.setAttribute("aria-hidden", "true");
+    feedback.setAttribute("role", "status");
+    button.type = "button";
+    button.title = "Copy activity ID";
+    button.setAttribute("aria-label", "Copy activity ID " + reference);
+    button.append(code, symbol, feedback);
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(reference);
+        symbol.className = "fa-solid fa-check";
+        feedback.textContent = "Activity ID copied";
+        setTimeout(() => { symbol.className = "fa-regular fa-copy"; feedback.textContent = ""; }, 1800);
+      } catch {
+        // HTTP office networks may only allow manual copying.
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        feedback.className = "";
+        feedback.textContent = "Selected for copying";
+      }
+    });
+    return button;
+  }
+
   function renderActivity(container, data) {
     const activity = data.activity;
     const section = (key) => data.sections.find((item) => item.key === key);
@@ -1009,14 +1039,20 @@
     container.append(facts);
     const changes = section("changes");
     const links = node("div", "activity-links");
+    links.append(activityReference(activity.reference));
     const target = activity.name || activity.label;
     if (target && (!changes?.records.length || !changes.records.some((row) =>
       row.record === target || row.fields.some((field) => field.new === target || field.old === target)
-    ))) links.append(node("strong", "", target));
+    ))) {
+      const context = node("div", "activity-target");
+      context.append(node("dt", "", "Record"), node("dd", "", target));
+      facts.append(context);
+    }
     for (const [caption, url] of [["User activity", activity.actorUrl], ["Record history", activity.recordUrl]]) {
-      if (!url || !safeLink(url)) continue;
+      const href = url && safeLink(url);
+      if (!href) continue;
       const link = node("a", "", caption);
-      link.href = safeLink(url);
+      link.href = href;
       links.append(link);
     }
     container.append(links);
@@ -1030,7 +1066,7 @@
       heading.append(node("h3", "", "Changes"));
       if (activity.count) heading.append(node("span", "", activity.count + (activity.count === 1 ? " field" : " fields")));
       container.append(heading);
-      renderChanges(container, changes);
+      renderSection(container, changes);
       if (activity.count > 6) {
         const filter = node("input", "form-control form-control-sm");
         filter.type = "search";

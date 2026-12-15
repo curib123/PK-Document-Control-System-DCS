@@ -117,7 +117,7 @@ $descending = $table['dir'] === 'DESC';
                 $sections[] = ['key'=>'technical','title'=>'Technical details','fields'=>$technical];
                 $display = [
                     'kind'=>'record', 'domain'=>'activity',
-                    'header'=>['title'=>$event['title'], 'eyebrow'=>'Activity Record · ' . $row['reference'], 'status'=>$row['status']],
+                    'header'=>['title'=>$event['title'], 'eyebrow'=>'Activity Record', 'status'=>$row['status']],
                     'sections'=>$sections, 'activity'=>[
                         'reference'=>$row['reference'], 'name'=>$event['name'], 'label'=>$event['label'],
                         'reason'=>$event['reason'], 'count'=>$event['count'],
