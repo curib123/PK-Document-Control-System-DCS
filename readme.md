@@ -43,7 +43,7 @@ when the application is running; you will be asked to sign in if needed.
 | **My Requests** | Submit and track document requests, including requests for editable Softcopy revision templates. |
 | **My Tasks** | Review assigned requests and complete transfer dispatch or receipt. |
 | **Document Assignments** | Assign individual documents, hardcopies at a Location, or softcopies in a category and its subcategories. |
-| **Activity Logs** | Search by IP address, user ID or action. Open **View → Changes** to compare old and new values when available. |
+| **Activity Logs** | Search by user, IP address, action, activity ID, record or changed value. Filter by date, type or result. Open an activity to compare values and follow **User activity** or **Record history**. |
 | **Administration** | Manage accounts, permissions, approval routes, backups and recovery. |
 
 Search, Table and Folder views, filters, notifications, and light/dark mode help
@@ -187,8 +187,12 @@ Publish the guide and DFD in **System Administration → Manage System Informati
 Only accounts with an active **Administrator** role can publish. The guide and
 DFD each accept one PDF up to 15 MB. Both use private document storage and are
 included in normal backups.
-The activity viewer uses the existing private daily JSON files. Older records
-without a client address show **Not recorded**.
+
+The activity viewer reads the existing private daily JSON files. An activity
+ID identifies the day and original entry position in that file. Paging keeps
+the same cutoff until you refresh or change filters. The viewer resolves user
+names from the current directory and compares historical snapshots. Older
+events without an IP address show **Not recorded**.
 
 ### Project layout
 
