@@ -287,7 +287,7 @@ def workflow_examples(admin):
         'remove': draft + ' .btn-outline-danger'})
     admin.shot('workflow-publish', modal, marks={
         'lock': draft + ' [name="document_lock_step_key"]', 'final': draft + ' [name="finalize_step_key"]',
-        'save': 'text:Save Approver', 'add': 'text:Add Approval Step', 'publish': 'text:Validate & Publish'},
+        'save': draft + ' .workflow-files button[type=submit]', 'add': 'text:Add Approval Step', 'publish': 'text:Validate & Publish'},
         scroll=draft + ' .workflow-version-actions')
     page.locator(draft + ' .workflow-step-row .js-workflow-step').nth(1).click()
     admin.shot('workflow-step', '#stepModal .modal-content', marks={

@@ -944,7 +944,7 @@ SECTIONS = [
                       do=['Select **Edit** on a step to change its name or approver.',
                           'Use **Move Up** or **Move Down** to put each step in the right order.',
                           'Use **Remove** for a step you no longer need. Confirm each change.'],
-                      box=('good', 'Scroll to **Add Approval Step** to include another reviewer. Revision template '
+                      box=('good', 'Select **Add Approval Step** to include another reviewer. Revision template '
                                    'requests must end with the Document Control Officer role.')),
                  dict(title='Choose who will approve a step', shot='workflow-step', marks=['name', 'type', 'role', 'save'],
                       do=['Enter a recognizable **Approval Step Name**.',
@@ -956,7 +956,7 @@ SECTIONS = [
                       marks=['lock', 'final', 'save', 'add', 'publish'],
                       do=['For softcopy or external requests, choose the **Document-locking approver** for eligible files.',
                           'For softcopies, choose a later **Final-file approver** to upload the controlled version.',
-                          'Select **Save Approver**, then confirm.',
+                          'Save the file approver selections and confirm, or select Undo to discard your changes.',
                           'Use **Add Approval Step** if the route needs another reviewer.',
                           'Review the order. Select **Validate & Publish** and confirm.'],
                       box=('next', 'Check that the new version is the published default. A submitted request keeps '
