@@ -652,7 +652,7 @@ def capture(browser, base):
             admin.go('admin/users')
             row = 'tbody tr:has-text("Josephine Dagum") '
             admin.shot('users-page', '#mainContent', marks={'add': 'dt:Add User',
-                        'edit': row + 'button.js-edit', 'assigned': row + 'button:has-text("Assigned Documents")',
+                        'edit': row + 'button.js-edit', 'assigned': row + 'a:has-text("Assigned Documents")',
                         'deactivate': row + 'button:has-text("Deactivate")'})
         finally:
             page.set_viewport_size(VIEWPORT)

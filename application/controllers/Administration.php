@@ -55,8 +55,10 @@ class Administration extends MY_Controller
         $selected = $this->db->get_where('users', ['id' => (int) $userId])->row_array();
         if (!$selected)
             show_404();
-        $documents = $this->Administration_model->user_assigned_documents($userId);
         $this->audit_event('view/user-assigned-documents', 'users:' . (int) $userId);
+        if ($this->input->get('manage') === '1')
+            redirect('admin/document-assignments?' . http_build_query(['folder' => 'all', 'owner' => (int) $userId]));
+        $documents = $this->Administration_model->user_assigned_documents($userId);
         $sections = [
             [
                 'key' => 'overview',

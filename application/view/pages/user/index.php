@@ -2,6 +2,7 @@
 $canUser = function ($action) use ($permissions) {
   return isset($permissions['*']) || !empty($permissions['users'][$action]);
 };
+$canAssign = isset($permissions['*']) || !empty($permissions['assignment']['direct']);
 $dt_columns = [
   'name' => 'Full Name',
   'username' => 'Username',
@@ -11,25 +12,35 @@ $dt_columns = [
   'active' => 'Status'
 ];
 $dt_rows = [];
+$dt_show_actions = FALSE;
 foreach ($rows as $r) {
-  $name = $r['first_name'] . ' ' . $r['last_name'];
+  $canManage = isset($permissions['*']) || !($r['has_administrator'] ?? (strcasecmp($r['role_name'], 'Administrator') === 0));
+  $buttons = [];
+  if ($canManage && $canUser('edit'))
+    $buttons[] = ['type' => 'edit', 'title' => 'Edit User'];
+  if ($canAssign)
+    $buttons[] = [
+      'type' => 'link', 'label' => 'Assigned Documents', 'icon' => 'fa-solid fa-folder-open',
+      'url' => 'admin/users/' . (int) $r['id'] . '/assigned-documents?manage=1'
+    ];
+  if ($canManage && $canUser('delete') && $r['active'] && $r['id'] != $user['id'])
+    $buttons[] = [
+      'type' => 'action',
+      'url' => 'admin/users/deactivate',
+      'label' => 'Deactivate',
+      'description' => 'Disable this user while preserving related history.',
+      'icon' => 'fa-solid fa-user-slash'
+    ];
+  $dt_show_actions = $dt_show_actions || !empty($buttons);
   $dt_rows[] = [
     'id' => $r['id'],
     'cells' => [
-      'name' => $name,
+      'name' => $r['first_name'] . ' ' . $r['last_name'],
       'username' => $r['username'],
       'position' => $r['position_title'],
       'role' => $r['roles_label'] ?? $r['role_name'],
       'leader' => $r['leader_name'],
       'active' => $r['active'] ? 'active' : '0'
-    ],
-    'display' => [
-      'Name' => $name,
-      'Username' => $r['username'],
-      'Position' => $r['position_title'],
-      'Roles' => $r['roles_label'] ?? $r['role_name'],
-      'Leader' => $r['leader_name'],
-      'Status' => $r['active'] ? 'Active' : 'Inactive'
     ],
     'record' => [
       'id' => $r['id'],
@@ -44,23 +55,8 @@ foreach ($rows as $r) {
       'active' => $r['active'],
       'version' => $r['version']
     ],
-    'buttons' => $canUser('edit') && (isset($permissions['*']) || !($r['has_administrator'] ?? (strcasecmp($r['role_name'], 'Administrator') === 0)))
-      ? [['type' => 'view'], ['type' => 'edit', 'title' => 'Edit User']] : [['type' => 'view']]
+    'buttons' => $buttons
   ];
-  if (isset($permissions['*']) || !empty($permissions['assignment']['direct']))
-    $dt_rows[count($dt_rows) - 1]['buttons'][] = [
-      'type' => 'view', 'label' => 'Assigned Documents', 'icon' => 'fa-solid fa-folder-open',
-      'view_url' => site_url('admin/users/' . (int) $r['id'] . '/assigned-documents')
-    ];
-  if ($canUser('delete') && (isset($permissions['*']) || !($r['has_administrator'] ?? (strcasecmp($r['role_name'], 'Administrator') === 0))) && $r['active'] && $r['id'] != $user['id'])
-    $dt_rows[count($dt_rows) - 1]['buttons'][] =
-      [
-        'type' => 'action',
-        'url' => 'admin/users/deactivate',
-        'label' => 'Deactivate',
-        'description' => 'Disable this user while preserving related history.',
-        'icon' => 'fa-solid fa-user-slash'
-      ];
 }
 $dt_path = 'admin/users';
 $dt_q = $table['q'];
@@ -91,6 +87,7 @@ $dt_create = $canUser('add') ? 'Add User' : '';
   'dt_filters',
   'dt_filter_values',
   'dt_badges',
+  'dt_show_actions',
   'dt_create',
   'dt_columns',
   'dt_rows'
