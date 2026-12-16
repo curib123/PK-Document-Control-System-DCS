@@ -144,7 +144,7 @@
   max-width: 36ch;
   font-size: 12px;
 }
-.record-register :is(.doc-tree-filter-line > span, .doc-tree-folder-text small,
+.record-register :is(.doc-tree-folder-text small,
   .doc-tree-document-title, .doc-tree-file-meta, .doc-tree-node-count) {
   color: var(--ui-ink-700);
   font-size: 11px;

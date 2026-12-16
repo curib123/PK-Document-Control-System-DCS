@@ -205,23 +205,19 @@ $renderNode = function ($key, $depth = 0) use (&$renderNode, $nodes, $counts, $b
                 <?php endif; ?>
             <?php endforeach; ?>
         </nav>
-        <div class="doc-tree-toolbar-actions" role="group" aria-label="Folder tree controls">
-            <button type="button" class="doc-tree-control" data-tree-action="expand"><i class="fa-solid fa-angles-down"
-                    aria-hidden="true"></i> Expand all</button>
-            <button type="button" class="doc-tree-control" data-tree-action="collapse"><i class="fa-solid fa-angles-up"
-                    aria-hidden="true"></i> Collapse all</button>
-        </div>
-    </div>
-    <div class="doc-tree-filter-line">
-       
-        <span><?= $isCategoryTree ? 'Open each folder to manage its allocation and nested folders.' : 'Open each folder to follow the hierarchy to its documents.' ?></span>
-        <div class="doc-folder-sort" aria-label="<?= $isCategoryTree ? 'Category ordering' : 'Document ordering' ?>">
+        <nav class="doc-folder-sort" aria-label="<?= $isCategoryTree ? 'Category ordering' : 'Document ordering' ?>">
             <a class="<?= $sortRecent ? 'is-active' : '' ?>"
                 href="<?= html_escape($folderUrl($currentFolder, 'updated_at', 'desc')) ?>">Recent</a>
             <a class="<?= $sortAZ ? 'is-active' : '' ?>"
                 href="<?= html_escape($folderUrl($currentFolder, $nameSort, 'asc')) ?>">A–Z</a>
             <a class="<?= $sortZA ? 'is-active' : '' ?>"
                 href="<?= html_escape($folderUrl($currentFolder, $nameSort, 'desc')) ?>">Z–A</a>
+        </nav>
+        <div class="doc-tree-toolbar-actions" role="group" aria-label="Folder tree controls">
+            <button type="button" class="doc-tree-control" data-tree-action="expand" aria-label="Expand all" title="Expand all"><i class="fa-solid fa-angles-down"
+                    aria-hidden="true"></i> <span>Expand all</span></button>
+            <button type="button" class="doc-tree-control" data-tree-action="collapse" aria-label="Collapse all" title="Collapse all"><i class="fa-solid fa-angles-up"
+                    aria-hidden="true"></i> <span>Collapse all</span></button>
         </div>
     </div>
     <div class="doc-tree-scroll">
