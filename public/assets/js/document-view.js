@@ -237,6 +237,7 @@
             (titleFields.includes(entry[0]) && String(entry[1]) === header.title) ||
             Object.prototype.hasOwnProperty.call(HEADER_FIELDS, entry[0]))) &&
           !(section.key === "revision" && Object.prototype.hasOwnProperty.call(REVISION_HEADER_FIELDS, entry[0])) &&
+          !(domain === "hardcopy" && entry[0] === "Sequence") &&
           !(domain === "softcopy" && entry[0] === "Document Number" && hasStorageValue(entry[1])) &&
           !(
             section.key === "storage" &&
@@ -350,14 +351,18 @@
     modal.setAttribute("data-view-domain", data.activity ? "activity" : domain);
 
     var documentNumber = document.getElementById("viewDocumentNumber");
-    if (documentNumber && domain === "softcopy") {
+    if (documentNumber && (domain === "hardcopy" || domain === "softcopy")) {
+      var numberField = domain === "hardcopy" ? "Sequence" : "Document Number";
       var numberedSection = data.sections.find(function (section) {
-        return isOverviewSection(section) && section.fields && hasStorageValue(section.fields["Document Number"]);
+        if (!isOverviewSection(section) || !section.fields) return false;
+        return domain === "hardcopy"
+          ? Object.prototype.hasOwnProperty.call(section.fields, numberField)
+          : hasStorageValue(section.fields[numberField]);
       });
       if (numberedSection) {
         documentNumber.append(
-          node("span", "doc-modal-number-label", "Document Number"),
-          node("span", "doc-modal-number-value", valueText(numberedSection.fields["Document Number"])),
+          node("span", "doc-modal-number-label", domain === "hardcopy" ? "Sequence No." : numberField),
+          node("span", "doc-modal-number-value", valueText(numberedSection.fields[numberField])),
         );
         documentNumber.hidden = false;
       }
