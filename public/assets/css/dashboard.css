@@ -11,6 +11,7 @@
   min-width: 0;
 }
 
+.dashboard-page .dashboard-welcome,
 .dashboard-page .dashboard-stat-card,
 .dashboard-page .dashboard-chart-card {
   min-width: 0;
@@ -27,8 +28,9 @@
   justify-content: space-between;
   gap: 12px 24px;
   margin: 0;
-  padding: 2px 0 4px;
-  min-width: 0;
+  padding: var(--dashboard-padding);
+  border-inline-start: 3px solid var(--ui-brand-600);
+  background: linear-gradient(105deg, color-mix(in srgb, var(--ui-brand-50) 45%, var(--surface)), var(--surface) 65%);
 }
 
 .dashboard-page .dashboard-welcome h1 {
@@ -470,8 +472,10 @@
   }
   .dashboard-page .dashboard-welcome-actions {
     width: 100%;
+    gap: 8px;
     justify-content: space-between;
   }
+  .dashboard-page .dashboard-date { font-size: 11px; }
   .dashboard-page .dashboard-welcome-actions .dashboard-register-link {
     font-size: 11px;
     padding-inline: 8px;
