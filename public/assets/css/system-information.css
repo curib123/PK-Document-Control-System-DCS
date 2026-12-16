@@ -1,6 +1,6 @@
 .system-info {
   min-width: 0;
-  padding: clamp(16px, 2vw, 26px);
+  padding: clamp(12px, 1.5vw, 20px);
 }
 .system-info header, .info-row, .info-controls {
   display: flex;
@@ -32,7 +32,7 @@
 }
 .info-fields {
   display: grid;
-  gap: 22px;
+  gap: 16px;
   grid-template-columns: minmax(0, 1fr);
 }
 .info-contact { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
@@ -75,14 +75,15 @@
 }
 .info-fields a { color: var(--ui-brand-700); }
 .info-row {
-  margin-top: 18px;
-  padding-top: 18px;
+  margin-top: 12px;
+  padding-top: 12px;
   border-top: 1px solid var(--ui-line);
 }
 .info-description { flex: 1; min-width: 0; }
 .info-description p { margin: 5px 0 0; overflow-wrap: anywhere; }
 .info-controls { gap: 8px; }
-.info-controls button { min-width: 118px; }
+.info-controls button { min-width: 110px; }
+.info-controls .btn { white-space: nowrap; }
 .contact-directory {
   list-style: none;
   padding: 0 14px;
@@ -115,8 +116,16 @@
 }
 #info-reader .pv-title, #info-reader .pv-hint { display: none; }
 #info-reader .pv-page-label { margin-right: auto; }
-@media (max-width: 767.98px) {
-  #edit-contact .modal-footer [name=remove] { flex-basis: 100%; }
+.info-row + .contact-directory { margin-top: 10px; }
+@media (max-width: 389.98px) {
+  .modal-footer:has([name=remove]) {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+  .modal-footer:has([name=remove]) .btn {
+    padding-inline: 5px;
+    font-size: 11px;
+  }
 }
 @media (max-width: 620px) {
   .contact-directory { margin-left: 0; }
@@ -124,9 +133,9 @@
   .system-info header .btn { flex-basis: 100%; }
   #info-reader .pv-toolbar { justify-content: center; }
   #info-reader .pv-page-label { display: block; }
-  .info-controls { flex-basis: 100%; flex-wrap: wrap; }
+  .info-controls { flex-basis: 100%; }
   .info-controls button { min-width: 0; }
-  .info-controls .btn { flex: 1; }
+  .info-controls .btn { flex: 1 1 auto; min-height: 40px; }
   .info-controls:has(.org-edit-link) .btn {
     font-size: .76rem;
     padding-inline: 5px;
@@ -135,7 +144,7 @@
   .info-controls .org-edit-link { flex-grow: 1.25; }
 }
 @media (max-width: 369px) {
-  .info-controls:has(.org-edit-link) .btn i { display: none; }
+  .info-controls .btn i { display: none; }
 }
 @media (max-width: 389px) {
   #info-reader .pv-page-label { display: none; }

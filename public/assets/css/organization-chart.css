@@ -221,11 +221,11 @@
 .org-dialog {
   width: min(440px, calc(100vw - 24px));
   max-height: calc(100dvh - 32px);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--surface);
   border: 1px solid var(--ui-line);
   color: var(--ui-ink-950);
-  padding: 22px;
+  padding: 18px;
   margin: auto;
   overflow: auto;
 }
@@ -305,8 +305,8 @@ body:has(.org-chart.is-full) { overflow: hidden; }
 .org-form-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin: 20px 0;
+  gap: 12px;
+  margin: 14px 0;
 }
 .org-photo-picker, .org-wide { grid-column: 1 / -1; }
 .org-photo-picker, .org-dialog-actions { display: flex; gap: 10px; align-items: center; }
@@ -319,11 +319,11 @@ body:has(.org-chart.is-full) { overflow: hidden; }
 .org-photo-picker label:focus-within { outline: 2px solid var(--ui-brand-600); }
 #org-editor .form-text { color: var(--ui-ink-600); font-size: .74rem; }
 .org-dialog-actions {
-  padding-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid var(--ui-line);
   justify-content: flex-end;
-  flex-wrap: wrap;
 }
+.org-dialog-actions .btn { white-space: nowrap; }
 #org-removal { margin: 20px 0; line-height: 1.65; overflow-wrap: anywhere; }
 #org-error {
   font-size: .84rem;
@@ -348,6 +348,7 @@ body:has(.org-dialog[open]) { overflow: hidden; }
   .org-profile .org-avatar { width: 39px; height: 39px; font-size: 14px; }
   .org-form-fields { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .org-dialog { padding: 16px; }
-  .org-dialog-actions .btn { padding-inline: 10px; font-size: .8rem; }
+  .org-dialog-actions { gap: 6px; }
+  .org-dialog-actions .btn { padding-inline: 6px; font-size: 12px; }
   #org-add { margin-left: 0; }
 }

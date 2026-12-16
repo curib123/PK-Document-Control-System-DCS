@@ -1,5 +1,5 @@
 .activity-log {
-  --log-pad: clamp(16px, 2vw, 26px);
+  --log-pad: clamp(12px, 1.5vw, 18px);
   min-width: 0;
   color: var(--ui-ink-900);
   container-type: inline-size;
@@ -13,7 +13,7 @@
 }
 .activity-heading, .activity-options { justify-content: space-between; }
 .activity-heading {
-  padding: 18px var(--log-pad) 14px;
+  padding: 14px var(--log-pad) 12px;
   flex-wrap: wrap;
 }
 .activity-heading h1 {
@@ -36,7 +36,7 @@
 }
 .activity-filters input[type=search] { padding-left: 37px; }
 .activity-filters input::placeholder { color: var(--ui-ink-600); }
-.activity-filters :is(.form-control, .form-select) { height: 40px; font-size: .81rem; }
+.activity-filters :is(.form-control, .form-select) { height: var(--ui-control-height); font-size: .81rem; }
 .activity-filters > select { flex: 0 1 196px; }
 .activity-filters .table-date-filter { margin: 0; flex: 0 1 155px; }
 .activity-filters .table-date-filter input { width: 100%; }
@@ -80,7 +80,7 @@
 }
 .activity-table th, .activity-table td {
   border-top: 1px solid var(--ui-line);
-  padding: 13px 9px;
+  padding: 9px;
   overflow-wrap: anywhere;
 }
 .activity-table th {

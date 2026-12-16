@@ -129,7 +129,9 @@ $csrfValue = $this->security->get_csrf_hash();
                     <button type="submit" class="btn btn-primary"><?= !$pdf ? 'Save changes' : ($content ? 'Replace PDF' : 'Publish PDF') ?></button>
                     <?php if ($key === 'contact'): ?>
                         <button type="submit" name="remove" value="1" formnovalidate hidden disabled
-                            class="btn btn-outline-danger order-md-first me-auto">Remove contact</button>
+                            class="btn btn-outline-danger order-first me-auto" aria-label="Remove contact">
+                            <span>Remove<span class="d-none d-sm-inline"> contact</span></span>
+                        </button>
                     <?php endif; ?>
                 </div>
             </form>
