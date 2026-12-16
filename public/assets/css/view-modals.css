@@ -142,17 +142,42 @@
   font-size: 12px;
   font-weight: 600;
 }
-#viewModal .modal-footer .btn,
+#viewModal .modal-footer > .btn,
 #fileHistoryModal .modal-footer .btn {
   min-width: 88px;
   border: 1px solid var(--ui-line-strong);
   background: var(--surface);
   color: var(--ui-ink-800);
 }
-#viewModal .modal-footer .btn:hover,
+#viewModal .modal-footer > .btn:hover,
 #fileHistoryModal .modal-footer .btn:hover {
   background: var(--ui-surface-muted);
   color: var(--ui-ink-950);
+}
+
+/* A reviewer can take action, so the read-only notice is misleading here. */
+#viewModal .doc-modal-footer:has(#viewReviewActions:not([hidden])) .doc-modal-footnote {
+  display: none;
+}
+#viewModal #viewReviewActions {
+  margin: 0;
+  min-width: 0;
+}
+#viewModal #viewReviewActions .btn {
+  gap: 6px;
+  padding-inline: 14px;
+}
+@media (max-width: 575.98px) {
+  #viewModal #viewReviewActions { flex: 1; }
+  #viewModal #viewReviewActions .btn {
+    flex: 1 1 0;
+    padding-inline: 4px;
+  }
+  /* The title bar already has a Close control. */
+  #viewModal #viewReviewActions:not([hidden]) + .btn { display: none; }
+}
+@media (max-width: 359.98px) {
+  #viewModal #viewReviewActions .btn i { display: none; }
 }
 #viewModal .doc-modal-download:not([target]),
 #fileHistoryModal .file-history-item .btn:not([target]) {
