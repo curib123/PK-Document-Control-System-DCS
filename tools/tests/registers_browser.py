@@ -1,0 +1,127 @@
+"""Browser checks for the shared registers and dialogs in a disposable demo site."""
+from urllib.parse import parse_qs, urlparse
+
+from playwright.sync_api import expect
+
+from dashboard_scope_browser import demo_site, signed_in
+from capture_guide import extra_seed
+
+
+def register_user(browser, base, account, errors):
+    page = signed_in(browser, base, account)
+    page.set_default_timeout(6000)
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    # Reminder polls may finish after the first register has rendered.
+    for selector in ['#taskNotificationModal', '#retentionNotificationModal']:
+        page.add_locator_handler(page.locator(selector), lambda modal: modal.locator('[data-bs-dismiss]').first.click())
+    return page
+
+
+def open_page(page, base, path):
+    assert page.goto(base + path).ok, path
+    page.evaluate('document.fonts.ready')
+
+
+def check_register(page, base, path):
+    open_page(page, base, path)
+    expect(page.locator('[data-table-clear]')).to_be_hidden()
+    for width in (320, 390, 600, 768, 1024, 1248, 1366):
+        page.set_viewport_size(dict(width=width, height=760))
+        overflow = page.evaluate("""() => {
+            const selectors = 'html, .record-register, .table-responsive, .table-toolbar, .table-filters, '
+                + '.record-register th, .record-register td, .record-actions-horizontal > :is(button, a), .table-footer';
+            return Array.from(document.querySelectorAll(selectors))
+                .filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1)
+                .map(e => [e.tagName, e.className, e.scrollWidth - e.clientWidth]);
+        }""")
+        assert not overflow, (path, width, overflow)
+
+
+def check_dialog(page, selector):
+    modal = page.locator(selector)
+    expect(modal).to_be_visible()
+    for width, height in [(320, 565), (390, 780), (667, 350), (1366, 768)]:
+        page.set_viewport_size(dict(width=width, height=height))
+        expect(modal.locator('.modal-content')).to_be_in_viewport(ratio=0.99)
+        body = modal.locator('.modal-body')
+        assert body.evaluate('e => e.scrollWidth <= e.clientWidth + 1 && e.clientHeight > 80'), (selector, width)
+        assert modal.locator('.modal-content').evaluate('e => e.scrollHeight <= e.clientHeight + 1')
+        body.evaluate('e => e.scrollTop = e.scrollHeight')
+        expect(modal.locator('.modal-footer')).to_be_in_viewport(ratio=0.99)
+        body.evaluate('e => e.scrollTop = 0')
+    modal.locator('[data-bs-dismiss]').first.click()
+    expect(modal).to_be_hidden()
+
+
+def check_filters(page, base):
+    open_page(page, base, 'admin/users?sort=name&dir=desc&limit=25')
+    clear = page.locator('[data-table-clear]')
+    expect(clear).to_be_hidden()
+    page.locator('.table-filters [name=status]').select_option('0')
+    expect(clear).to_be_visible()
+    assert parse_qs(urlparse(page.url).query)['status'] == ['0']
+    clear.click()
+    expect(clear).to_be_hidden()
+    expect(page.locator('.table-filters [name=status]')).to_have_value('')
+    expect(page.locator('#rowLimit')).to_have_value('25')
+    expect(page.locator('[aria-sort=descending]')).to_have_text('Full Name')
+    page.go_back()
+    expect(page.locator('.table-filters [name=status]')).to_have_value('0')
+    expect(clear).to_be_visible()
+    page.go_forward()
+    expect(clear).to_be_hidden()
+    print('PASS Inactive filter, Clear, sorting, page size and browser history')
+
+
+def check_review(page, base):
+    check_register(page, base, 'my-tasks')
+    page.set_viewport_size(dict(width=320, height=565))
+    page.locator('.js-view').first.click()
+    review = page.locator('#viewModal')
+    expect(review.locator('#viewDocumentFootnote')).to_be_hidden()
+    expect(review.locator('#viewDocumentStatus')).to_be_visible()
+    for decision in ('approved', 'rejected', 'returned'):
+        trigger = review.locator(f'[data-decision="{decision}"]')
+        expect(trigger).to_be_in_viewport(ratio=1)
+        trigger.click()
+        prompt = page.locator('#actionModal.show, #confirmModal.show')
+        expect(prompt).to_have_count(1)
+        prompt.locator('.modal-footer [data-bs-dismiss]').click()
+        expect(trigger).to_be_focused()
+        expect(page.locator('.modal.show')).to_have_count(1)
+    check_dialog(page, '#viewModal')
+    print('PASS Review decisions, cancellation and focus restoration')
+
+
+def main():
+    with demo_site() as (browser, base):
+        extra_seed()
+        errors = []
+        page = register_user(browser, base, 'admin', errors)
+        check_filters(page, base)
+        registers = [
+            'my-requests', 'admin/users', 'admin/roles', 'documents/hardcopy', 'documents/softcopy',
+            'documents/external', 'documents/scanned', 'admin/document-assignments', 'places/area',
+            'places/location', 'places/softcopy-categories', 'places/scanned-categories', 'admin/backups',
+        ]
+        for path in registers:
+            check_register(page, base, path)
+            if page.locator('.table-toolbar [data-bs-target="#editModal"]').count():
+                page.locator('.table-toolbar [data-bs-target="#editModal"]').click()
+                if path == 'my-requests':
+                    page.locator('#requestActionPicker').select_option('softcopy_create')
+                check_dialog(page, '#editModal')
+            for selector in ['#signatoryModal', '#assignmentModal', '#backupRestoreModal', '#viewModal']:
+                trigger = page.locator(f'[data-bs-target="{selector}"]:visible').first
+                if trigger.count():
+                    trigger.click()
+                    check_dialog(page, selector)
+            print('PASS', path)
+        leader = register_user(browser, base, 'leader', errors)
+        leader.emulate_media(reduced_motion='no-preference')
+        check_review(leader, base)
+        assert not errors, errors
+
+
+if __name__ == '__main__':
+    main()
