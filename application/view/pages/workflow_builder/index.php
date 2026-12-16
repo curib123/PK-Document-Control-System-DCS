@@ -57,6 +57,7 @@ $dt_filters = [
 $dt_filter_values = ['status' => $dt_filter, 'publication' => $table['publication']];
 $dt_badges = ['publication'];
 $dt_create = '';
+$dt_custom_layout = TRUE;
 ?>
 <section class="workflow-register" aria-labelledby="workflow-heading">
 <header>
@@ -66,6 +67,7 @@ $dt_create = '';
 </header>
 <?php $this->load->view('reusable_components/reusable_datatable', compact(
   'dt_path',
+  'dt_custom_layout',
   'dt_search_label',
   'dt_q',
   'dt_filter',

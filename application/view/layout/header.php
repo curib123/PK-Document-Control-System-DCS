@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/pwa.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/theme.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/document-header.css?v=' . filemtime(FCPATH . 'assets/css/document-header.css')) ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/registers.css?v=' . filemtime(FCPATH . 'assets/css/registers.css')) ?>">
     <?php if (($content_view ?? '') === 'pages/administration/audit'): ?>
         <link rel="stylesheet" href="<?= base_url('assets/css/activity.css?v=' . filemtime(FCPATH . 'assets/css/activity.css')) ?>">
     <?php endif; ?>

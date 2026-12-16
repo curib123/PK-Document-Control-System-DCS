@@ -1,0 +1,189 @@
+/* Size the register against its workspace, including when the sidebar is open. */
+.record-register {
+  container: register / inline-size;
+  min-width: 0;
+}
+.record-register .table-search { min-width: 0; }
+.record-register .table-search input::placeholder { color: var(--ui-ink-600); }
+.record-register .table-toolbar > .btn {
+  white-space: normal !important;
+  max-width: 100%;
+}
+.record-register .table-responsive .table {
+  table-layout: fixed;
+  min-width: 0;
+}
+.record-register .table tr > :is(th, td) {
+  min-width: 0;
+  max-width: none;
+  padding: 13px 10px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.record-register .table tr > :first-child { padding-left: 16px; }
+.record-register .table tr > :last-child { padding-right: 16px; }
+.record-register .table thead th { color: var(--ui-ink-700); }
+@container register (width > 880px) {
+  .record-register .table thead th.table-actions-column { width: 22%; }
+  .record-register .table thead th:first-child:nth-last-child(-n+6) { width: 25%; }
+  .record-register .table thead th.table-actions-column:nth-child(-n+6) { width: 28%; }
+}
+.record-register .table-sort { max-width: 100%; gap: 5px; }
+.record-register .table td:is([data-column="name"], [data-column="title"], [data-column="path"]) {
+  color: var(--ui-ink-950);
+  font-weight: 600;
+}
+.record-register .table .badge-status {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.record-register .table-actions-cell .table-actions,
+.record-register .table-actions .record-actions-horizontal {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  white-space: normal;
+}
+.record-register .table-actions .record-actions-horizontal > :is(.record-action, .btn) {
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal !important;
+  height: auto;
+  line-height: 1.4;
+  text-align: center;
+}
+.record-register .record-actions-horizontal > :is(.record-action, .btn) span {
+  flex-shrink: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Keep the existing sort links and one set of row actions at narrower widths. */
+@container register (max-width: 880px) {
+  .record-register .table-responsive .table,
+  .record-register .table :is(thead, tbody) { display: block; }
+  .record-register .table thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 14px;
+    padding: 6px 16px;
+    background: var(--ui-surface-muted);
+    border-block: 1px solid var(--ui-line);
+  }
+  .record-register .table thead tr th:has(.table-sort) {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .record-register .table thead th:not(:has(.table-sort)),
+  .record-register .table thead:not(:has(.table-sort)) { display: none; }
+  .record-register .table-sort { min-height: 36px; overflow-wrap: normal; }
+  .record-register .table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 18px;
+    padding: 16px;
+    border-bottom: 1px solid var(--ui-line);
+  }
+  .record-register .table tbody tr:last-child { border-bottom: 0; }
+  .record-register .table tbody tr > td:is([data-column], .table-actions-cell, [colspan]) {
+    display: block;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    font-size: 13px;
+    white-space: normal;
+  }
+  .record-register td[data-column]::before {
+    content: attr(data-label);
+    display: block;
+    font-weight: 500;
+    font-size: 11px;
+    color: var(--ui-ink-600);
+    margin-bottom: 2px;
+  }
+  .record-register .table :is(td[colspan], .table-actions-cell) { grid-column: 1 / -1; }
+  .record-register .table-actions-cell .table-actions { justify-content: flex-start; }
+  .record-register .table-actions .record-actions-horizontal { gap: 7px; }
+  .record-register .table-actions .record-actions-horizontal > :is(.record-action, .btn) {
+    min-height: 40px;
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+}
+
+@container register (max-width: 580px) {
+  .record-register .table-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px 14px 10px;
+    gap: 10px;
+  }
+  .record-register .table-toolbar .btn { width: 100%; }
+  .record-register .table-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    padding: 0 14px 14px;
+    gap: 8px;
+  }
+  .record-register .table-filters :is(select, label, input, .btn) {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    font-size: 12px;
+    margin: 0;
+  }
+  .record-register .table-filters .form-select { padding-left: 9px; padding-right: 27px; }
+  .record-register .table-filters .btn:nth-child(odd) { grid-column: 1 / -1; }
+  .record-register .table thead tr { padding-inline: 14px; }
+  .record-register .table tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    padding: 15px 14px;
+  }
+  .record-register .table tbody tr > td[data-column][data-label] {
+    display: grid;
+    grid-template-columns: minmax(0, 35%) minmax(0, 1fr);
+    justify-items: start;
+    align-items: baseline;
+    column-gap: 10px;
+    line-height: 1.5;
+  }
+  .record-register .table td[data-column]::before { margin: 0; }
+  .record-register .table tbody tr > td[data-column]:is([data-column="title"], [data-column="name"], [data-column="path"]) {
+    display: block;
+    order: -1;
+    font-size: 15px;
+  }
+  .record-register .table td:is([data-column="title"], [data-column="name"], [data-column="path"])::before {
+    display: none;
+  }
+  .record-register .table-actions-cell .table-actions { margin-top: 5px; }
+  .record-register .table-actions .record-actions-horizontal > :is(.record-action, .btn) {
+    flex: 1 1 auto !important;
+    min-height: 44px;
+    padding-inline: 9px;
+  }
+  .record-register .table-footer { padding: 14px; gap: 8px; }
+  .record-register .table-footer > div { width: 100%; justify-content: center; }
+}
+@container register (max-width: 320px) {
+  .record-register .table-filters { grid-template-columns: minmax(0, 1fr); }
+}
+@container register (max-width: 360px) {
+  .record-register .table-footer > div.d-flex {
+    display: grid !important;
+    grid-template-columns: auto auto auto;
+    align-items: center;
+    text-align: center;
+  }
+  .record-register .table-footer label { grid-column: span 2; }
+}

@@ -30,7 +30,7 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
     return site_url($dt_path) . '?' . http_build_query($params);
 };
 ?>
-<div class="workspace-card" data-live-table>
+<div class="workspace-card<?= empty($dt_custom_layout) ? ' record-register' : '' ?>" data-live-table>
     <div class="table-toolbar">
         <form id="tableFilter" class="table-search" method="get" action="<?= site_url($dt_path) ?>" autocomplete="off">
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
@@ -163,7 +163,7 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
                                    'data-row-view="' . html_escape(json_encode($dt_row['display'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR)) . '"' .
                                    ' data-row-title="' . html_escape($rowTitle) . '"' : '' ?>>
                                 <?php foreach ($dt_columns as $key => $label): ?>
-                                    <td data-column="<?= html_escape($key) ?>"
+                                    <td data-column="<?= html_escape($key) ?>" data-label="<?= html_escape($label) ?>"
                                         <?= preg_match('/(^|_)(date|time|created|updated|modified|assigned|submitted|timestamp)(_|$)/', $key) ? 'data-date-value' : '' ?> <?= $rowCanView ? 'class="table-cell-view"' . ($key === array_key_first($dt_columns)
                                                             ? ' tabindex="0" role="button" aria-label="View ' . html_escape($rowTitle) . ' details"' : '') : '' ?>>
                                         <?php $value = $dt_row['cells'][$key] ?? ''; ?>
