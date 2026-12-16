@@ -1285,6 +1285,13 @@
     var initialTab = data.review
       ? Math.max(0, concerns.findIndex(function (section) { return section.key === "files"; }))
       : 0;
+    var shortLabels = {
+      "Document Files": "Files", "Document File": "File", "Approved Files": "Files",
+      "Related Requests": "Requests", "Approval History": "Approvals", "Transfer History": "Transfers",
+      "Approval Process Timeline": "Approvals", "Workflow Activity Log": "Activity",
+      "Disposal Details": "Disposal", "Signatories References": "Signatories",
+      "Revision Template": "Template"
+    };
     concerns.forEach(function (section, i) {
       var key = section.key || "overview";
       var id = "viewDocSection" + i;
@@ -1296,10 +1303,12 @@
       tab.setAttribute("aria-selected", i === initialTab ? "true" : "false");
       tab.tabIndex = i === initialTab ? 0 : -1;
       if (i === initialTab) tab.classList.add("is-active");
-      tab.append(
-        icon(key),
-        node("span", "doc-modal-tab-name", section.title || "Details"),
-      );
+      var label = section.title || "Details";
+      tab.append(icon(key), node("span", "doc-modal-tab-name", label));
+      if (Object.prototype.hasOwnProperty.call(shortLabels, label)) {
+        tab.setAttribute("aria-label", label);
+        tab.append(node("span", "doc-modal-tab-short", shortLabels[label]));
+      }
       sidebar.append(tab);
       var panel = node("section", "doc-modal-panel");
       panel.id = id;
