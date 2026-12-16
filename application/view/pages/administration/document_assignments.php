@@ -8,16 +8,15 @@ if ($folder_value !== '')
 
 <section class="document-assignments-page" aria-label="Document assignments">
 
-<nav class="tab-bar assignments-tabs" aria-label="Assignment document type">
-  <?php foreach (['hardcopy' => 'Hardcopy / Places', 'softcopy' => 'Softcopy / Categories'] as $key => $label): ?>
-    <a class="tab-link <?= $domain === $key ? 'active' : '' ?>"
-      href="<?= site_url('admin/document-assignments') . '?domain=' . $key ?>" <?= $domain === $key ? 'aria-current="page"' : '' ?>>
-      <?= html_escape($label) ?>
-    </a>
-  <?php endforeach; ?>
-</nav>
-
-  <div class="d-flex justify-content-end mb-3">
+  <div class="assignments-heading">
+    <nav class="tab-bar assignments-tabs" aria-label="Assignment document type">
+      <?php foreach (['hardcopy' => 'Hardcopy / Places', 'softcopy' => 'Softcopy / Categories'] as $key => $label): ?>
+        <a class="tab-link <?= $domain === $key ? 'active' : '' ?>"
+          href="<?= site_url('admin/document-assignments') . '?domain=' . $key ?>" <?= $domain === $key ? 'aria-current="page"' : '' ?>>
+          <?= html_escape($label) ?>
+        </a>
+      <?php endforeach; ?>
+    </nav>
     <button type="button" class="btn btn-primary js-edit" data-bs-toggle="modal" data-bs-target="#assignmentModal" id="newAssignment"
       data-target="#assignmentForm" data-title="Assign Document"
       data-record="<?= html_escape(json_encode(['recipient_id' => (int) $table['owner']])) ?>">Assign Document</button>
