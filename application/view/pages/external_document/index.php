@@ -172,15 +172,9 @@ $layoutLink = static function ($target) use ($folder_params, $folder_value) {
     ]);
     return site_url('documents/external') . '?' . http_build_query($params);
 };
+$dt_layout_switch = compact('activeLayout', 'layoutLink');
 ?>
 
-<div class="document-layout-bar">
-    <div class="document-layout-description">
-        <strong><i class="fa-solid fa-folder-open" aria-hidden="true"></i> External Document Browser</strong>
-        <small>Choose a layout to browse external document categories.</small>
-    </div>
-    <?php $this->load->view('reusable_components/document_layout_switcher', compact('activeLayout', 'layoutLink')); ?>
-</div>
 <div class="document-register-listing" data-doc-domain="external" data-layout="<?= html_escape($activeLayout) ?>">
 <?php $this->load->view('reusable_components/reusable_datatable', compact(
     'dt_path',
@@ -200,6 +194,7 @@ $layoutLink = static function ($target) use ($folder_params, $folder_value) {
     'dt_date_filters',
     'dt_badges',
     'dt_create',
+    'dt_layout_switch',
     'dt_extra_params',
     'dt_folder_browser',
     'dt_folder_domain'

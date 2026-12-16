@@ -179,63 +179,96 @@
   background: var(--ui-brand-700);
 }
 
-/* Put the hardcopy view switch, search and actions on the same toolbar. */
-.page-content:has(> .hardcopy-table) {
+.scan-tools {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.scan-tools .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+@media (max-width: 767.98px) {
+  .scan-tools .btn {
+    flex: 1 1 auto;
+    padding-inline: 6px;
+    font-size: 12px;
+    min-height: 42px;
+  }
+  .scan-tools .btn i { display: none; }
+}
+
+/* Put the document view switch, search and actions on the same toolbar. */
+.page-content:has(> .document-register-listing) {
   max-width: none;
   padding: clamp(8px, 1.25vw, 15px);
 }
-.hardcopy-table .table-toolbar {
+.document-register-listing .table-toolbar {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-auto-flow: column;
   gap: 8px;
   padding: 12px 14px 8px;
 }
-.hardcopy-table .document-layout-switch {
+.document-register-listing .document-layout-switch {
   width: auto;
   padding: 2px;
   gap: 2px;
 }
-.hardcopy-table .document-layout-choice {
+.document-register-listing .document-layout-choice {
   justify-content: center;
   min-width: 0;
   min-height: 34px;
   padding: 4px 10px;
   gap: 5px;
 }
-.hardcopy-table .document-layout-choice-icon {
+.document-register-listing .document-layout-choice-icon {
   width: 20px;
   height: 20px;
   flex-basis: 20px;
 }
-.hardcopy-table .document-layout-choice:not(.is-active, :hover),
-.hardcopy-table .document-layout-choice:not(.is-active, :hover) .document-layout-choice-icon {
+.document-register-listing .document-layout-choice:not(.is-active, :hover),
+.document-register-listing .document-layout-choice:not(.is-active, :hover) .document-layout-choice-icon {
   color: var(--ui-ink-700);
 }
-.hardcopy-table .table-filters {
+.document-register-listing .table-filters {
   display: grid;
   grid-template-columns: 1fr 1.25fr 1.25fr 1fr;
   align-items: end;
   gap: 8px;
   padding: 0 14px 12px;
 }
-.hardcopy-table .table-filters :is(select, label, input) {
+.document-register-listing .table-filters :is(select, label, input) {
   min-width: 0;
   max-width: none;
   width: 100%;
 }
-.hardcopy-table .table-filters .form-select { padding-right: 30px; }
-.hardcopy-table .table-date-filter > :is(select, input) { flex: 1 1 100%; }
-.hardcopy-table .table-filters [data-table-clear] {
+.document-register-listing .table-filters .form-select { padding-right: 30px; }
+.document-register-listing .table-date-filter > :is(select, input) { flex: 1 1 100%; }
+.document-register-listing .table-filters [data-table-clear] {
   grid-column: 5;
   grid-row: 1;
 }
-@container register (660px <= width < 800px) {
-  .hardcopy-table .table-filters { grid-template-columns: 1fr 1.2fr 1.2fr 1.2fr; }
-  .hardcopy-table .table-filters .form-select { padding-inline: 8px 26px; font-size: 12px; }
-  .hardcopy-table .table-filters [data-date-custom] { grid-column: span 2; }
+@container register (min-width: 660px) {
+  .document-register-listing .table-filters:not(:has(.table-date-filter)) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .document-register-listing .table-filters:has(.table-date-filter):not(:has(> select:nth-of-type(3))) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .document-register-listing .table-filters:not(:has(> select:nth-of-type(3))) [data-table-clear] {
+    grid-column: -1;
+  }
 }
-.hardcopy-table .table-maximize {
+@container register (660px <= width < 800px) {
+  .document-register-listing .table-filters { grid-template-columns: 1fr 1.2fr 1.2fr 1.2fr; }
+  .document-register-listing .table-filters .form-select { padding-inline: 8px 26px; font-size: 12px; }
+  .document-register-listing .table-filters [data-date-custom] { grid-column: span 2; }
+}
+.document-register-listing .table-maximize {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -244,61 +277,62 @@
   padding-inline: 12px;
 }
 @container register (width < 350px) or (660px <= width < 800px) {
-  .hardcopy-table .table-maximize span { display: none; }
+  .document-register-listing .table-maximize span { display: none; }
 }
 .table-create-short { display: none; }
 @container register (width < 720px) {
-  .hardcopy-table .table-create-label { display: none; }
-  .hardcopy-table .table-create-short { display: inline; }
+  .document-register-listing .table-create-label { display: none; }
+  .document-register-listing .table-create-short { display: inline; }
 }
 @container register (width < 660px) {
-  .hardcopy-table .record-register .table-toolbar {
+  .document-register-listing .record-register .table-toolbar {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-auto-flow: row;
     padding: 10px 10px 8px;
   }
-  .hardcopy-table .table-maximize { grid-area: 1 / 2; }
-  .hardcopy-table .table-search:not(:has(+ .js-edit)) { grid-column: 1 / -1; }
-  .hardcopy-table .document-layout-choice { flex: 1; }
-  .hardcopy-table .record-register .table-filters {
+  .document-register-listing .table-toolbar:not(:has(.table-maximize)) .document-layout-switch { grid-column: 1 / -1; }
+  .document-register-listing .table-maximize { grid-area: 1 / 2; }
+  .document-register-listing .table-search:not(:has(+ .js-edit)) { grid-column: 1 / -1; }
+  .document-register-listing .document-layout-choice { flex: 1; }
+  .document-register-listing .record-register .table-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 0 10px 10px;
   }
-  .hardcopy-table .table-filters [data-table-clear] {
+  .document-register-listing .table-filters [data-table-clear] {
     grid-column: 1 / -1;
     grid-row: auto;
   }
 }
 @container register (width < 340px) {
-  .hardcopy-table .table-filters [type="date"] { padding-inline: 5px; }
-  .hardcopy-table .record-register .table thead tr { column-gap: 8px; padding-inline: 10px; }
+  .document-register-listing .table-filters [type="date"] { padding-inline: 5px; }
+  .document-register-listing .record-register .table thead tr { column-gap: 8px; padding-inline: 10px; }
 }
 
 /* Maximizing leaves the page and its modal stack in place. On tall screens
    let only the rows scroll so the header, controls and pager stay available. */
-.table-maximized :is(.app-sidebar, .app-main > .topbar) { display: none; }
-.table-maximized .page-content:has(> .hardcopy-table) { padding: 0; }
-.table-maximized .hardcopy-table .record-register {
+.table-maximized :is(.scan-tools, .app-sidebar, .app-main > .topbar) { display: none; }
+.table-maximized .page-content:has(> .document-register-listing) { padding: 0; }
+.table-maximized .document-register-listing .record-register {
   min-height: 100dvh;
   border: 0;
   border-radius: 0;
 }
 @media (min-width: 660px) and (min-height: 520px) {
-  .table-maximized .hardcopy-table .record-register {
+  .table-maximized .document-register-listing .record-register {
     display: flex;
     flex-direction: column;
     height: 100dvh;
   }
-  .table-maximized .hardcopy-table [data-table-results] {
+  .table-maximized .document-register-listing [data-table-results] {
     display: flex;
     flex-direction: column;
     min-height: 0;
   }
-  .table-maximized .hardcopy-table .table-responsive {
+  .table-maximized .document-register-listing .table-responsive {
     overflow: auto;
     scroll-padding-top: 42px;
   }
-  .table-maximized .hardcopy-table thead { position: sticky; top: 0; z-index: 1; }
+  .table-maximized .document-register-listing thead { position: sticky; top: 0; z-index: 1; }
 }
 
 /* The six compact hardcopy columns fit down to 660px. Keep the shared

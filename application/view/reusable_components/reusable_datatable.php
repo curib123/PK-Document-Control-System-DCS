@@ -64,15 +64,15 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
                 data-bs-target="#editModal" <?= $dt_create_form === '' ? 'data-new-request' : 'data-target="' . html_escape($dt_create_form) . '" data-record="{}"' ?>
                 data-title="<?= html_escape($dt_create) ?>" aria-label="<?= html_escape($dt_create) ?>">
                 <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>
-                <?php if (!empty($dt_create_short)): ?>
+                <?php if (!empty($dt_layout_switch)): ?>
                     <span class="table-create-label"><?= html_escape($dt_create) ?></span>
-                    <span class="table-create-short" aria-hidden="true"><?= html_escape($dt_create_short) ?></span>
+                    <span class="table-create-short" aria-hidden="true">Add</span>
                 <?php else: ?>
                     <?= html_escape($dt_create) ?>
                 <?php endif; ?>
             </button>
         <?php endif; ?>
-        <?php if (!empty($dt_layout_switch)): ?>
+        <?php if (!empty($dt_layout_switch) && $dt_layout === 'table'): ?>
             <button type="button" class="btn btn-light table-maximize" aria-label="Maximize table"
                 title="Maximize table" hidden>
                 <i class="fa-solid fa-expand" aria-hidden="true"></i>

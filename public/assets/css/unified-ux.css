@@ -692,42 +692,6 @@
 
 /* System Documents — exclusive table/folder layouts and accessible
    file-manager style vertical list. Other data tables are unchanged. */
-.document-layout-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  margin: 14px 0 15px;
-  padding: 13px 17px;
-  background: var(--surface);
-  border: 1px solid var(--ui-line);
-  border-radius: 13px;
-}
-
-.document-layout-description {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.document-layout-description strong {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 13px;
-  color: var(--ui-ink-800);
-}
-
-.document-layout-description strong i {
-  color: var(--ui-brand-700);
-}
-
-.document-layout-description small {
-  color: var(--ui-slate-600);
-  font-size: 11px;
-}
-
 .document-layout-switch {
   display: inline-flex;
   flex-shrink: 0;
@@ -869,11 +833,6 @@
 }
 
 @media (max-width: 520px) {
-  .document-layout-bar {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
   .document-layout-switch {
     align-self: stretch;
     justify-content: stretch;
@@ -1025,21 +984,6 @@
 
 /* Nested explorer: tree rows remain in place while sibling branches expand.
    Overrides the older one-folder-at-a-time list without changing the table. */
-.document-layout-bar {
-  padding: 16px 20px;
-  border-radius: 14px;
-}
-
-.document-layout-description strong {
-  font-size: 14px;
-  letter-spacing: -0.02em;
-}
-
-.document-layout-description small {
-  font-size: 11px;
-  line-height: 1.5;
-}
-
 .document-layout-switch {
   position: relative;
   display: inline-flex;
@@ -1505,14 +1449,6 @@
 }
 
 @media (max-width: 540px) {
-  .document-layout-bar {
-    padding: 12px;
-  }
-
-  .document-layout-description small {
-    font-size: 10px;
-  }
-
   .document-layout-switch {
     width: 100%;
     gap: 3px;

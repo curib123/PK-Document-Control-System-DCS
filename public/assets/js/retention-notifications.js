@@ -32,11 +32,17 @@
     });
   }
   document.addEventListener('click', function (event) {
-    if (event.target.closest('[data-scan-alarm-enable]')) {
+    var button = event.target.closest('[data-scan-alarm-enable]');
+    if (button) {
       soundEnabled = true;
       try { localStorage.setItem('pk-scan-alarm-sound', 'yes'); } catch (_) {}
       enableAudio();
-      event.target.textContent = 'Reminder sound enabled';
+      var message = 'Reminder sound enabled';
+      button.title = message;
+      button.setAttribute('aria-label', message);
+      (button.querySelector('[data-sound-label]') || button).textContent = message;
+      var shortLabel = button.querySelector('[data-sound-short]');
+      if (shortLabel) shortLabel.textContent = 'Sound on';
       setTimeout(sound, 100);
     } else if (soundEnabled) enableAudio();
   });
