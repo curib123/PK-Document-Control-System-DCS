@@ -614,15 +614,16 @@
       else field.value = record[field.name] == null ? "" : record[field.name];
     });
     syncUserRoles(target, record.role_ids || [record.role_id]);
-    var heading = document.getElementById(
-      target.id === "stepForm"
-        ? "stepTitle"
-        : target.id === "assignmentForm"
-          ? "assignmentModalTitle"
-          : "editTitle",
-    );
-    if (heading)
-      heading.textContent = title;
+    if (target.hasAttribute("data-user-role-form")) {
+      var reset = target.elements.reset_password;
+      reset.disabled = !record.id;
+      reset.closest("label").hidden = !record.id;
+      target.querySelector("[data-new-password-note]").hidden = !!record.id;
+    }
+    var modal = target.closest(".modal");
+    var heading = modal?.querySelector(".modal-title");
+    if (heading) heading.textContent = title;
+    if (modal) modal.querySelector(".modal-body").scrollTop = 0;
     target.dataset.confirmed = "";
     updateRequestActionFields(target);
     if (target.id === "stepForm") updateStepApprover();

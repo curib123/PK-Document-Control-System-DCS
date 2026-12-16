@@ -1,7 +1,7 @@
 <?php
 $canRole = function ($action) use ($permissions) {
   return isset($permissions['*']) || !empty($permissions['roles'][$action]); };
-$dt_columns = ['name' => 'Role', 'active' => 'Status', 'permissions' => 'Actions'];
+$dt_columns = ['name' => 'Role', 'active' => 'Status', 'permissions' => 'Permissions'];
 $dt_rows = [];
 foreach ($rows as $r) {
   $perms = $grants[$r['id']] ?? [];
@@ -9,7 +9,7 @@ foreach ($rows as $r) {
   $unused = empty($r['user_count']) && empty($r['workflow_count']) && empty($r['request_count']);
   $buttons = [['type' => 'view']];
   if (!$reserved && $canRole('edit'))
-    $buttons[] = ['type' => 'edit'];
+    $buttons[] = ['type' => 'edit', 'title' => 'Edit Role'];
   if (!$reserved && $unused && $r['active'] && $canRole('edit'))
     $buttons[] = [
       'type' => 'action',

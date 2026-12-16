@@ -82,7 +82,7 @@ foreach ($rows as $row) {
         ];
     }
     if ($can_direct && $row['status'] === 'active' && !$hasLockedFile) {
-        $buttons[] = ['type' => 'edit', 'label' => 'Edit'];
+        $buttons[] = ['type' => 'edit', 'title' => 'Edit External Document'];
     }
     if ($can_dispose && $row['status'] === 'active') {
         $buttons[] = [

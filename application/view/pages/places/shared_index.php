@@ -67,7 +67,8 @@ foreach ($rows as $row) {
     $buttons = in_array($cfg['slug'], ['area', 'specific', 'asset'], TRUE)
         ? [] : [['type' => 'view']];
     if ($can('edit') || ($cfg['slug'] === 'scanned-categories' && $can('allocate')))
-        $buttons[] = ['type' => 'edit', 'label' => $cfg['slug'] === 'scanned-categories' ? 'Edit / Allocate' : 'Edit'];
+        $buttons[] = ['type' => 'edit', 'title' => $cfg['slug'] === 'scanned-categories' ? 'Edit Category and Allocations' : 'Edit ' . $cfg['label'],
+            'label' => $cfg['slug'] === 'scanned-categories' ? 'Edit / Allocate' : 'Edit'];
     if ($cfg['active'] && $can('delete') && !empty($row['active'])) {
         $buttons[] = [
             'type' => 'action',

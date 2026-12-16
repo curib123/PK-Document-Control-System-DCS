@@ -126,7 +126,8 @@ if ($folder_value !== '')
           'hardcopy_id' => $domain === 'hardcopy' ? $item['document_id'] : '',
           'recipient_id' => $item['recipient_id']
         ],
-        'buttons' => [['type' => 'view'], ['type' => 'edit', 'modal' => '#assignmentModal', 'form' => '#assignmentForm']]
+        'buttons' => [['type' => 'view'], ['type' => 'edit', 'title' => 'Edit Document Assignment',
+            'modal' => '#assignmentModal', 'form' => '#assignmentForm']]
       ];
     }
     $dt_q = $table['q'];

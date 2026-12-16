@@ -44,7 +44,8 @@ foreach ($rows as $r) {
       'active' => $r['active'],
       'version' => $r['version']
     ],
-    'buttons' => $canUser('edit') && (isset($permissions['*']) || !($r['has_administrator'] ?? (strcasecmp($r['role_name'], 'Administrator') === 0))) ? [['type' => 'view'], ['type' => 'edit']] : [['type' => 'view']]
+    'buttons' => $canUser('edit') && (isset($permissions['*']) || !($r['has_administrator'] ?? (strcasecmp($r['role_name'], 'Administrator') === 0)))
+      ? [['type' => 'view'], ['type' => 'edit', 'title' => 'Edit User']] : [['type' => 'view']]
   ];
   if (isset($permissions['*']) || !empty($permissions['assignment']['direct']))
     $dt_rows[count($dt_rows) - 1]['buttons'][] = [
@@ -147,10 +148,10 @@ $dt_create = $canUser('add') ? 'Add User' : '';
             </fieldset>
             <div class="col-12">
               <div class="alert alert-light border mb-0">
-                A secure temporary password is generated automatically for new accounts and shown once after saving.
-                <label class="form-check mt-2"><input class="form-check-input" type="checkbox" name="reset_password"
-                    value="1" autocomplete="off">
-                  Generate a new temporary password for this existing account</label>
+                <span data-new-password-note>A temporary password will be generated and shown once after saving.</span>
+                <label class="form-check mb-0" hidden><input class="form-check-input" type="checkbox" name="reset_password"
+                    value="1" autocomplete="off" disabled>
+                  Generate a new temporary password for this account</label>
               </div>
             </div>
             <div class="col-12"><label class="form-check"><input class="form-check-input" type="checkbox" name="active"

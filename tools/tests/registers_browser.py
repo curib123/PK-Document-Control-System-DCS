@@ -106,6 +106,35 @@ def check_review(page, base):
     print('PASS Review decisions, cancellation and focus restoration')
 
 
+def check_editors(page, base):
+    page.set_viewport_size(dict(width=390, height=650))
+    open_page(page, base, 'admin/users')
+    page.locator('tr[data-record-id] .js-edit').first.click()
+    modal = page.locator('#editModal')
+    expect(modal.locator('.modal-title')).to_have_text('Edit User')
+    reset = modal.locator('[name=reset_password]')
+    reset.check()
+    modal.locator('.modal-footer [data-bs-dismiss]').click()
+    page.locator('.table-toolbar .js-edit').click()
+    expect(modal.locator('.modal-title')).to_have_text('Add User')
+    expect(reset).to_be_hidden()
+    expect(reset).to_be_disabled()
+    expect(reset).not_to_be_checked()
+    expect(modal.locator('[name=id]')).to_have_value('')
+    expect(modal.locator('[name=version]')).to_have_value('')
+    expect(modal.locator('[data-new-password-note]')).to_be_visible()
+    assert modal.locator('.modal-body').evaluate('e => e.scrollTop') == 0
+    modal.locator('.modal-footer [data-bs-dismiss]').click()
+    open_page(page, base, 'documents/softcopy')
+    page.locator('[data-bs-target="#signatoryModal"]').first.click()
+    expect(page.locator('#signatoryTitle')).to_have_text('Edit Signatories')
+    page.locator('#signatoryModal [data-bs-dismiss]').first.click()
+    page.locator('td [data-bs-target="#editModal"]').first.click()
+    expect(modal.locator('.modal-title')).to_have_text('Correct Softcopy Details')
+    modal.locator('[data-bs-dismiss]').first.click()
+    print('PASS Edit and add user, password reset isolation and document editor titles')
+
+
 def main():
     with demo_site() as (browser, base):
         extra_seed()
@@ -116,6 +145,7 @@ def main():
             ('revised procedure', 1), ('Sample Quality Procedure', 2), ('Template for Revision', 2),
             ('Create Softcopy', 1), ('Josephine Dagum', 0), ('DEMO-2026-002', 0), ('%', 0), ("O'Neil", 0),
         ])
+        check_editors(page, base)
         registers = [
             'my-requests', 'admin/users', 'admin/roles', 'documents/hardcopy', 'documents/softcopy',
             'documents/external', 'documents/scanned', 'admin/document-assignments', 'places/area',
