@@ -839,7 +839,7 @@ SECTIONS = [
              steps=[
                  dict(title='Open the list of places', shot='places-page', marks=['tabs', 'add'],
                       do=['Choose **Area**, **Specific**, **Asset** or **Location**. Create parent places first.',
-                          'Select the Add button, for example **Add Locations**.']),
+                          'Select the Add button, for example **Add Location**.']),
                  dict(title='Add a location', shot='places-modal', marks=['name', 'area', 'specific', 'save'],
                       do=['Type the **Location Name**.', 'Choose the **Area**.', 'Choose the **Specific**.',
                           'Select **Save Record**, then **Confirm**.']),
@@ -864,7 +864,7 @@ SECTIONS = [
              result='Eligible users can select the folder on scanned requests.',
              steps=[
                  dict(title='Create a folder or change its allocation', shot='scan-categories', marks=['add', 'edit'],
-                      do=['Select **Add Scanned Categories** for a new root folder or subfolder.',
+                      do=['Select **Add Scanned Category** for a new root folder or subfolder.',
                           'For an existing folder, check the path and **Allocated Users**, then choose **Edit / Allocate**.'],
                       box=('good', 'A requester without direct folder permissions can choose Create Scanned Category '
                                    'in My Requests and wait for approval.')),

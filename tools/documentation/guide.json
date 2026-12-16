@@ -737,7 +737,7 @@
       "audience": "Administrator or authorized category controller",
       "steps": [
         "Open Master Data and choose Softcopy Categories or External Categories.",
-        "Select Add Softcopy Categories or Add External Categories. Enter Name and Folder. Add Description and Parent Id if needed.",
+        "Select Add Softcopy Category or Add External Category. Enter Name and Folder. Add Description and Parent Id if needed.",
         "For Softcopy Categories, choose Category Type: Folder to nest a parent folder (no code pattern), or Document Number Pattern to generate documents. Numbering patterns increment the numeric segment after the final dash, e.g. PPM-001 to PPM-002.",
         "Keep Active checked. Select Save Record and Confirm.",
         "Use Edit to update a category, or Deactivate to stop offering it in new selections."

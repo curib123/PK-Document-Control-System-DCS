@@ -1,6 +1,7 @@
 <?php
 // Shared Places screen: each master-branch module keeps its own index.php.
 $permissions = $permissions ?? [];
+$itemLabel = ucfirst(str_replace('-categories', ' Category', $cfg['slug']));
 $can = function ($action) use ($permissions, $cfg) {
     if (!empty($cfg['read_only']) && $action !== 'view')
         return FALSE;
@@ -67,7 +68,7 @@ foreach ($rows as $row) {
     $buttons = in_array($cfg['slug'], ['area', 'specific', 'asset'], TRUE)
         ? [] : [['type' => 'view']];
     if ($can('edit') || ($cfg['slug'] === 'scanned-categories' && $can('allocate')))
-        $buttons[] = ['type' => 'edit', 'title' => $cfg['slug'] === 'scanned-categories' ? 'Edit Category and Allocations' : 'Edit ' . $cfg['label'],
+        $buttons[] = ['type' => 'edit', 'title' => $cfg['slug'] === 'scanned-categories' ? 'Edit Category and Allocations' : 'Edit ' . $itemLabel,
             'label' => $cfg['slug'] === 'scanned-categories' ? 'Edit / Allocate' : 'Edit'];
     if ($cfg['active'] && $can('delete') && !empty($row['active'])) {
         $buttons[] = [
@@ -109,7 +110,7 @@ if (isset($parentSources[$cfg['slug']])) {
 }
 $dt_filter_values = ['status' => $dt_filter, 'parent' => $table['parent'] ?: ''];
 $dt_badges = ['active'];
-$dt_create = $can('add') ? 'Add ' . $cfg['label'] : '';
+$dt_create = $can('add') ? 'Add ' . $itemLabel : '';
 $dt_sort = $table['sort'];
 $dt_dir = strtolower($table['dir']);
 $dt_sortable = array_values(array_intersect(
@@ -118,7 +119,7 @@ $dt_sortable = array_values(array_intersect(
 ));
 ?>
 
-<nav class="tab-bar" aria-label="Place categories">
+<nav class="tab-bar place-navigation" aria-label="Place categories">
     <?php foreach ([
         'area' => 'Area',
         'specific' => 'Specific',
@@ -138,7 +139,8 @@ $dt_sortable = array_values(array_intersect(
             'scanned-categories' => 'scanned_categories',
         ][$slug];
         if (isset($permissions['*']) || !empty($permissions[$perm]['view'])): ?>
-            <a href="<?= site_url('places/' . $slug) ?>" class="tab-link <?= $cfg['slug'] === $slug ? 'active' : '' ?>">
+            <a href="<?= site_url('places/' . $slug) ?>" class="tab-link <?= $cfg['slug'] === $slug ? 'active' : '' ?>"
+                <?= $cfg['slug'] === $slug ? 'aria-current="page"' : '' ?>>
                 <?= html_escape($label) ?></a>
         <?php endif; endforeach; ?>
 </nav>

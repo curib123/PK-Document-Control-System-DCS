@@ -625,20 +625,20 @@ def capture(browser, base):
 
     def master_data():
         admin.go('places/location')
-        admin.shot('places-page', marks={'tabs': 'text:Specific', 'add': 'dt:Add Locations'})
-        admin.click('dt:Add Locations')
+        admin.shot('places-page', marks={'tabs': 'text:Specific', 'add': 'dt:Add Location'})
+        admin.click('dt:Add Location')
         admin.shot('places-modal', EDIT_MODAL, marks={
             'name': 'fieldlabel:Location Name', 'area': 'fieldlabel:Area', 'specific': 'fieldlabel:Specific',
             'save': 'text:Save Record'})
         admin.go('places/softcopy-categories')
-        admin.click('dt:Add Softcopy Categories')
+        admin.click('dt:Add Softcopy Category')
         admin.shot('category-modal', EDIT_MODAL, marks={
             'type': 'field:[name="category_type"]', 'pattern': 'field:[name="code_pattern"]',
             'parent': 'field:[name="parent_id"]', 'save': '#editModal button[type="submit"]'})
         admin.go('places/external-categories')
         admin.shot('external-categories', marks={'tabs': '.tab-bar', 'active': '.tab-bar .tab-link.active'})
         admin.go('places/scanned-categories')
-        admin.shot('scan-categories', marks={'add': 'dt:Add Scanned Categories', 'edit': 'button:Edit / Allocate'})
+        admin.shot('scan-categories', marks={'add': 'dt:Add Scanned Category', 'edit': 'button:Edit / Allocate'})
         admin.click('button:Edit / Allocate')
         admin.shot('scan-allocation', EDIT_MODAL, marks={
             'name': '#scannedFolderName', 'parent': 'field:#scannedFolderParent',

@@ -1,3 +1,48 @@
+/* Place navigation must expose every permitted destination, including the current one. */
+.place-navigation.tab-bar {
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  background: var(--ui-surface-muted);
+  margin-bottom: 14px;
+}
+.place-navigation .tab-link {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  white-space: normal;
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+.place-navigation .tab-link:is(:hover, :focus-visible) {
+  color: var(--ui-brand-700);
+  border-color: var(--ui-brand-200);
+  background: var(--surface);
+}
+.place-navigation .tab-link[aria-current] {
+  color: var(--ui-on-accent);
+  border-color: var(--ui-brand-700);
+  background: var(--ui-brand-700);
+}
+.place-navigation + .document-layout-switch { margin: 0 0 14px auto; }
+@media (max-width: 575.98px) {
+  .place-navigation .tab-link {
+    flex-basis: 22%;
+    min-height: 44px;
+    padding: 6px 2px;
+    font-size: 11px;
+  }
+  .place-navigation .tab-link[href$="-categories"] { flex-basis: 30%; }
+}
+
 /* Size the register against its workspace, including when the sidebar is open. */
 .record-register {
   container: register / inline-size;

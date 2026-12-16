@@ -119,7 +119,8 @@ $navPage = end($navParts);
                 <?php endif; ?>
 
                     <?php if ($visible('scanned_documents')): ?>
-                <a class="side-link<?= $active('documents/scanned') ?>" href="<?= site_url('documents/scanned') ?>">
+                <a class="side-link<?= $active('documents/scanned') ?>" href="<?= site_url('documents/scanned') ?>"
+                    <?= $active('documents/scanned') ? 'aria-current="page"' : '' ?>>
                     <i class="fa-solid fa-file-image" aria-hidden="true"></i> Scanned Documents
                 </a>
             <?php endif; ?>
