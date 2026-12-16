@@ -1258,7 +1258,37 @@
   }
   var workflowParent = null;
   var stepTrigger = null;
+  function updateFileApprovers(form) {
+    var panel = form.closest("[data-workflow-version-panel]");
+    var lock = form.elements.document_lock_step_key;
+    var finalFile = form.elements.finalize_step_key;
+    var invalid = !!(lock.value && finalFile?.value && finalFile.selectedIndex <= lock.selectedIndex);
+    var changed = Array.from(form.querySelectorAll("select")).some(function (field) {
+      return !field.selectedOptions[0].defaultSelected;
+    });
+    finalFile?.setAttribute("aria-invalid", String(invalid));
+    form.querySelector("[data-file-feedback]").textContent = invalid
+      ? "The final-file step must come after the locking step."
+      : changed ? "Save or undo these changes before editing steps or publishing." : "";
+    form.querySelector('[type="reset"]').hidden = !changed;
+    form.querySelector('[type="submit"]').disabled = invalid;
+    // Step changes and publication submit different forms, without these selections.
+    panel.querySelectorAll(".workflow-step-actions button, .workflow-version-actions button").forEach(function (button) {
+      if (changed && !button.disabled) {
+        button.dataset.waitForFiles = "";
+        button.disabled = true;
+      } else if (!changed && button.hasAttribute("data-wait-for-files")) {
+        button.disabled = false;
+        delete button.dataset.waitForFiles;
+      }
+    });
+  }
+  document.addEventListener("reset", function (event) {
+    if (event.target.matches(".workflow-files"))
+      setTimeout(function () { updateFileApprovers(event.target); }, 0);
+  });
   document.addEventListener("change", function (event) {
+    if (event.target.matches(".workflow-files select")) updateFileApprovers(event.target.form);
     if (event.target?.id === "stepApproverType") updateStepApprover();
     if (event.target?.hasAttribute("data-workflow-version")) {
       var modal = event.target.closest(".workflow-steps-modal");

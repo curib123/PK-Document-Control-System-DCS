@@ -99,6 +99,19 @@ $dt_create = '';
   }
   $selectedVersionId = (int) ($draft['id'] ?? $published['id'] ?? $versions[0]['id'] ?? 0);
   $requestType = $typeLabel($workflow['request_type']);
+  $fileFields = [];
+  if (in_array($workflow['request_type'], ['softcopy_create', 'softcopy_revise', 'external_create', 'external_revise'], TRUE)) {
+    $fileFields['document_lock_step_key'] = [
+      'id' => 'documentLockStep-', 'label' => 'Document-locking approver',
+      'help' => 'Approval at this step locks eligible Excel, PDF and Word files.'
+    ];
+  }
+  if (in_array($workflow['request_type'], ['softcopy_create', 'softcopy_revise'], TRUE)) {
+    $fileFields['finalize_step_key'] = [
+      'id' => 'finalizeStep-', 'label' => 'Final-file approver',
+      'help' => 'This approver uploads the final file. If locking is enabled, choose a later step.'
+    ];
+  }
   ?>
   <div class="modal fade workflow-steps-modal" data-bs-backdrop="static" data-bs-keyboard="false"
     id="workflowStepsModal-<?= (int) $workflow['id'] ?>" data-workflow-id="<?= (int) $workflow['id'] ?>" tabindex="-1"
@@ -165,6 +178,8 @@ $dt_create = '';
                   <?php foreach ($steps as $i => $step):
                     $approver = $step['approver'] ?? [];
                     $type = $approver['type'] ?? '';
+                    $locksFile = isset($fileFields['document_lock_step_key']) && ($graph['document_lock_step_key'] ?? NULL) === $step['key'];
+                    $finalizesFile = isset($fileFields['finalize_step_key']) && ($graph['finalize_step_key'] ?? NULL) === $step['key'];
                     $record = [
                       'workflow_version_id' => $version['id'],
                       'step_key' => $step['key'] ?? '',
@@ -185,6 +200,11 @@ $dt_create = '';
                             <span><?= $type === 'role' ? 'Role' : 'User' ?> · <?= $esc($approver['label'] ?? 'Unassigned') ?></span>
                           <?php else: ?>
                             <span><?= $type === 'requester_leader' ? "Requester's leader" : 'Requester account' ?></span>
+                          <?php endif; ?>
+                          <?php if ($locksFile): ?>
+                            <span class="workflow-file-tag"><i class="fa-solid fa-lock" aria-hidden="true"></i> Locks document</span>
+                          <?php elseif ($finalizesFile): ?>
+                            <span class="workflow-file-tag"><i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i> Uploads final file</span>
                           <?php endif; ?>
                         </span>
                       </div>
@@ -213,7 +233,7 @@ $dt_create = '';
                             </form>
                           <?php endforeach; ?>
                           <form method="post" action="<?= site_url('admin/workflows/step/remove') ?>"
-                            data-confirm="Remove “<?= $esc($step['name']) ?>” from this draft?" autocomplete="off">
+                            data-confirm="Remove “<?= $esc($step['name']) ?>” from this draft?<?= $locksFile || $finalizesFile ? ' This also clears its file assignment.' : '' ?>" autocomplete="off">
                             <input type="hidden" name="return_query">
                             <input type="hidden" name="id" value="<?= (int) $version['id'] ?>">
                             <input type="hidden" name="workflow_id" value="<?= (int) $workflow['id'] ?>">
@@ -231,12 +251,9 @@ $dt_create = '';
                   <?php endforeach; ?>
                 </ol>
               <?php endif; ?>
-              <?php if ($isDraft && $canEdit && in_array($workflow['request_type'], [
-                'softcopy_create', 'softcopy_revise', 'external_create', 'external_revise'
-              ], TRUE)): ?>
+              <?php if ($editable && $steps && $fileFields): ?>
                 <form method="post" action="<?= site_url('admin/workflows/document-lock-approver') ?>"
-                  data-confirm="Save the designated document-locking approver?" autocomplete="off"
-                  class="border rounded p-3 mb-3">
+                  data-confirm="Save the file approver settings for this draft?" autocomplete="off" class="workflow-files">
                   <input type="hidden" name="return_query">
                   <input type="hidden" name="workflow_version_id" value="<?= (int) $version['id'] ?>">
                   <input type="hidden" name="workflow_id" value="<?= (int) $workflow['id'] ?>">
@@ -244,59 +261,29 @@ $dt_create = '';
                   <input type="hidden" name="confirmed" value="no">
                   <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>"
                     value="<?= $this->security->get_csrf_hash() ?>">
-                  <label class="form-label" for="documentLockStep-<?= (int) $version['id'] ?>">
-                    Document-locking approver
-                  </label>
-                  <div class="d-flex gap-2 flex-wrap">
-                    <select class="form-select" id="documentLockStep-<?= (int) $version['id'] ?>"
-                      name="document_lock_step_key" autocomplete="off" style="max-width: 32rem">
-                      <option value="">No locking approver selected</option>
-                      <?php foreach ($steps as $step): ?>
-                        <option value="<?= $esc($step['key']) ?>"
-                          <?= ($graph['document_lock_step_key'] ?? NULL) === $step['key'] ? 'selected' : '' ?>>
-                          <?= $esc($step['name']) ?> — <?= $esc($step['approver']['label'] ?? 'Configured approver') ?>
-                        </option>
-                      <?php endforeach; ?>
-                    </select>
-                    <button class="btn btn-outline-primary" type="submit">Save Approver</button>
+                  <?php foreach ($fileFields as $field => $options):
+                    $fieldId = $options['id'] . (int) $version['id'];
+                    ?>
+                    <div class="workflow-file-field">
+                      <label class="form-label" for="<?= $fieldId ?>"><?= $options['label'] ?></label>
+                      <select class="form-select" id="<?= $fieldId ?>" name="<?= $field ?>"
+                        aria-describedby="<?= $fieldId ?>-help" autocomplete="off">
+                        <option value="" <?= empty($graph[$field]) ? 'selected' : '' ?>>None</option>
+                        <?php foreach ($steps as $i => $step): ?>
+                          <option value="<?= $esc($step['key']) ?>" <?= ($graph[$field] ?? NULL) === $step['key'] ? 'selected' : '' ?>>
+                            Step <?= $i + 1 ?> · <?= $esc($step['approver']['label'] ?? $step['name']) ?>
+                          </option>
+                        <?php endforeach; ?>
+                      </select>
+                      <small id="<?= $fieldId ?>-help"><?= $options['help'] ?></small>
+                    </div>
+                  <?php endforeach; ?>
+                  <div class="workflow-file-actions">
+                    <span role="status" data-file-feedback></span>
+                    <button type="reset" class="btn btn-light" hidden>Undo</button>
+                    <button class="btn btn-outline-primary" type="submit">Save <?= count($fileFields) === 1 ? 'Approver' : 'Approvers' ?></button>
                   </div>
-                  <small class="form-text d-block mt-2">
-                    Only this step’s approval locks eligible Excel, PDF, or Word attachments. Later workflow steps continue normally.
-                  </small>
-                  <?php if (in_array($workflow['request_type'], ['softcopy_create', 'softcopy_revise'], TRUE)): ?>
-                    <label class="form-label mt-3" for="finalizeStep-<?= (int) $version['id'] ?>">
-                      Final-file approver (uploads the final controlled file)
-                    </label>
-                    <select class="form-select" id="finalizeStep-<?= (int) $version['id'] ?>"
-                      name="finalize_step_key" autocomplete="off" style="max-width: 32rem">
-                      <option value="">No final-file step selected</option>
-                      <?php foreach ($steps as $step): ?>
-                        <option value="<?= $esc($step['key']) ?>"
-                          <?= ($graph['finalize_step_key'] ?? NULL) === $step['key'] ? 'selected' : '' ?>>
-                          <?= $esc($step['name']) ?> — <?= $esc($step['approver']['label'] ?? 'Configured approver') ?>
-                        </option>
-                      <?php endforeach; ?>
-                    </select>
-                    <small class="form-text d-block mt-2">
-                      This approver must upload their edited file to approve. It becomes the final controlled document; the requester’s locked file is kept as history. Must come after the locking step.
-                    </small>
-                  <?php endif; ?>
                 </form>
-              <?php elseif (!$isDraft && in_array($workflow['request_type'], [
-                'softcopy_create', 'softcopy_revise', 'external_create', 'external_revise'
-              ], TRUE) && !empty($graph['document_lock_step_key'])): ?>
-                <p class="small text-secondary">Document-locking approver:
-                  <?php foreach ($steps as $step)
-                    if ($step['key'] === $graph['document_lock_step_key']) {
-                      echo $esc($step['name']) . ' — ' . $esc($step['approver']['label'] ?? 'Configured approver');
-                      break;
-                    } ?>
-                </p>
-                <?php if (!empty($graph['finalize_step_key'])): foreach ($steps as $step)
-                  if ($step['key'] === $graph['finalize_step_key']) { ?>
-                    <p class="small text-secondary">Final-file approver:
-                      <?= $esc($step['name']) ?> — <?= $esc($step['approver']['label'] ?? 'Configured approver') ?></p>
-                  <?php break; } endif; ?>
               <?php endif; ?>
               </div>
               <?php if ($editable): ?>
