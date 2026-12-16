@@ -122,6 +122,14 @@ class Administration extends MY_Controller
         $table = $this->table_state('assigned_date');
         list($assignmentRows, $total, $table['page']) = $this->Administration_model->document_assignments($domain, $browser, $table);
         $selectedDocuments = array_column($assignmentRows, 'document_id');
+        $users = $this->Administration_model->user_options();
+        $owners = array_column($users, 'name', 'id');
+        // An inactive account can still hold documents but cannot receive new assignments.
+        if ($table['owner'] && !isset($owners[$table['owner']]) && $this->can('users', 'view')) {
+            $owner = $this->db->select('first_name,last_name')->get_where('users', ['id' => $table['owner']])->row_array();
+            if ($owner)
+                $owners[$table['owner']] = trim($owner['first_name'] . ' ' . $owner['last_name']) . ' (Inactive)';
+        }
         $this->render('Assign Documents', 'pages/administration/document_assignments', [
             'selected_domain' => $domain,
             'folder_value' => $browser['folder'],
@@ -136,7 +144,8 @@ class Administration extends MY_Controller
                 $this->Document_model->options_in_folder('hardcopy', $browser, $table['q'], $selectedDocuments) : [],
             'location_options' => $domain === 'hardcopy' ? $this->Document_model->hardcopy_locations() : [],
             'category_options' => $domain === 'softcopy' ? $this->Folder_model->tree('softcopy') : [],
-            'users_list' => $this->Administration_model->user_options(),
+            'users_list' => $users,
+            'assignment_owners' => $owners,
             'assignment_rows' => $assignmentRows
         ]);
     }

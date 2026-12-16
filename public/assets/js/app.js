@@ -605,6 +605,8 @@
       var source = event.detail.source;
       var documents = source.querySelector("#assignmentForm [data-document-domain] select");
       var add = source.getElementById("newAssignment");
+      var tabs = source.querySelector(".assignments-tabs");
+      if (tabs) document.querySelector(".assignments-tabs").replaceChildren(...tabs.childNodes);
       if (documents) assignmentOptions = Array.from(documents.options);
       if (add) document.getElementById("newAssignment").dataset.record = add.dataset.record;
     });

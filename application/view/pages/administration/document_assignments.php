@@ -1,9 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 $domain = $selected_domain;
-$folderQuery = ['domain' => $domain];
-if ($folder_value !== '')
-  $folderQuery['folder'] = $folder_value;
+$ownerQuery = $table['owner'] ? '&owner=' . (int) $table['owner'] : '';
 ?>
 
 <section class="document-assignments-page" aria-label="Document assignments">
@@ -12,7 +10,7 @@ if ($folder_value !== '')
     <nav class="tab-bar assignments-tabs" aria-label="Assignment document type">
       <?php foreach (['hardcopy' => 'Hardcopy / Places', 'softcopy' => 'Softcopy / Categories'] as $key => $label): ?>
         <a class="tab-link <?= $domain === $key ? 'active' : '' ?>"
-          href="<?= site_url('admin/document-assignments') . '?domain=' . $key ?>" <?= $domain === $key ? 'aria-current="page"' : '' ?>>
+          href="<?= html_escape(site_url('admin/document-assignments') . '?domain=' . $key . $ownerQuery) ?>" <?= $domain === $key ? 'aria-current="page"' : '' ?>>
           <?= html_escape($label) ?>
         </a>
       <?php endforeach; ?>
@@ -123,7 +121,7 @@ if ($folder_value !== '')
     $dt_sort = $table['sort'];
     $dt_dir = strtolower($table['dir']);
     $dt_sortable = array_keys($dt_columns);
-    $dt_filters = ['owner' => ['' => 'All Assigned Users'] + array_column($users_list, 'name', 'id')];
+    $dt_filters = ['owner' => ['' => 'All Assigned Users'] + $assignment_owners];
     $dt_filter_values = ['owner' => $table['owner']];
     $dt_badges = [];
     $dt_create = '';
