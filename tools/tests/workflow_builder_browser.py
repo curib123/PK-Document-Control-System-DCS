@@ -18,7 +18,8 @@ def draft_graph():
 
 
 def check_workflow_actions(page):
-    expect(page.locator('#viewModal, script[src*="document-view.js"]')).to_have_count(0)
+    expect(page.locator('#viewModal, #actionModal')).to_have_count(0)
+    expect(page.locator('script[src*="document-view.js"], script[src*="row-actions.js"]')).to_have_count(0)
     register = page.locator('.workflow-register')
     expect(register.locator('.js-view, [data-row-view], .table-cell-view, [data-bs-target="#viewModal"]')).to_have_count(0)
     rows = register.locator('tr[data-record-id]')
