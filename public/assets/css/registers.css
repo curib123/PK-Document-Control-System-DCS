@@ -70,9 +70,12 @@
 .record-register .table thead th { color: var(--ui-ink-700); }
 .assignments-register .table thead th[data-column="assigned_date"] { text-align: left; }
 @container stackable (width > 880px) {
-  .record-register .table thead th.table-actions-column { width: 22%; }
+  .record-register .table thead th.table-actions-column { width: 182px; }
   .record-register .table thead th:first-child:nth-last-child(-n+6) { width: 25%; }
-  .record-register .table thead th.table-actions-column:nth-child(-n+6) { width: 28%; }
+  .record-register .table thead th.table-actions-column:nth-child(-n+6) { width: 228px; }
+  .record-register .table:not(:has(.record-actions-horizontal > :nth-child(2))) th.table-actions-column {
+    width: 160px;
+  }
   .assignments-register .record-register .table thead th[data-column="title"] { width: 44%; }
 }
 .record-register .table-sort { max-width: 100%; gap: 5px; }
@@ -130,22 +133,42 @@
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  flex-wrap: wrap;
-  white-space: normal;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.record-register .table-actions .record-actions-horizontal {
+  justify-content: safe flex-end;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.record-register .doc-tree-file .doc-tree-actions {
+  flex: 0 0 48%;
+  width: 48%;
+}
+@container register (max-width: 880px) {
+  .record-register .doc-tree-file { flex-wrap: wrap; }
+  .record-register .doc-tree-file .doc-tree-actions { flex-basis: 100%; width: 100%; }
 }
 .record-register .table-actions .record-actions-horizontal > :is(.record-action, .btn) {
-  max-width: 100%;
-  min-width: 0;
-  white-space: normal !important;
+  flex: 0 0 auto;
+  white-space: nowrap;
   height: auto;
   line-height: 1.4;
   text-align: center;
+  border-radius: 7px;
+  padding-inline: 8px;
 }
-.record-register .record-actions-horizontal > :is(.record-action, .btn) span {
-  flex-shrink: 1;
-  min-width: 0;
-  white-space: normal;
-  overflow-wrap: anywhere;
+.record-register .record-actions-horizontal > :is(.record-action, .btn):focus-visible {
+  outline: 2px solid var(--ui-brand-500);
+  outline-offset: -2px;
+}
+.record-register .table-actions .record-action {
+  color: var(--ui-ink-700);
+}
+.record-register .table-actions .record-action:is(:hover, :focus-visible) {
+  color: var(--ui-on-accent);
+  background: var(--ui-brand-700);
+  border-color: var(--ui-brand-700);
 }
 .record-register .table-actions .record-action.record-action-danger {
   color: var(--ui-red-700);
@@ -315,7 +338,7 @@
   .hardcopy-table .table th[data-column="status"] { width: 86px; }
   .hardcopy-table .table thead th.table-actions-column { width: 168px; }
   .hardcopy-table .table .badge-status { padding-inline: 7px; }
-  .hardcopy-table .table-actions .record-action i { display: none; }
+  .hardcopy-table .record-actions-horizontal:not(.is-compact) .record-action i { display: none; }
   .hardcopy-table .table-actions .btn-icon.record-action { padding-inline: 6px; }
 }
 
@@ -368,8 +391,7 @@
     margin-bottom: 2px;
   }
   .record-register .table :is(td[colspan], .table-actions-cell) { grid-column: 1 / -1; }
-  .record-register .table-actions-cell .table-actions { justify-content: flex-start; }
-  .record-register .table-actions .record-actions-horizontal { gap: 7px; }
+  .record-register .table-actions .record-actions-horizontal { justify-content: flex-start; gap: 6px; }
   .record-register .table-actions .record-actions-horizontal > :is(.record-action, .btn) {
     min-height: 40px;
     padding: 7px 12px;
@@ -437,7 +459,7 @@
   }
   .record-register .table-actions-cell .table-actions { margin-top: 5px; }
   .record-register .table-actions .record-actions-horizontal > :is(.record-action, .btn) {
-    flex: 1 1 auto !important;
+    flex: 1 0 auto;
     min-height: 44px;
     padding-inline: 9px;
   }
@@ -446,6 +468,24 @@
 }
 @container register (max-width: 320px) {
   .record-register .table-filters { grid-template-columns: minmax(0, 1fr); }
+}
+/* Keep all controls available even in an indented folder on a narrow phone. */
+.record-register .table-actions .record-actions-horizontal.is-compact {
+  gap: 4px;
+}
+.record-register .table-actions .record-actions-horizontal.is-compact > :is(.record-action, .btn) {
+  flex: 1 1 0;
+  min-width: 26px;
+  max-width: 36px;
+  padding-inline: 0;
+}
+.record-register .record-actions-horizontal.is-compact > :is(.record-action, .btn) span { display: none; }
+.record-register .record-actions-horizontal.is-compact > :is(.record-action, .btn) i { font-size: 14px; }
+@container register (max-width: 880px) {
+  .record-register .table-actions .record-actions-horizontal.is-compact > :is(.record-action, .btn) {
+    max-width: 46px;
+    min-height: 42px;
+  }
 }
 @container register (max-width: 410px) {
   .record-register .table-footer > div.d-flex {

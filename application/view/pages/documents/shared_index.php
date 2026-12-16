@@ -76,7 +76,7 @@ foreach ($rows as $r) {
         $buttons[] = ['type' => 'edit', 'title' => $cfg['domain'] === 'softcopy' ? 'Correct Softcopy Details' : 'Edit Hardcopy Document'];
     // Signatories are metadata, so they stay editable even when the file is locked.
     if ($cfg['domain'] === 'softcopy' && $can && !empty($r['can_write']) && $r['status'] === 'active')
-        $buttons[] = ['type' => 'edit', 'label' => 'Signatories', 'title' => 'Edit Signatories', 'icon' => 'fa-solid fa-file-signature',
+        $buttons[] = ['type' => 'edit', 'label' => 'Signatories', 'title' => 'Edit Signatories', 'icon' => 'fa-solid fa-signature',
             'modal' => '#signatoryModal', 'form' => '#signatoryForm'];
     if ($cfg['domain'] === 'softcopy') {
         if ($r['status'] === 'active' && (isset($permissions['*']) ||

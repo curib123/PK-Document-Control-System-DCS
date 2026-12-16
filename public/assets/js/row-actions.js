@@ -1,3 +1,61 @@
+/* Fit the permitted actions, including long labels, to the actual cell. */
+(function () {
+  "use strict";
+  var register = document.querySelector(".record-register");
+  if (!register) return;
+  var groups = [];
+  function fit(rows) {
+    // Batch the layout reads between writes, even on a 100-record page.
+    rows.forEach(function (row) { row.classList.remove("is-compact"); });
+    var crowded = rows.filter(function (row) {
+      return row.clientWidth && row.scrollWidth > row.clientWidth + 1;
+    });
+    crowded.forEach(function (row) { row.classList.add("is-compact"); });
+  }
+  var observer = new ResizeObserver(function (entries) {
+    fit(entries.map(function (entry) { return entry.target; }));
+  });
+  function observeRows() {
+    observer.disconnect();
+    groups = Array.from(register.querySelectorAll(".record-actions-horizontal"));
+    groups.forEach(function (group) { observer.observe(group); });
+  }
+  observeRows();
+  document.fonts.ready.then(function () { fit(groups); });
+  document.addEventListener("pk:table-updated", observeRows);
+
+  // One hint at a time, outside the clipping boundary of the table.
+  var hint, trigger;
+  function hideHint() {
+    hint?.dispose();
+    hint = trigger = null;
+  }
+  function showHint(event) {
+    var button = event.target.closest(".record-actions-horizontal.is-compact > [aria-label]");
+    if (!button || trigger === button || event.pointerType === "touch") return;
+    hideHint();
+    trigger = button;
+    hint = new bootstrap.Tooltip(button, {
+      trigger: "manual", container: "body", animation: false,
+      title: button.getAttribute("aria-label"),
+    });
+    hint.show();
+  }
+  register.addEventListener("pointerover", showHint);
+  register.addEventListener("focusin", function (event) {
+    if (event.target.matches(":focus-visible")) showHint(event);
+  });
+  register.addEventListener("pointerout", function (event) {
+    if (trigger && !trigger.contains(event.relatedTarget)) hideHint();
+  });
+  register.addEventListener("focusout", hideHint);
+  register.addEventListener("click", hideHint, true);
+  document.addEventListener("pk:table-updated", hideHint);
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") hideHint();
+  });
+})();
+
 /* Row actions ask for input only when their operation uses it. */
 (function () {
   "use strict";

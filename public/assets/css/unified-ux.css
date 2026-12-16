@@ -1592,8 +1592,7 @@
   }
 }
 
-/* All record actions use one accessible icon + visible label button.
- * Applies to shared tables, grid records, and nested folder documents. */
+/* Table, grid and folder actions share a single horizontal row. */
 .table-actions {
   display: flex;
   justify-content: flex-end;
@@ -1606,13 +1605,13 @@
   white-space: nowrap;
 }
 
-/* Intrinsic row width reserves space for every permitted action. */
 .record-actions-horizontal {
   display: flex;
-  flex-wrap: nowrap;
+  flex-flow: row nowrap;
   justify-content: inherit;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  white-space: nowrap;
   width: max-content;
   min-width: 100%;
   max-width: none;
@@ -1640,10 +1639,10 @@
 .document-register-listing .table-actions .btn-icon.record-action,
 .doc-tree-actions .btn-icon.record-action {
   display: inline-flex;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   width: auto;
   height: auto;
   min-height: 34px;
