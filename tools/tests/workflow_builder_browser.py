@@ -3,7 +3,7 @@ import json
 
 from playwright.sync_api import expect
 
-from dashboard_scope_browser import demo_site, signed_in, sql
+from dashboard_scope_browser import demo_site, insert, signed_in, sql
 
 
 def confirm_save(page):
@@ -15,6 +15,50 @@ def confirm_save(page):
 
 def draft_graph():
     return json.loads(sql("SELECT graph FROM workflow_versions WHERE workflow_id=1 AND status='draft'"))
+
+
+def check_layout(page, editor):
+    for width, height in [(320, 570), (390, 780), (768, 1024), (740, 360), (1366, 768)]:
+        page.set_viewport_size(dict(width=width, height=height))
+        body = editor.locator('.modal-body:visible')
+        assert body.evaluate('e => e.scrollWidth <= e.clientWidth && e.clientHeight > 80')
+        footer = editor.locator('.workflow-version-actions:visible')
+        expect(footer).to_be_in_viewport(ratio=1)
+        assert footer.evaluate('e => e.scrollWidth <= e.clientWidth')
+        assert editor.locator('.modal-content').evaluate('e => e.scrollHeight <= e.clientHeight + 1')
+        body.evaluate('e => e.scrollTop = e.scrollHeight')
+        expect(footer).to_be_in_viewport(ratio=1)
+        body.evaluate('e => e.scrollTop = 0')
+
+
+def check_limits(browser, page, base):
+    workflow_id = insert('workflows', workflow_key='first_draft', request_type='hardcopy_update',
+                         name='New workflow', active=0, created_by=1)
+    url = base + f'admin/workflows?q=New+workflow&workflow={workflow_id}'
+    page.goto(url)
+    editor = page.locator(f'#workflowStepsModal-{workflow_id}')
+    expect(editor.locator('[data-workflow-version]')).to_have_count(0)
+    editor.get_by_role('button', name='Start First Draft').click()
+    confirm_save(page)
+    expect(editor.get_by_role('button', name='Validate & Publish')).to_be_disabled()
+    expect(editor.get_by_role('button', name='Add Approval Step')).to_be_enabled()
+    steps = [dict(name='A' * 120, key=f'step_{i}', approver={'type': 'requester'}) for i in range(1, 31)]
+    sql(f"UPDATE workflow_versions SET graph='{json.dumps({'steps': steps})}' WHERE workflow_id={workflow_id}")
+    page.goto(url)
+    expect(editor.locator('.workflow-step-row')).to_have_count(30)
+    expect(editor.get_by_role('button', name='Add Approval Step')).to_be_disabled()
+    expect(editor.locator('.workflow-step-row').first.get_by_label('Move step up')).to_be_disabled()
+    expect(editor.locator('.workflow-step-row').last.get_by_label('Move step down')).to_be_disabled()
+    check_layout(page, editor)
+    sql("""DELETE rp FROM role_permissions rp JOIN permissions p ON p.id=rp.permission_id
+           WHERE rp.role_id=5 AND p.module_key='workflows';
+           INSERT INTO role_permissions(role_id,permission_id)
+           SELECT 5,id FROM permissions WHERE module_key='workflows' AND action_key='view'""")
+    staff = signed_in(browser, base, 'staff')
+    staff.goto(url)
+    expect(staff.locator('.workflow-steps-modal.show')).to_contain_text('Read only')
+    expect(staff.locator('.workflow-steps-modal form, #stepForm')).to_have_count(0)
+    print('PASS first draft, empty and 30-step limits, long names, scrolling and view-only controls')
 
 
 def exercise(page, base):
@@ -53,6 +97,12 @@ def exercise(page, base):
     print('PASS live pagination and search load the matching workflow editor')
     draft = editor.locator('[data-draft="yes"]')
     steps = draft.locator('.workflow-step-row')
+    check_layout(page, editor)
+    editor.locator('[data-workflow-version]').select_option(index=1)
+    expect(draft).to_be_hidden()
+    expect(editor.locator('.workflow-step-actions:visible')).to_have_count(0)
+    editor.get_by_role('button', name='Return to Draft').click()
+    expect(draft).to_be_visible()
     previous = draft_graph()['steps']
     edit = steps.nth(1).locator('.js-workflow-step')
     edit.click()
@@ -111,4 +161,5 @@ if __name__ == '__main__':
         errors = []
         admin.on('pageerror', lambda error: errors.append(str(error)))
         exercise(admin, base)
+        check_limits(browser, admin, base)
         assert not errors, errors

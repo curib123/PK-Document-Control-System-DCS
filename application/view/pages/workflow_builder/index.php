@@ -88,15 +88,17 @@ $dt_create = '';
 <?php foreach ($workflow_editors as $workflow): ?>
   <?php
   $versions = $workflow['versions'] ?? [];
-  $hasDraft = FALSE;
-  $selectedVersionId = 0;
-  foreach ($versions as $v)
+  $draft = NULL;
+  $published = NULL;
+  foreach ($versions as $v) {
     if ($v['status'] === 'draft') {
-      $hasDraft = TRUE;
-      $selectedVersionId = (int) $v['id'];
+      $draft = $v;
+    } elseif ($v['is_default']) {
+      $published = $v;
     }
-  if (!$selectedVersionId && $versions)
-    $selectedVersionId = (int) $versions[0]['id'];
+  }
+  $selectedVersionId = (int) ($draft['id'] ?? $published['id'] ?? $versions[0]['id'] ?? 0);
+  $requestType = $typeLabel($workflow['request_type']);
   ?>
   <div class="modal fade workflow-steps-modal" data-bs-backdrop="static" data-bs-keyboard="false"
     id="workflowStepsModal-<?= (int) $workflow['id'] ?>" data-workflow-id="<?= (int) $workflow['id'] ?>" tabindex="-1"
@@ -107,78 +109,59 @@ $dt_create = '';
           <div class="workflow-modal-heading">
             <span class="workflow-modal-icon" aria-hidden="true"></span>
             <div>
-              <p class="workflow-modal-eyebrow">Approval workflow</p>
-              <h2 class="modal-title h6 mb-1" id="workflowTitle-<?= (int) $workflow['id'] ?>"><?= $esc($workflow['name']) ?>
+              <p class="workflow-modal-eyebrow"><?= $esc($requestType === $workflow['name'] ? 'Approval workflow' : $requestType) ?></p>
+              <h2 class="modal-title" id="workflowTitle-<?= (int) $workflow['id'] ?>"><?= $esc($workflow['name']) ?>
               </h2>
-              <p class="small text-secondary mb-0">
-                <?php if ($workflow['request_type'] === Request_policy::REVISION_TEMPLATE): ?>
-                  The Document Control Officer role must be last. Its approval requires an editable template upload.
-                <?php else: ?>
-                  Approval Process Timeline for <?= $esc($typeLabel($workflow['request_type'])) ?> requests
-                <?php endif; ?>
-              </p>
             </div>
           </div>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <div class="workflow-version-toolbar d-flex justify-content-between align-items-end gap-3 flex-wrap mb-3">
-            <div class="workflow-version-picker flex-grow-1" style="max-width:360px">
+          <?php if ($versions): ?>
+            <div class="workflow-version-picker">
               <label class="form-label" for="workflowVersion-<?= (int) $workflow['id'] ?>">Workflow Version</label>
               <select class="form-select" id="workflowVersion-<?= (int) $workflow['id'] ?>" data-workflow-version autocomplete="off">
                 <?php foreach ($versions as $v): ?>
                   <option value="<?= (int) $v['id'] ?>" <?= (int) $v['id'] === $selectedVersionId ? 'selected' : '' ?>>Version
                     <?= (int) $v['version_number'] ?> ·
-                    <?= $esc(ucfirst($v['status'])) ?>    <?= $v['is_default'] ? ' · Default' : '' ?></option>
+                    <?= $v['is_default'] ? 'Published default' : $esc(ucfirst($v['status'])) ?></option>
                 <?php endforeach; ?>
               </select>
-              <?php if (!$versions): ?><span class="small text-secondary">No version exists yet.</span><?php endif; ?>
             </div>
-            <?php if ($canEdit && !$hasDraft): ?>
-              <form method="post" action="<?= site_url('admin/workflows/clone') ?>"
-                data-confirm="Create a new editable workflow draft?" autocomplete="off">
-                <input type="hidden" name="id" value="<?= (int) $workflow['id'] ?>">
-                <input type="hidden" name="return_query">
-                <input type="hidden" name="workflow_id" value="<?= (int) $workflow['id'] ?>">
-                <input type="hidden" name="confirmed" value="no">
-                <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>"
-                  value="<?= $this->security->get_csrf_hash() ?>">
-                <button type="submit" class="btn btn-primary"><i
-                    class="fa-solid fa-code-branch me-1"></i><?= $versions ? 'Create Next Draft' : 'Start First Draft' ?></button>
-              </form>
-            <?php endif; ?>
+          <?php endif; ?>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <?php if (!$versions): ?>
+          <div class="modal-body empty-state">
+            <strong>No workflow versions yet</strong>
+            <span class="empty-hint"><?= $canEdit ? 'Start a draft to set the approval order.' : 'No approval steps have been configured.' ?></span>
           </div>
+        <?php endif; ?>
           <?php foreach ($versions as $version):
             $graph = json_decode($version['graph'], TRUE);
             $steps = is_array($graph['steps'] ?? NULL) ? $graph['steps'] : [];
             $isDraft = $version['status'] === 'draft';
+            $editable = $isDraft && $canEdit;
             $graphHash = hash('sha256', (string) $version['graph']);
             ?>
             <div data-workflow-version-panel="<?= (int) $version['id'] ?>" data-draft="<?= $isDraft ? 'yes' : 'no' ?>"
               <?= (int) $version['id'] !== $selectedVersionId ? 'hidden' : '' ?>>
-              <div class="workflow-stage-overview mb-3">
-                <div><small class="text-secondary">Setup
-                    stage</small><strong><?= $isDraft ? ($steps ? 'Ready for review' : 'Add your first approver') : 'Published version' ?></strong>
-                </div>
-                <div><small class="text-secondary">Approval steps</small><strong><?= count($steps) ?> / 30</strong></div>
-                <div><small class="text-secondary">Next
-                    action</small><strong><?= $isDraft ? 'Configure, then publish' : 'Create a draft to revise' ?></strong>
-                </div>
+              <div class="modal-body">
+              <div class="workflow-route-heading">
+                <h3>Approval steps <span><?= count($steps) ?><?= $editable ? ' / 30' : '' ?></span></h3>
+                <?php if (!$editable): ?>
+                  <span><i class="fa-solid fa-lock" aria-hidden="true"></i> Read only</span>
+                <?php elseif (count($steps) === 30): ?>
+                  <span>Step limit reached</span>
+                <?php endif; ?>
               </div>
-              <div class="workflow-version-meta d-flex gap-2 flex-wrap align-items-center mb-3">
-                <span
-                  class="badge <?= $isDraft ? 'text-bg-warning' : 'text-bg-success' ?>"><?= $esc(ucfirst($version['status'])) ?></span>
-                <?php if ($version['is_default']): ?><span class="badge text-bg-primary">Published
-                    default</span><?php endif; ?>
-                <small class="text-secondary"><?= count($steps) ?> approval <?= count($steps) === 1 ? 'step' : 'steps' ?></small>
-              </div>
+              <?php if ($workflow['request_type'] === Request_policy::REVISION_TEMPLATE): ?>
+                <p class="workflow-note">The Document Control Officer role must come last and upload an editable template to approve.</p>
+              <?php endif; ?>
               <?php if (!$steps): ?>
                 <div class="empty-state"><strong>No approval steps defined.</strong>
                   <span
-                    class="empty-hint"><?= $isDraft ? 'Add an approval step before publishing.' : 'This version has no route.' ?></span>
+                    class="empty-hint"><?= $editable ? 'Add an approval step before publishing.' : 'This version has no route.' ?></span>
                 </div>
               <?php else: ?>
-                <ol class="workflow-step-list mb-3" aria-label="Approval Process Timeline">
+                <ol class="workflow-step-list" aria-label="Approval Process Timeline">
                   <?php foreach ($steps as $i => $step):
                     $approver = $step['approver'] ?? [];
                     $type = $approver['type'] ?? '';
@@ -193,24 +176,27 @@ $dt_create = '';
                       'graph_hash' => $graphHash
                     ];
                     ?>
-                    <li class="workflow-step-row <?= $i === count($steps) - 1 ? 'is-final-step' : '' ?>"
-                      style="--workflow-step-index: <?= min($i, 8) ?>">
-                      <div class="workflow-step-content flex-grow-1">
+                    <li class="workflow-step-row">
+                      <div class="workflow-step-content">
                         <strong class="workflow-step-name d-block"><?= $esc($step['name'] ?? 'Unnamed Step') ?></strong>
                         <span class="workflow-step-assignee">
-                          <span class="workflow-step-assignee-type"><?= $esc(ucwords(str_replace('_', ' ', $type))) ?></span>
-                          <span><?= $esc($approver['label'] ?? ($type === 'requester_leader' ? "Requester's leader" : 'Requester')) ?></span>
+                          <i class="fa-solid <?= $type === 'role' ? 'fa-users' : 'fa-user' ?>" aria-hidden="true"></i>
+                          <?php if (in_array($type, ['role', 'user'], TRUE)): ?>
+                            <span><?= $type === 'role' ? 'Role' : 'User' ?> · <?= $esc($approver['label'] ?? 'Unassigned') ?></span>
+                          <?php else: ?>
+                            <span><?= $type === 'requester_leader' ? "Requester's leader" : 'Requester account' ?></span>
+                          <?php endif; ?>
                         </span>
                       </div>
-                      <?php if ($isDraft && $canEdit): ?>
-                        <div class="workflow-step-actions d-flex gap-1 flex-wrap">
+                      <?php if ($editable): ?>
+                        <div class="workflow-step-actions" role="group" aria-label="Step <?= $i + 1 ?>, <?= $esc($step['name']) ?>">
                           <button type="button" class="btn btn-sm btn-outline-primary js-workflow-step"
                             data-step-record="<?= $esc(json_encode($record, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)) ?>">
-                            <i class="fa-solid fa-pen me-1" aria-hidden="true"></i> Edit
+                            <i class="fa-solid fa-pen" aria-hidden="true"></i> Edit
                           </button>
                           <?php foreach (['up' => 'fa-arrow-up', 'down' => 'fa-arrow-down'] as $direction => $icon): ?>
                             <form method="post" action="<?= site_url('admin/workflows/step/move') ?>"
-                              data-confirm="Move this approval step?" autocomplete="off">
+                              data-confirm="Move “<?= $esc($step['name']) ?>” <?= $direction ?> one step?" autocomplete="off">
                               <input type="hidden" name="id" value="<?= (int) $version['id'] ?>">
                               <input type="hidden" name="workflow_id" value="<?= (int) $workflow['id'] ?>">
                               <input type="hidden" name="step_key" value="<?= $esc($step['key']) ?>">
@@ -221,13 +207,13 @@ $dt_create = '';
                               <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>"
                                 value="<?= $this->security->get_csrf_hash() ?>">
                               <button class="btn btn-sm btn-light" type="submit" aria-label="Move step <?= $direction ?>"
+                                title="Move step <?= $direction ?>"
                                 <?= ($direction === 'up' && $i === 0) || ($direction === 'down' && $i === count($steps) - 1) ? 'disabled' : '' ?>><i
-                                  class="fa-solid <?= $icon ?> me-1" aria-hidden="true"></i>
-                                <?= $direction === 'up' ? 'Move Up' : 'Move Down' ?></button>
+                                  class="fa-solid <?= $icon ?>" aria-hidden="true"></i></button>
                             </form>
                           <?php endforeach; ?>
                           <form method="post" action="<?= site_url('admin/workflows/step/remove') ?>"
-                            data-confirm="Remove this approval step?" autocomplete="off">
+                            data-confirm="Remove “<?= $esc($step['name']) ?>” from this draft?" autocomplete="off">
                             <input type="hidden" name="return_query">
                             <input type="hidden" name="id" value="<?= (int) $version['id'] ?>">
                             <input type="hidden" name="workflow_id" value="<?= (int) $workflow['id'] ?>">
@@ -237,7 +223,7 @@ $dt_create = '';
                             <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>"
                               value="<?= $this->security->get_csrf_hash() ?>">
                             <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Remove step"><i
-                                class="fa-solid fa-trash-can me-1" aria-hidden="true"></i> Remove</button>
+                                class="fa-solid fa-trash-can" aria-hidden="true"></i> Remove</button>
                           </form>
                         </div>
                       <?php endif; ?>
@@ -312,14 +298,16 @@ $dt_create = '';
                       <?= $esc($step['name']) ?> — <?= $esc($step['approver']['label'] ?? 'Configured approver') ?></p>
                   <?php break; } endif; ?>
               <?php endif; ?>
-              <?php if ($isDraft && $canEdit): ?>
-                <div class="workflow-version-actions d-flex flex-wrap gap-2 justify-content-between border-top pt-3">
+              </div>
+              <?php if ($editable): ?>
+                <div class="workflow-version-actions">
                   <button type="button" class="btn btn-outline-primary js-workflow-step"
+                    <?= count($steps) >= 30 ? 'disabled' : '' ?>
                     data-step-record="<?= $esc(json_encode(['workflow_version_id' => $version['id'], 'workflow_id' => $workflow['id'], 'graph_hash' => $graphHash], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)) ?>">
-                    <i class="fa-solid fa-plus me-1"></i>Add Approval Step
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>Add Approval Step
                   </button>
                   <form method="post" action="<?= site_url('admin/workflows/publish') ?>"
-                    data-confirm="Publish this approval version as the default for all future requests? Existing requests keep their original Approval Process Timeline." autocomplete="off">
+                    data-confirm="Publish version <?= (int) $version['version_number'] ?> for future <?= $esc($requestType) ?> requests? Existing requests keep their original steps." autocomplete="off">
                     <input type="hidden" name="return_query">
                     <input type="hidden" name="id" value="<?= (int) $version['id'] ?>">
                     <input type="hidden" name="workflow_id" value="<?= (int) $workflow['id'] ?>">
@@ -328,18 +316,38 @@ $dt_create = '';
                     <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>"
                       value="<?= $this->security->get_csrf_hash() ?>">
                     <button class="btn btn-primary" type="submit" <?= !$steps ? 'disabled' : '' ?>>
-                      <i class="fa-solid fa-check-double me-1"></i>Validate & Publish
+                      <i class="fa-solid fa-check-double" aria-hidden="true"></i>Validate &amp; Publish
                     </button>
                   </form>
                 </div>
-              <?php else: ?>
-                <p class="small text-secondary mb-0">Published versions are read-only. Create a new draft to change future
-                  requests.</p>
+              <?php elseif ($canEdit && $draft): ?>
+                <div class="workflow-version-actions">
+                  <button class="btn btn-light" type="button" data-bs-dismiss="modal">Close</button>
+                  <button type="button" class="btn btn-primary" data-open-draft="<?= (int) $draft['id'] ?>">
+                    Return to Draft
+                  </button>
+                </div>
               <?php endif; ?>
             </div>
           <?php endforeach; ?>
-        </div>
-        <div class="modal-footer"><button class="btn btn-light" type="button" data-bs-dismiss="modal">Close</button></div>
+        <?php if (!$draft || !$canEdit): ?>
+          <div class="workflow-version-actions">
+            <button class="btn btn-light" type="button" data-bs-dismiss="modal">Close</button>
+            <?php if ($canEdit): ?>
+              <form method="post" action="<?= site_url('admin/workflows/clone') ?>"
+                data-confirm="<?= $versions ? 'Create an editable copy of the latest version (version ' . (int) $versions[0]['version_number'] . ')?' : 'Create the first draft for this workflow?' ?>" autocomplete="off">
+                <input type="hidden" name="id" value="<?= (int) $workflow['id'] ?>">
+                <input type="hidden" name="return_query">
+                <input type="hidden" name="workflow_id" value="<?= (int) $workflow['id'] ?>">
+                <input type="hidden" name="confirmed" value="no">
+                <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>"
+                  value="<?= $this->security->get_csrf_hash() ?>">
+                <button type="submit" class="btn btn-primary"><i
+                    class="fa-solid fa-code-branch" aria-hidden="true"></i><?= $versions ? 'Create Next Draft' : 'Start First Draft' ?></button>
+              </form>
+            <?php endif; ?>
+          </div>
+        <?php endif; ?>
       </div>
     </div>
   </div>

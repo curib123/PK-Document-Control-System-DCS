@@ -1271,6 +1271,14 @@
     }
   });
   document.addEventListener("click", function (event) {
+    var draftButton = event.target.closest("[data-open-draft]");
+    if (draftButton) {
+      var versions = draftButton.closest(".workflow-steps-modal").querySelector("[data-workflow-version]");
+      versions.value = draftButton.dataset.openDraft;
+      versions.dispatchEvent(new Event("change", { bubbles: true }));
+      versions.focus();
+      return;
+    }
     var button = event.target.closest(".js-workflow-step");
     if (!button) return;
     var form = document.getElementById("stepForm");
