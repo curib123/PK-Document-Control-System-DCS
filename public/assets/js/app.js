@@ -504,54 +504,6 @@
   });
   setSidebar(false, false);
 
-  var maximizeTable = document.querySelector(".table-maximize");
-  var layoutSwitch = document.querySelector(".document-layout-switch");
-  if (layoutSwitch) {
-    var layoutHeader = document.querySelector(".topbar-context");
-    var layoutSearch = layoutSwitch.closest(".table-toolbar").querySelector(".table-search");
-    var wideHeader = window.matchMedia("(min-width: 768px)");
-    var positionLayoutSwitch = function () {
-      var inHeader = wideHeader.matches && !document.body.classList.contains("table-maximized");
-      var anchor = inHeader ? layoutHeader : layoutSearch;
-      if (anchor && anchor.nextElementSibling !== layoutSwitch) anchor.after(layoutSwitch);
-    };
-    wideHeader.addEventListener("change", positionLayoutSwitch);
-    positionLayoutSwitch();
-  }
-  if (maximizeTable) {
-    function setTableMaximized(expanded) {
-      var label = expanded ? "Restore" : "Maximize";
-      document.body.classList.toggle("table-maximized", expanded);
-      if (layoutSwitch) positionLayoutSwitch();
-      maximizeTable.querySelector("i").className =
-        expanded ? "fa-solid fa-compress" : "fa-solid fa-expand";
-      maximizeTable.querySelector("span").textContent = label;
-      maximizeTable.setAttribute("aria-label", label + " table");
-      maximizeTable.title = label + " table" + (expanded ? " (Esc)" : "");
-    }
-    function syncMaximizeButton() {
-      var table = maximizeTable.closest(".document-register-listing").dataset.layout === "table";
-      if (!table && document.body.classList.contains("table-maximized")) setTableMaximized(false);
-      maximizeTable.hidden = !table;
-    }
-    syncMaximizeButton();
-    document.addEventListener("pk:table-updated", syncMaximizeButton);
-    maximizeTable.addEventListener("click", function () {
-      setTableMaximized(!document.body.classList.contains("table-maximized"));
-    });
-    document.addEventListener("keydown", function (event) {
-      if (
-        event.key !== "Escape" ||
-        event.defaultPrevented ||
-        !document.body.classList.contains("table-maximized") ||
-        document.body.classList.contains("modal-open") ||
-        event.target.closest(".modal")
-      ) return;
-      setTableMaximized(false);
-      maximizeTable.focus();
-    });
-  }
-
   function parse(button, key) {
     try {
       return JSON.parse(button.getAttribute("data-" + key) || "{}");

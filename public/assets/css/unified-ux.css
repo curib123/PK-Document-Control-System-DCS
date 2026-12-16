@@ -696,12 +696,6 @@
   border-radius: 10px;
 }
 
-/* Avoid expanding the narrow topbar before the media-query listener moves
-   the switch back into the register. */
-@media (max-width: 767.98px) {
-  .topbar > .document-layout-switch { display: none; }
-}
-
 .document-layout-switch:has([aria-current])::before {
   content: "";
   position: absolute;

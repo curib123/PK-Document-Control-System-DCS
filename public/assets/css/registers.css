@@ -223,8 +223,7 @@
   .scan-tools .btn i { display: none; }
 }
 
-/* On wide screens the page header hosts the view switch. Keep it beside the
-   register tools on phones, in maximized mode and without JavaScript. */
+/* Keep the layout switch at the end of the register toolbar. */
 .page-content:has(> .document-register-listing) {
   max-width: none;
   padding: clamp(8px, 1.25vw, 15px);
@@ -265,38 +264,21 @@
   .record-register:not(.inline-filters) .table-filters .form-select { padding-inline: 8px 26px; font-size: 12px; }
   .record-register:not(.inline-filters) .table-filters [data-date-custom] { grid-column: span 2; }
 }
-.document-register-listing .table-maximize {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-width: 40px;
-  padding-inline: 12px;
-}
-@container register (width < 800px) {
-  .document-register-listing .table-maximize span { display: none; }
-}
 .table-create-short { display: none; }
 @container register (width < 720px) {
   .record-register .table-create-label { display: none; }
   .record-register .table-create-short { display: inline; }
 }
-@container register (width < 660px) {
-  .record-register .table-toolbar.document-tools:has(.document-layout-switch) {
+@container register (width < 520px) {
+  .record-register .table-toolbar.document-tools {
     grid-auto-flow: row;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: 7px;
-    padding: 10px 10px 8px;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
-  .record-register .table-toolbar:has(.document-layout-switch) .table-search { grid-column: 1 / -1; }
-  .record-register .document-layout-switch:not(:has(~ .btn:not([hidden]))) { grid-column: 1 / -1; }
-  .record-register .table-toolbar .document-layout-choice {
-    gap: 4px;
-    padding-inline: 3px;
-    min-height: 34px;
-  }
-  .record-register .table-toolbar .table-maximize { padding-inline: 8px; }
-  .record-register .table-toolbar .js-edit:has(.table-create-short) { padding-inline: 9px; }
+  .record-register .document-tools .table-search,
+  .record-register .document-tools .table-search + .document-layout-switch { grid-column: 1 / -1; }
+  .record-register .document-tools .document-layout-choice { min-height: 34px; padding-inline: 10px; }
+}
+@container register (width < 660px) {
   .record-register:not(.inline-filters) .table-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 0 10px 10px;
@@ -309,33 +291,6 @@
 @container register (width < 340px) {
   .record-register:not(.inline-filters) .table-filters [type="date"] { padding-inline: 5px; }
   .document-register-listing .record-register .table thead tr { column-gap: 8px; padding-inline: 10px; }
-}
-
-/* Maximizing leaves the page and its modal stack in place. On tall screens
-   let only the rows scroll so the header, controls and pager stay available. */
-.table-maximized :is(.scan-tools, .app-sidebar, .app-main > .topbar) { display: none; }
-.table-maximized .page-content:has(> .document-register-listing) { padding: 0; }
-.table-maximized .document-register-listing .record-register {
-  min-height: 100dvh;
-  border: 0;
-  border-radius: 0;
-}
-@media (min-width: 660px) and (min-height: 520px) {
-  .table-maximized .document-register-listing .record-register {
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-  }
-  .table-maximized .document-register-listing [data-table-results] {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-  .table-maximized .document-register-listing .table-responsive {
-    overflow: auto;
-    scroll-padding-top: 42px;
-  }
-  .table-maximized .document-register-listing thead { position: sticky; top: 0; z-index: 1; }
 }
 
 /* The six compact hardcopy columns fit down to 660px. Keep the shared
@@ -506,7 +461,6 @@
 }
 @container register (max-width: 320px) {
   .record-register .table-filters { grid-template-columns: minmax(0, 1fr); }
-  .record-register .table-toolbar .document-layout-choice-icon { display: none; }
 }
 /* Keep all controls available even in an indented folder on a narrow phone. */
 .record-register .table-actions .record-actions-horizontal.is-compact {

@@ -59,12 +59,6 @@ $dt_register_class = !empty($dt_custom_layout) ? '' : ' record-register' . ($dt_
                 <input type="hidden" name="<?= html_escape($key) ?>" value="<?= html_escape($value) ?>">
             <?php endforeach; ?>
         </form>
-        <?php if (!empty($dt_folder_browser)): ?>
-            <?php $this->load->view('reusable_components/document_layout_switcher', [
-                'activeLayout' => $dt_layout,
-                'layoutLink' => static fn($target) => $dt_link($dt_page, NULL, NULL, $target)
-            ]); ?>
-        <?php endif; ?>
         <?php if (!empty($dt_create)): ?>
             <button type="button" class="btn btn-primary text-nowrap<?= $dt_create_form === '' ? '' : ' js-edit' ?>" data-bs-toggle="modal"
                 data-bs-target="#editModal" <?= $dt_create_form === '' ? 'data-new-request' : 'data-target="' . html_escape($dt_create_form) . '" data-record="{}"' ?>
@@ -78,12 +72,11 @@ $dt_register_class = !empty($dt_custom_layout) ? '' : ' record-register' . ($dt_
                 <?php endif; ?>
             </button>
         <?php endif; ?>
-        <?php if (!empty($dt_enable_maximize)): ?>
-            <button type="button" class="btn btn-light table-maximize" aria-label="Maximize table"
-                title="Maximize table" hidden>
-                <i class="fa-solid fa-expand" aria-hidden="true"></i>
-                <span>Maximize</span>
-            </button>
+        <?php if (!empty($dt_folder_browser)): ?>
+            <?php $this->load->view('reusable_components/document_layout_switcher', [
+                'activeLayout' => $dt_layout,
+                'layoutLink' => static fn($target) => $dt_link($dt_page, NULL, NULL, $target)
+            ]); ?>
         <?php endif; ?>
     </div>
     <div class="table-filters">

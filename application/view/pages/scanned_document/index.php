@@ -58,7 +58,6 @@ $dt_filter_values = ['status' => $table['status'], 'category' => $selected_categ
 $dt_folder_browser = $folder_browser; $dt_folder_domain = 'scanned';
 $activeLayout = $table['layout'] === 'folder' ? 'folder' : 'table';
 $dt_extra_params = ['folder' => $folder_browser['folder'], 'layout' => $activeLayout];
-$dt_enable_maximize = TRUE;
 ?>
 
 <div class="scan-tools" role="group" aria-label="Scanned document actions">
@@ -79,7 +78,7 @@ $dt_enable_maximize = TRUE;
     </button>
 </div>
 <div class="document-register-listing" data-doc-domain="scanned" data-layout="<?= html_escape($activeLayout) ?>">
-<?php $this->load->view('reusable_components/reusable_datatable', compact('dt_path', 'dt_enable_maximize', 'dt_q', 'dt_filter', 'dt_page',
+<?php $this->load->view('reusable_components/reusable_datatable', compact('dt_path', 'dt_q', 'dt_filter', 'dt_page',
     'dt_limit', 'dt_total', 'dt_sort', 'dt_dir', 'dt_sortable', 'dt_filters', 'dt_filter_values', 'dt_create', 'dt_columns', 'dt_rows',
     'dt_filter_defaults', 'dt_extra_params', 'dt_folder_browser', 'dt_folder_domain')); ?>
 </div>

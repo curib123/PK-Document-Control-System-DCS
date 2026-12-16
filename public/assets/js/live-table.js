@@ -7,7 +7,7 @@
   var status = host.querySelector("[data-table-status]");
   var dialogs = document.querySelector("[data-table-dialogs]");
   if (!form || !status) return;
-  var viewSwitcher = document.querySelector(".document-layout-switch");
+  var viewSwitcher = host.querySelector(".document-layout-switch");
   var listing = host.closest(".document-register-listing");
   var folderState;
   host.setAttribute("data-live-ready", "yes");
@@ -246,7 +246,6 @@
     update(url, "push");
   }
   host.addEventListener("click", navigate);
-  if (viewSwitcher) viewSwitcher.addEventListener("click", navigate);
   window.addEventListener("popstate", function () {
     // Disposing an open dialog during a table swap leaves Bootstrap's scroll
     // lock behind. Let the destination page rebuild the whole modal stack.

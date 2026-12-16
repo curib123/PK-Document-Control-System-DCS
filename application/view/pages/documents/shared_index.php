@@ -206,7 +206,6 @@ $dt_badges = ['status'];
 $dt_create = $can ? ($cfg['domain'] === 'softcopy' ? 'Add New Softcopy Document' : 'Add New Hardcopy Document') : '';
 $dt_folder_browser = $folder_browser;
 $dt_folder_domain = $cfg['domain'];
-$dt_enable_maximize = TRUE;
 ?>
 
 <div class="document-register-listing<?= $hardcopyTable ? ' hardcopy-table' : '' ?>" data-doc-domain="<?= html_escape($cfg['domain']) ?>"
@@ -226,7 +225,6 @@ $dt_enable_maximize = TRUE;
         'dt_date_filters',
         'dt_badges',
         'dt_create',
-        'dt_enable_maximize',
         'dt_columns',
         'dt_rows',
         'dt_extra_params',

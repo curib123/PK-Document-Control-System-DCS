@@ -164,7 +164,6 @@ $dt_extra_params = ['folder' => $folder_value, 'layout' => $table['layout']];
 $dt_folder_browser = $folder_browser;
 $dt_folder_domain = 'external';
 $activeLayout = $table['layout'] === 'folder' ? 'folder' : 'table';
-$dt_enable_maximize = TRUE;
 ?>
 
 <div class="document-register-listing" data-doc-domain="external" data-layout="<?= html_escape($activeLayout) ?>">
@@ -186,7 +185,6 @@ $dt_enable_maximize = TRUE;
     'dt_date_filters',
     'dt_badges',
     'dt_create',
-    'dt_enable_maximize',
     'dt_extra_params',
     'dt_folder_browser',
     'dt_folder_domain'
