@@ -37,17 +37,14 @@ a {
 }
 
 .app-sidebar {
-  width: 300px;
-  min-width: 300px;
+  width: 254px;
+  min-width: 254px;
   position: sticky;
   top: 0;
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--ui-ink-950);
-  background-image: var(--ui-welcome-gradient);
-  background-size: 300% 300%;
-  background-position: 0% 20%;
+  background-color: var(--ui-navigation);
   color: var(--ui-slate-200);
   z-index: 1050;
   overflow: auto;
@@ -71,23 +68,23 @@ a {
   align-items: center;
   gap: 11px;
   color: var(--ui-white);
-  min-height: 77px;
-  padding: 18px 20px;
+  min-height: 64px;
+  padding: 10px 14px;
   border-bottom: 1px solid color-mix(in srgb, var(--ui-white) 8%, transparent);
 }
 
 .brand img {
-  width: 72px;
-  height: 40px;
+  width: 58px;
+  height: 34px;
   flex: none;
   padding: 3px 4px;
-  border-radius: 10px;
+  border-radius: var(--ui-control-radius);
   object-fit: contain;
   background: var(--ui-white);
 }
 
 .brand strong {
-  font-size: 13px;
+  font-size: 12px;
   display: block;
   letter-spacing: 0.15px;
 }
@@ -106,7 +103,9 @@ a {
 .side-links {
   overflow-y: auto;
   flex: 1;
-  padding: 16px 12px 24px;
+  padding: 10px 10px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ui-white) 20%, transparent) transparent;
 }
 
 .side-heading {
@@ -114,19 +113,20 @@ a {
   letter-spacing: 1px;
   font-size: 10px;
   font-weight: 600;
-  color: var(--ui-ink-400);
-  margin: 24px 12px 9px;
+  color: var(--ui-sidebar-muted);
+  margin: 17px 11px 5px;
 }
 
 .side-link {
   display: flex;
   align-items: center;
-  gap: 12px;
-  border-radius: 10px;
-  padding: 11px 12px;
-  margin: 3px 0;
+  gap: 10px;
+  border-radius: var(--ui-control-radius);
+  min-height: 37px;
+  padding: 8px 10px;
+  margin: 2px 0;
   color: var(--ui-slate-200);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   transition:
     background 0.18s ease,
@@ -134,9 +134,9 @@ a {
 }
 
 .side-link i {
-  width: 19px;
+  width: 18px;
   text-align: center;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .side-section summary {
@@ -166,15 +166,20 @@ a {
 }
 
 .side-link.active {
-  background: var(--ui-brand-700);
+  background: var(--ui-brand-600);
   color: var(--ui-white);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ui-white) 12%, transparent),
-    0 3px 10px color-mix(in srgb, var(--ui-black) 10%, transparent);
+}
+.side-link:focus-visible, .brand:focus-visible {
+  outline: 2px solid var(--ui-white);
+  outline-offset: -2px;
+}
+@media (pointer: coarse) {
+  .side-link { min-height: 44px; }
 }
 
 .sidebar-bottom {
-  padding: 19px 24px;
-  color: var(--ui-slate-400);
+  padding: 12px 20px;
+  color: var(--ui-sidebar-text);
   border-top: 1px solid color-mix(in srgb, var(--ui-white) 8%, transparent);
   font-size: 11px;
 }
@@ -194,17 +199,11 @@ a {
 .topbar {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  height: 77px;
-  padding: 0 34px;
+  min-height: 64px;
+  padding: 0 var(--ui-page-inset);
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-.topbar-label {
-  color: var(--ui-ink-500);
-  font-size: 10px;
-  font-weight: 300;
 }
 
 .user-trigger {
@@ -222,15 +221,15 @@ a {
 }
 
 .user-avatar {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   color: var(--ui-on-accent);
   background: var(--ui-brand-600);
   font-weight: 700;
-  border-radius: 12px;
-  font-size: 17px;
+  border-radius: 50%;
+  font-size: 15px;
 }
 
 .user-meta strong,
@@ -243,7 +242,7 @@ a {
 }
 
 .user-meta small {
-  color: var(--ui-slate-600);
+  color: var(--ui-ink-700);
   font-size: 11px;
 }
 
@@ -252,7 +251,7 @@ a {
 ========================================================= */
 
 .page-content {
-  padding: 28px 32px 48px;
+  padding: var(--ui-page-inset) var(--ui-page-inset) 32px;
   max-width: 1680px;
   margin: 0 auto;
 }
@@ -1482,143 +1481,6 @@ a {
   }
 }
 
-/* =========================================================
-   DASHBOARD — PERSONALIZED WELCOME
-========================================================= */
-.dashboard-welcome {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 28px;
-  margin-bottom: 27px;
-  padding: clamp(24px, 3.4vw, 40px);
-  overflow: hidden;
-  background: linear-gradient(
-    112deg,
-    var(--surface) 0%,
-    var(--ui-brand-50) 58%,
-    var(--ui-brand-100) 100%
-  );
-  border: 1px solid var(--ui-brand-100);
-  border-radius: 20px;
-  box-shadow: 0 8px 32px color-mix(in srgb, var(--ui-shadow-ink) 5.5%, transparent);
-}
-
-.dashboard-welcome::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 270px;
-  height: 270px;
-  right: -125px;
-  top: -170px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--ui-brand-500) 14%, transparent),
-    transparent 72%
-  );
-  pointer-events: none;
-}
-
-.dashboard-welcome-content {
-  min-width: 0;
-}
-
-.dashboard-welcome-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 13px;
-  color: var(--ui-brand-800);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
-}
-
-.dashboard-welcome h1 {
-  margin: 0 0 12px;
-  color: var(--ui-slate-950);
-  font-size: clamp(27px, 3vw, 40px);
-  line-height: 1.2;
-  font-weight: 800;
-  letter-spacing: -1.2px;
-  overflow-wrap: anywhere;
-}
-
-.dashboard-welcome h1 span {
-  color: var(--accent);
-}
-
-.dashboard-welcome-symbol {
-  margin-left: 7px;
-  font-size: 0.64em;
-  color: var(--ui-amber-500);
-  vertical-align: 0.1em;
-}
-
-.dashboard-welcome p {
-  margin: 0;
-  color: var(--ui-ink-500);
-  font-size: 14px;
-}
-
-.dashboard-welcome-date {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 17px;
-  border: 1px solid var(--ui-brand-150);
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-}
-
-.dashboard-welcome-date > i {
-  font-size: 20px;
-  color: var(--accent);
-}
-
-.dashboard-welcome-date strong,
-.dashboard-welcome-date small {
-  display: block;
-}
-
-.dashboard-welcome-date strong {
-  color: var(--ui-slate-950);
-  font-size: 13px;
-}
-
-.dashboard-welcome-date small {
-  color: var(--ui-slate-600);
-  font-size: 12px;
-}
-
-@media (max-width: 767px) {
-  .dashboard-welcome {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 17px;
-    padding: 24px;
-  }
-
-  .dashboard-welcome-date {
-    padding: 11px 14px;
-  }
-}
-
-/* Native folder navigator shared by Hardcopy{
-    padding: 20px 22px;
-    margin: 14px 0 20px;
-    border: 1px solid var(--ui-line);
-    border-radius: 16px;
-    background: var(--surface);
-    box-shadow: 0 5px 24px color-mix(in srgb, var(--ui-shadow-ink) 3.5%, transparent);
-}
-
 .table-cell-view {
     cursor: pointer;
 }
@@ -1739,7 +1601,7 @@ a {
 }
 
 .topbar {
-  gap: 16px;
+  gap: 10px;
 }
 
 .user-menu {
@@ -1986,10 +1848,6 @@ a {
     color: var(--ui-white);
 }
 
-.page-content {
-    padding-top: clamp(20px, 2.5vw, 34px);
-}
-
 .workspace-card,
 .stat-card {
     background: var(--surface);
@@ -2224,29 +2082,6 @@ a {
   white-space: nowrap;
 }
 
-.nav-count:not(.is-zero),
-.tab-count:not(.is-zero) {
-  transform-origin: center;
-  animation: notification-count-shake 1.6s ease-in-out infinite;
-}
-
-@keyframes notification-count-shake {
-  0%, 42%, 100% {
-    transform: translateX(0) rotate(0) scale(1);
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ui-brand-500) 0%, transparent);
-  }
-  46% { transform: translateX(-3px) rotate(-20deg) scale(1.28); }
-  50% { transform: translateX(3px) rotate(20deg) scale(1.28); }
-  54% { transform: translateX(-3px) rotate(-17deg) scale(1.24); }
-  58% { transform: translateX(3px) rotate(15deg) scale(1.2); }
-  62% { transform: translateX(-2px) rotate(-10deg) scale(1.14); }
-  66% { transform: translateX(1px) rotate(6deg) scale(1.08); }
-  70% {
-    transform: translateX(0) rotate(0) scale(1);
-    box-shadow: 0 0 0 5px color-mix(in srgb, var(--ui-brand-500) 35%, transparent);
-  }
-}
-
 .nav-count {
   margin-left: auto;
   color: var(--ui-on-accent);
@@ -2268,13 +2103,6 @@ a {
 .tab-link.active .tab-count {
   background: var(--ui-brand-50);
   color: var(--ui-brand-600);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nav-count:not(.is-zero),
-  .tab-count:not(.is-zero) {
-    animation: none;
-  }
 }
 
 .document-detail-section {

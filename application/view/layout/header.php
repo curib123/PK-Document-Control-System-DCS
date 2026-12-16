@@ -23,10 +23,10 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/motion.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/backup.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/logout-transition.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/plan-enhancements.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/plan-enhancements.css?v=' . filemtime(FCPATH . 'assets/css/plan-enhancements.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/view-modals.css?v=' . filemtime(FCPATH . 'assets/css/view-modals.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/pwa.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/theme.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/theme.css?v=' . filemtime(FCPATH . 'assets/css/theme.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/document-header.css?v=' . filemtime(FCPATH . 'assets/css/document-header.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/registers.css?v=' . filemtime(FCPATH . 'assets/css/registers.css')) ?>">
     <?php if (($content_view ?? '') === 'pages/administration/audit'): ?>
