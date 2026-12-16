@@ -2125,6 +2125,15 @@
       form.requestSubmit(submitter || undefined);
     });
 
+  // When the register has no separate heading, its title is in the top bar.
+  var workflowLabel = document.querySelector(".workflow-register")?.getAttribute("aria-labelledby");
+  var pageTitle = document.querySelector(".topbar-label");
+  if (workflowLabel && pageTitle && !document.getElementById(workflowLabel)) {
+    pageTitle.id = workflowLabel;
+    pageTitle.setAttribute("role", "heading");
+    pageTitle.setAttribute("aria-level", "1");
+  }
+
   // A saved workflow returns to the same editor, refreshed with the latest
   // draft hash and approvals. Alerts take precedence over automatically
   // reopening the builder so modals never overlap.
