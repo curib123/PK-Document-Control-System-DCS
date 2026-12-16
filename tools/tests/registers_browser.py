@@ -208,11 +208,24 @@ def check_categories(page, base):
 
 
 def check_assignments(page, base):
+    def check_rows():
+        register = page.locator('.assignments-register')
+        expect(page.locator('#viewModal')).to_have_count(0)
+        expect(register.locator('thead th')).to_have_text(['Document', 'Assigned To', 'Updated'])
+        expect(register.locator('tbody tr').first.locator('td')).to_have_count(3)
+        expect(register.locator('[data-row-view], .table-cell-view, .table-actions, tbody button, '
+                                'tbody [role=button], tbody [tabindex]')).to_have_count(0)
+        register.locator('td[data-column=title]').first.click()
+        expect(page.locator('.modal.show')).to_have_count(0)
+        expect(page.locator('.assignments-location-form button[type=submit]')).to_be_visible()
+
     open_page(page, base, 'admin/document-assignments')
+    check_rows()
     page.locator('#tableFilter [name=q]').fill('Inspection')
     expect(page.locator('tr[data-record-id]')).to_have_count(1)
     page.locator('.table-filters [name=owner]').select_option(label='John Paul Curib')
     page.wait_for_function("new URL(location.href).searchParams.get('owner') === '1'")
+    check_rows()
     page.locator('#newAssignment').click()
     expect(page.locator('#assignmentUser-search')).to_have_value('John Paul Curib')
     expect(page.locator('#assignmentHardcopy option')).to_have_text([
@@ -225,7 +238,12 @@ def check_assignments(page, base):
     expect(page.locator('#assignmentUser-search')).to_have_value('')
     assert page.locator('#assignmentHardcopy option').count() > 2
     page.locator('#assignmentModal .modal-footer [data-bs-dismiss]').click()
-    print('PASS Assignment choices and recipient follow live filters and Clear')
+    insert('assignments', softcopy_id=1, user_id=1, assigned_by=1)
+    page.locator('.assignments-tabs a[href$="domain=softcopy"]').click()
+    check_rows()
+    page.locator('#tableFilter [name=q]').fill('no matching assignment')
+    expect(page.locator('.assignments-register td[colspan]')).to_have_attribute('colspan', '3')
+    print('PASS Assignment rows have no viewer or actions and assignment choices follow live filters')
 
 
 def check_early_search(page, base):
