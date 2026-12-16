@@ -2084,7 +2084,9 @@
     if (!match || !/^[0-9]+$/.test(match)) return;
     var editor = document.getElementById("workflowStepsModal-" + match);
     if (!editor) return;
+    var step = url.searchParams.get("step");
     url.searchParams.delete("workflow");
+    url.searchParams.delete("step");
     window.history.replaceState(window.history.state, "", url);
     var versions = editor.querySelector("[data-workflow-version]");
     var draft = editor.querySelector(
@@ -2093,6 +2095,15 @@
     if (versions && draft) {
       versions.value = draft.dataset.workflowVersionPanel;
       versions.dispatchEvent(new Event("change", { bubbles: true }));
+      if (step) {
+        var rows = draft.querySelectorAll(".workflow-step-row");
+        var position = step === "last" ? rows.length : Math.min(Number(step), rows.length);
+        var row = rows[position - 1];
+        if (row) editor.addEventListener("shown.bs.modal", function () {
+          row.scrollIntoView({ block: "nearest" });
+          row.querySelector(".js-workflow-step")?.focus({ preventScroll: true });
+        }, { once: true });
+      }
     }
     window.bootstrap.Modal.getOrCreateInstance(editor).show();
   }

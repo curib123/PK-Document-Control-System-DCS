@@ -42,7 +42,7 @@ def check_limits(browser, page, base):
     confirm_save(page)
     expect(editor.get_by_role('button', name='Validate & Publish')).to_be_disabled()
     expect(editor.get_by_role('button', name='Add Approval Step')).to_be_enabled()
-    steps = [dict(name='A' * 120, key=f'step_{i}', approver={'type': 'requester'}) for i in range(1, 31)]
+    steps = [dict(name='A' * 118 + str(i), key=f'step_{i}', approver={'type': 'requester'}) for i in range(1, 31)]
     sql(f"UPDATE workflow_versions SET graph='{json.dumps({'steps': steps})}' WHERE workflow_id={workflow_id}")
     page.goto(url)
     expect(editor.locator('.workflow-step-row')).to_have_count(30)
@@ -50,6 +50,24 @@ def check_limits(browser, page, base):
     expect(editor.locator('.workflow-step-row').first.get_by_label('Move step up')).to_be_disabled()
     expect(editor.locator('.workflow-step-row').last.get_by_label('Move step down')).to_be_disabled()
     check_layout(page, editor)
+    page.set_viewport_size(dict(width=390, height=780))
+    rows = editor.locator('.workflow-step-row')
+    rows.last.get_by_label('Move step up').click()
+    confirm_save(page)
+    moved = rows.nth(28)
+    expect(moved).to_contain_text(steps[-1]['name'])
+    expect(moved.locator('.js-workflow-step')).to_be_focused()
+    expect(moved).to_be_in_viewport(ratio=1)
+    moved.get_by_label('Remove step').click()
+    page.locator('#confirmModal').get_by_role('button', name='Cancel').click()
+    expect(moved.get_by_label('Remove step')).to_be_focused()
+    moved.get_by_label('Remove step').click()
+    confirm_save(page)
+    expect(rows).to_have_count(29)
+    expect(rows.last).to_contain_text(steps[-2]['name'])
+    expect(rows.last.locator('.js-workflow-step')).to_be_focused()
+    expect(editor.get_by_role('button', name='Add Approval Step')).to_be_enabled()
+    print('PASS reorder and remove near the end of a long route without losing position')
     sql("""DELETE rp FROM role_permissions rp JOIN permissions p ON p.id=rp.permission_id
            WHERE rp.role_id=5 AND p.module_key='workflows';
            INSERT INTO role_permissions(role_id,permission_id)

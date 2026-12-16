@@ -330,8 +330,10 @@ class Administration extends MY_Controller
     {
         $this->require_permission($module, $action);
         $this->confirmed();
+        $saved = FALSE;
         try {
             $callback();
+            $saved = TRUE;
             $this->notice('Changes saved.');
         } catch (Throwable $e) {
             $this->error_notice($e);
@@ -346,6 +348,14 @@ class Administration extends MY_Controller
                 $filters = array_intersect_key($submitted, array_flip([
                     'q', 'status', 'type', 'publication', 'page', 'limit', 'sort', 'dir'
                 ]));
+                $step = $this->input->post('step_key');
+                if ($step === '' && $saved) {
+                    $filters['step'] = 'last';
+                } elseif (is_string($step) && preg_match('/^step_(\d+)$/', $step, $match)) {
+                    $direction = $saved ? $this->input->post('direction') : '';
+                    $offset = match ($direction) { 'up' => -1, 'down' => 1, default => 0 };
+                    $filters['step'] = (string) ((int) $match[1] + $offset);
+                }
                 $redirect .= '?' . http_build_query(['workflow' => $workflowId] + array_filter($filters, 'is_string'));
             }
         }
