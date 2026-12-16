@@ -71,6 +71,13 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
                 <?php endif; ?>
             </button>
         <?php endif; ?>
+        <?php if (!empty($dt_layout_switch)): ?>
+            <button type="button" class="btn btn-light table-maximize" aria-label="Maximize table"
+                title="Maximize table" hidden>
+                <i class="fa-solid fa-expand" aria-hidden="true"></i>
+                <span>Maximize</span>
+            </button>
+        <?php endif; ?>
     </div>
     <div class="table-filters">
         <?php foreach ($dt_filters as $field => $options): ?>

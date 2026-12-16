@@ -504,6 +504,34 @@
   });
   setSidebar(false, false);
 
+  var maximizeTable = document.querySelector(".table-maximize");
+  if (maximizeTable) {
+    function setTableMaximized(expanded) {
+      var label = expanded ? "Restore" : "Maximize";
+      document.body.classList.toggle("table-maximized", expanded);
+      maximizeTable.querySelector("i").className =
+        expanded ? "fa-solid fa-compress" : "fa-solid fa-expand";
+      maximizeTable.querySelector("span").textContent = label;
+      maximizeTable.setAttribute("aria-label", label + " table");
+      maximizeTable.title = label + " table" + (expanded ? " (Esc)" : "");
+    }
+    maximizeTable.hidden = false;
+    maximizeTable.addEventListener("click", function () {
+      setTableMaximized(!document.body.classList.contains("table-maximized"));
+    });
+    document.addEventListener("keydown", function (event) {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        !document.body.classList.contains("table-maximized") ||
+        document.body.classList.contains("modal-open") ||
+        event.target.closest(".modal")
+      ) return;
+      setTableMaximized(false);
+      maximizeTable.focus();
+    });
+  }
+
   function parse(button, key) {
     try {
       return JSON.parse(button.getAttribute("data-" + key) || "{}");
