@@ -186,7 +186,7 @@ class Administration extends MY_Controller
         $query = ['domain' => in_array($domain, ['hardcopy', 'softcopy'], TRUE) ? $domain : 'hardcopy'];
         if ($folder !== '')
             $query['folder'] = $folder;
-        redirect('admin/document-assignments?' . http_build_query($query));
+        redirect($this->register_url('admin/document-assignments', ['owner'], $query));
     }
     /** Direct assignment of every active Hardcopy currently stored at one location. */
     public function assign_location()
@@ -359,6 +359,8 @@ class Administration extends MY_Controller
                 $redirect .= '?' . http_build_query(['workflow' => $workflowId] + array_filter($filters, 'is_string'));
             }
         }
+        if ($module === 'users' || $module === 'roles')
+            $redirect = $this->register_url($redirect, ['status', 'role']);
         redirect($redirect);
     }
     public function save_user()
@@ -373,14 +375,14 @@ class Administration extends MY_Controller
                 $this->render(
                     'Temporary Account Credentials',
                     'pages/user/temporary_credentials',
-                    ['account_result' => $result]
+                    ['account_result' => $result, 'return_url' => $this->register_url('admin/users', ['status', 'role'])]
                 );
                 return;
             }
         } catch (Throwable $e) {
             $this->error_notice($e);
         }
-        redirect('admin/users');
+        redirect($this->register_url('admin/users', ['status', 'role']));
     }
     public function deactivate_user()
     {

@@ -132,7 +132,7 @@ class Places extends MY_Controller
         } catch (Throwable $e) {
             $this->error_notice($e);
         }
-        redirect("places/{$slug}");
+        redirect($this->register_url("places/{$slug}", ['status', 'parent', 'layout', 'folder']));
     }
     public function deactivate($slug)
     {
@@ -146,6 +146,6 @@ class Places extends MY_Controller
         } catch (Throwable $e) {
             $this->error_notice($e);
         }
-        redirect("places/{$slug}");
+        redirect($this->register_url("places/{$slug}", ['status', 'parent', 'layout', 'folder']));
     }
 }

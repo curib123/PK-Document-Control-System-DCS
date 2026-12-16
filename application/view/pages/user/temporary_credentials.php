@@ -10,5 +10,5 @@
   </dl>
   <p class="text-secondary">The user must replace this password before accessing any protected module. Use Reset
     Password to generate a replacement if needed.</p>
-  <a class="btn btn-primary" href="<?= site_url('admin/users') ?>">Return to User Management</a>
+  <a class="btn btn-primary" href="<?= html_escape(site_url($return_url)) ?>">Return to User Management</a>
 </section>

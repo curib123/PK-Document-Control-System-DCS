@@ -170,6 +170,16 @@ class MY_Controller extends CI_Controller
         $this->load->view('layout/footer', $data);
     }
 
+    /** Only carry register fields to a server-selected route after an edit. */
+    protected function register_url(string $path, array $fields = [], array $fixed = []): string
+    {
+        $submitted = $this->input->post('return_query');
+        parse_str(is_string($submitted) ? $submitted : '', $query);
+        $allowed = array_merge(['q', 'page', 'limit', 'sort', 'dir'], $fields);
+        $params = $fixed + array_filter(array_intersect_key($query, array_flip($allowed)), 'is_string');
+        return $path . ($params ? '?' . http_build_query($params) : '');
+    }
+
     protected function table_state($defaultSort = 'created_at')
     {
         require_once APPPATH . 'services/presentation/query_state.php';

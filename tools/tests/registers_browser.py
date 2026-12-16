@@ -138,7 +138,7 @@ def check_editors(page, base):
 
 def check_permissions(page, base):
     page.set_viewport_size(dict(width=390, height=720))
-    open_page(page, base, 'admin/roles')
+    open_page(page, base, 'admin/roles?q=Register&limit=25&sort=name&dir=desc')
     page.locator('.table-toolbar .js-edit').click()
     page.locator('#roleName').fill('Register test role')
     search = page.locator('#permissionSearch')
@@ -164,6 +164,9 @@ def check_permissions(page, base):
         page.locator('#confirmProceed').click()
     expect(page.locator('#appAlertMessage')).to_contain_text('Changes saved.')
     page.locator('#appAlertModal .btn-primary').click()
+    expect(page.locator('#tableFilter [name=q]')).to_have_value('Register')
+    expect(page.locator('#rowLimit')).to_have_value('25')
+    expect(page.locator('[aria-sort=descending]')).to_have_text('Role')
     page.locator('tr[data-record-id]').filter(has_text='Register test role').locator('.js-edit').click()
     expect(search).to_have_value('')
     expect(page.locator('#permissionGroups input:checked')).to_have_count(1)

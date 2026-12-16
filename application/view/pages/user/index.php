@@ -158,6 +158,7 @@ $dt_create = $canUser('add') ? 'Add User' : '';
                   value="1" checked autocomplete="off"> Active account</label></div>
           </div>
         </div>
+        <input type="hidden" name="return_query" value="">
         <input type="hidden" name="confirmed" value="no">
         <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>"
           value="<?= $this->security->get_csrf_hash() ?>">
