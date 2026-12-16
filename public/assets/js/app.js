@@ -2020,7 +2020,7 @@
   if (confirmation)
     confirmation.addEventListener("hidden.bs.modal", function () {
       if (pendingForm && pendingParent) {
-        if (pendingSubmitter && pendingParent.matches(".workflow-steps-modal, #stepModal")) {
+        if (pendingSubmitter && pendingParent.contains(pendingSubmitter)) {
           var trigger = pendingSubmitter;
           pendingParent.addEventListener("shown.bs.modal", function () {
             trigger.focus();

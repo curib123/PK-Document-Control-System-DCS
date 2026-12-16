@@ -1799,9 +1799,60 @@ a {
   max-height: calc(100dvh - 2rem);
 }
 
+/* A form between the modal and its body must shrink with the dialog. */
+.modal .modal-content > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .modal .modal-body {
   overflow-y: auto;
   min-height: 0;
+}
+
+:is(#editModal, #passwordModal, #signatoryModal, #assignmentModal, .backup-modal) .modal-dialog {
+  --form-gap: clamp(8px, 2dvh, 24px);
+  margin-block: var(--form-gap);
+  min-height: calc(100dvh - 2 * var(--form-gap));
+  max-height: calc(100dvh - 2 * var(--form-gap));
+}
+
+:is(#editModal, #passwordModal, #signatoryModal, #assignmentModal, .backup-modal) .modal-content {
+  max-height: inherit;
+}
+
+:is(#editModal, #passwordModal, #signatoryModal, #assignmentModal, .backup-modal) .modal-content .modal-body {
+  max-height: none;
+  overscroll-behavior: contain;
+  scroll-padding-block: 16px;
+}
+
+:is(#editModal, #passwordModal, #signatoryModal, #assignmentModal, .backup-modal) .modal-footer > .btn {
+  margin: 0;
+}
+
+@media (max-height: 520px) {
+  :is(#editModal, #passwordModal, #signatoryModal, #assignmentModal, .backup-modal) .modal-content :is(.modal-header, .modal-footer) {
+    padding-block: 8px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  #editModal .modal-footer:has(#requestFormSubmit) {
+    display: grid;
+    grid-template-columns: auto 1fr 1.25fr;
+    gap: 6px;
+    padding: 12px;
+  }
+
+  #editModal .modal-footer:has(#requestFormSubmit) .btn {
+    min-height: 44px;
+    padding-inline: 6px;
+    font-size: 12px;
+    white-space: normal;
+    line-height: 1.3;
+  }
 }
 
 .modal .modal-header,
