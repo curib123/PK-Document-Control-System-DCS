@@ -164,15 +164,7 @@ $dt_extra_params = ['folder' => $folder_value, 'layout' => $table['layout']];
 $dt_folder_browser = $folder_browser;
 $dt_folder_domain = 'external';
 $activeLayout = $table['layout'] === 'folder' ? 'folder' : 'table';
-$layoutLink = static function ($target) use ($folder_params, $folder_value) {
-    $params = array_merge($folder_params, [
-        'folder' => $folder_value,
-        'layout' => $target,
-        'page' => 1
-    ]);
-    return site_url('documents/external') . '?' . http_build_query($params);
-};
-$dt_layout_switch = compact('activeLayout', 'layoutLink');
+$dt_enable_maximize = TRUE;
 ?>
 
 <div class="document-register-listing" data-doc-domain="external" data-layout="<?= html_escape($activeLayout) ?>">
@@ -194,7 +186,7 @@ $dt_layout_switch = compact('activeLayout', 'layoutLink');
     'dt_date_filters',
     'dt_badges',
     'dt_create',
-    'dt_layout_switch',
+    'dt_enable_maximize',
     'dt_extra_params',
     'dt_folder_browser',
     'dt_folder_domain'

@@ -7,6 +7,9 @@
   var status = host.querySelector("[data-table-status]");
   var dialogs = document.querySelector("[data-table-dialogs]");
   if (!form || !status) return;
+  var viewSwitcher = document.querySelector(".document-layout-switch");
+  var listing = host.closest(".document-register-listing");
+  var folderState;
   host.setAttribute("data-live-ready", "yes");
   var timer,
     controller,
@@ -41,6 +44,50 @@
       status.append(button);
     }
   }
+  function folderContext() {
+    var params = new URLSearchParams(new FormData(form));
+    params.delete("layout");
+    params.delete("page");
+    return params.toString();
+  }
+
+  // Switch the results only. Keep the same controls, focus and filter form.
+  function syncView(next, results) {
+    if (!viewSwitcher) return;
+    var incoming = next.querySelector(".document-layout-switch");
+    var nextListing = next.closest(".document-register-listing");
+    var current = form.elements.layout.value;
+    var layout = next.querySelector('[name="layout"]')?.value;
+    if (!incoming || !layout) throw new Error("Unable to switch views. Please try again.");
+    if (current !== layout) {
+      if (current === "folder") {
+        folderState = { context: folderContext(), open: new Set() };
+        host.querySelectorAll("[data-folder-key] > details[open]").forEach(function (node) {
+          folderState.open.add(node.parentElement.dataset.folderKey);
+        });
+      }
+      if (layout === "folder" && folderState && folderState.context === folderContext()) {
+        results.querySelectorAll("[data-folder-key] > details").forEach(function (node) {
+          node.open = folderState.open.has(node.parentElement.dataset.folderKey);
+        });
+      }
+      results.classList.add("view-changed");
+    } else {
+      folderState = null;
+    }
+    if (listing && nextListing) {
+      listing.dataset.layout = nextListing.dataset.layout;
+      listing.classList.toggle("hardcopy-table", nextListing.classList.contains("hardcopy-table"));
+    }
+    viewSwitcher.querySelectorAll("[data-layout-choice]").forEach(function (link) {
+      var choice = link.dataset.layoutChoice;
+      link.href = incoming.querySelector('[data-layout-choice="' + choice + '"]').href;
+      link.classList.toggle("is-active", choice === layout);
+      if (choice === layout) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
   async function update(url, historyMode) {
     cancel();
     var ticket = version;
@@ -89,6 +136,7 @@
         });
         dialogs.replaceChildren(...nextDialogs.childNodes);
       }
+      syncView(next, results);
       host.querySelector("[data-table-results]").replaceWith(results);
       // Keep the search input (including caret/IME), date controls and forms alive.
       Array.from(form.elements).forEach(function (field) {
@@ -113,18 +161,6 @@
           historyMode === "replace" ? "replaceState" : "pushState";
         window.history[historyMethod]({ pkTable: true }, "", url.href);
       }
-      // Layout switch links must carry the current search and filters.
-      document
-        .querySelectorAll(".document-layout-choice")
-        .forEach(function (link) {
-          var destination = new URL(url.href);
-          destination.searchParams.set(
-            "layout",
-            new URL(link.href).searchParams.get("layout"),
-          );
-          destination.searchParams.set("page", "1");
-          link.href = destination.href;
-        });
       message("");
       document.dispatchEvent(new CustomEvent("pk:table-updated", { detail: { source: fragment } }));
     } catch (error) {
@@ -178,7 +214,7 @@
     )
       form.requestSubmit();
   });
-  host.addEventListener("click", function (event) {
+  function navigate(event) {
     if (
       event.defaultPrevented ||
       event.button !== 0 ||
@@ -189,8 +225,7 @@
     )
       return;
     var link = event.target.closest("a[href]");
-    // The layout switch also changes the toolbar and the surrounding page.
-    if (!link || link.target || link.hasAttribute("download") || link.matches(".document-layout-choice")) return;
+    if (!link || link.target || link.hasAttribute("download")) return;
     var url = new URL(link.href, window.location.href);
     if (
       url.origin !== window.location.origin ||
@@ -198,8 +233,20 @@
     )
       return;
     event.preventDefault();
+    if (link.matches("[data-layout-choice]")) {
+      if (!form.reportValidity()) return;
+      var target = link.dataset.layoutChoice;
+      if (target === form.elements.layout.value && !controller) return;
+      // Include a search typed just before the click, even during debounce.
+      var changed = controller || search.value !== (new URL(location.href).searchParams.get("q") || "");
+      url = formUrl();
+      url.searchParams.set("layout", target);
+      url.searchParams.set("page", changed ? "1" : host.querySelector("[data-table-results]").dataset.page);
+    }
     update(url, "push");
-  });
+  }
+  host.addEventListener("click", navigate);
+  if (viewSwitcher) viewSwitcher.addEventListener("click", navigate);
   window.addEventListener("popstate", function () {
     // Disposing an open dialog during a table swap leaves Bootstrap's scroll
     // lock behind. Let the destination page rebuild the whole modal stack.

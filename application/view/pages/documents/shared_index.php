@@ -206,15 +206,7 @@ $dt_badges = ['status'];
 $dt_create = $can ? ($cfg['domain'] === 'softcopy' ? 'Add New Softcopy Document' : 'Add New Hardcopy Document') : '';
 $dt_folder_browser = $folder_browser;
 $dt_folder_domain = $cfg['domain'];
-$layoutLink = static function ($target) use ($cfg, $folder_params, $folder_value) {
-    $params = array_merge($folder_params, [
-        'folder' => $folder_value,
-        'layout' => $target,
-        'page' => 1
-    ]);
-    return site_url('documents/' . $cfg['domain']) . '?' . http_build_query($params);
-};
-$dt_layout_switch = compact('activeLayout', 'layoutLink');
+$dt_enable_maximize = TRUE;
 ?>
 
 <div class="document-register-listing<?= $hardcopyTable ? ' hardcopy-table' : '' ?>" data-doc-domain="<?= html_escape($cfg['domain']) ?>"
@@ -234,7 +226,7 @@ $dt_layout_switch = compact('activeLayout', 'layoutLink');
         'dt_date_filters',
         'dt_badges',
         'dt_create',
-        'dt_layout_switch',
+        'dt_enable_maximize',
         'dt_columns',
         'dt_rows',
         'dt_extra_params',

@@ -32,23 +32,21 @@ $dt_layout = $requestedLayout === 'grid' ? 'grid' :
 // The tree can display document rows nested at any depth (including root),
 // so global pagination remains available for the permission-scoped result set.
 $dt_folder_show_documents = TRUE;
-$dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_path, $dt_q, $dt_filter_values, $dt_limit, $dt_sort, $dt_dir, $dt_extra_params) {
+$dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL, $layoutOverride = NULL) use ($dt_path, $dt_q, $dt_filter_values, $dt_limit, $dt_sort, $dt_dir, $dt_extra_params) {
     $params = array_merge($dt_extra_params, ['q' => $dt_q], $dt_filter_values, [
         'page' => $page,
         'limit' => $dt_limit,
         'sort' => $sortOverride ?? $dt_sort,
         'dir' => $dirOverride ?? $dt_dir
     ]);
+    if ($layoutOverride !== NULL) $params['layout'] = $layoutOverride;
     return site_url($dt_path) . '?' . http_build_query($params);
 };
-$dt_inline_filters = empty($dt_date_filters) && empty($dt_layout_switch) && count($dt_filters) <= 2;
+$dt_inline_filters = empty($dt_date_filters) && empty($dt_folder_browser) && count($dt_filters) <= 2;
 $dt_register_class = !empty($dt_custom_layout) ? '' : ' record-register' . ($dt_inline_filters ? ' inline-filters' : '');
 ?>
 <div class="workspace-card<?= $dt_register_class ?>" data-live-table>
-    <div class="table-toolbar">
-        <?php if (!empty($dt_layout_switch)): ?>
-            <?php $this->load->view('reusable_components/document_layout_switcher', $dt_layout_switch); ?>
-        <?php endif; ?>
+    <div class="table-toolbar<?= empty($dt_folder_browser) ? '' : ' document-tools' ?>">
         <form id="tableFilter" class="table-search" method="get" action="<?= site_url($dt_path) ?>" autocomplete="off">
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
             <input class="form-control" name="q" aria-label="<?= html_escape($dt_search_label ?? 'Search records') ?>"
@@ -61,12 +59,18 @@ $dt_register_class = !empty($dt_custom_layout) ? '' : ' record-register' . ($dt_
                 <input type="hidden" name="<?= html_escape($key) ?>" value="<?= html_escape($value) ?>">
             <?php endforeach; ?>
         </form>
+        <?php if (!empty($dt_folder_browser)): ?>
+            <?php $this->load->view('reusable_components/document_layout_switcher', [
+                'activeLayout' => $dt_layout,
+                'layoutLink' => static fn($target) => $dt_link($dt_page, NULL, NULL, $target)
+            ]); ?>
+        <?php endif; ?>
         <?php if (!empty($dt_create)): ?>
             <button type="button" class="btn btn-primary text-nowrap<?= $dt_create_form === '' ? '' : ' js-edit' ?>" data-bs-toggle="modal"
                 data-bs-target="#editModal" <?= $dt_create_form === '' ? 'data-new-request' : 'data-target="' . html_escape($dt_create_form) . '" data-record="{}"' ?>
                 data-title="<?= html_escape($dt_create) ?>" aria-label="<?= html_escape($dt_create) ?>">
                 <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>
-                <?php if (!empty($dt_layout_switch)): ?>
+                <?php if (!empty($dt_folder_browser)): ?>
                     <span class="table-create-label"><?= html_escape($dt_create) ?></span>
                     <span class="table-create-short" aria-hidden="true">Add</span>
                 <?php else: ?>
@@ -74,7 +78,7 @@ $dt_register_class = !empty($dt_custom_layout) ? '' : ' record-register' . ($dt_
                 <?php endif; ?>
             </button>
         <?php endif; ?>
-        <?php if (!empty($dt_layout_switch) && $dt_layout === 'table'): ?>
+        <?php if (!empty($dt_enable_maximize)): ?>
             <button type="button" class="btn btn-light table-maximize" aria-label="Maximize table"
                 title="Maximize table" hidden>
                 <i class="fa-solid fa-expand" aria-hidden="true"></i>
@@ -99,7 +103,7 @@ $dt_register_class = !empty($dt_custom_layout) ? '' : ' record-register' . ($dt_
             href="<?= html_escape(site_url($dt_path) . '?' . http_build_query($dt_clear_params)) ?>">Clear</a>
     </div>
     <div class="table-update-status" data-table-status role="status" aria-live="polite" hidden></div>
-    <div data-table-results>
+    <div data-table-results data-page="<?= (int) $dt_page ?>">
         <?php if ($dt_layout === 'folder'): ?>
             <?php $this->load->view('reusable_components/document_folder_list', compact(
                 'dt_folder_browser',

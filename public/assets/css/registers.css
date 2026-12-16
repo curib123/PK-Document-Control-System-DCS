@@ -32,7 +32,6 @@
   border-color: var(--ui-brand-700);
   background: var(--ui-brand-700);
 }
-.place-navigation + .document-layout-switch { margin: 0 0 14px auto; }
 @media (max-width: 575.98px) {
   .place-navigation .tab-link {
     flex-basis: 22%;
@@ -224,38 +223,16 @@
   .scan-tools .btn i { display: none; }
 }
 
-/* Put the document view switch, search and actions on the same toolbar. */
+/* On wide screens the page header hosts the view switch. Keep it beside the
+   register tools on phones, in maximized mode and without JavaScript. */
 .page-content:has(> .document-register-listing) {
   max-width: none;
   padding: clamp(8px, 1.25vw, 15px);
 }
-.document-register-listing .table-toolbar {
+.record-register .table-toolbar.document-tools {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  gap: 8px;
-  padding: 12px 14px 8px;
-}
-.document-register-listing .document-layout-switch {
-  width: auto;
-  padding: 2px;
-  gap: 2px;
-}
-.document-register-listing .document-layout-choice {
-  justify-content: center;
-  min-width: 0;
-  min-height: 34px;
-  padding: 4px 10px;
-  gap: 5px;
-}
-.document-register-listing .document-layout-choice-icon {
-  width: 20px;
-  height: 20px;
-  flex-basis: 20px;
-}
-.document-register-listing .document-layout-choice:not(.is-active, :hover),
-.document-register-listing .document-layout-choice:not(.is-active, :hover) .document-layout-choice-icon {
-  color: var(--ui-ink-700);
 }
 .record-register:not(.inline-filters) .table-filters {
   display: grid;
@@ -296,24 +273,30 @@
   min-width: 40px;
   padding-inline: 12px;
 }
-@container register (width < 350px) or (660px <= width < 800px) {
+@container register (width < 800px) {
   .document-register-listing .table-maximize span { display: none; }
 }
 .table-create-short { display: none; }
 @container register (width < 720px) {
-  .document-register-listing .table-create-label { display: none; }
-  .document-register-listing .table-create-short { display: inline; }
+  .record-register .table-create-label { display: none; }
+  .record-register .table-create-short { display: inline; }
 }
 @container register (width < 660px) {
-  .document-register-listing .record-register .table-toolbar {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .record-register .table-toolbar.document-tools:has(.document-layout-switch) {
     grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 7px;
     padding: 10px 10px 8px;
   }
-  .document-register-listing .table-toolbar:not(:has(.table-maximize)) .document-layout-switch { grid-column: 1 / -1; }
-  .document-register-listing .table-maximize { grid-area: 1 / 2; }
-  .document-register-listing .table-search:not(:has(+ .js-edit)) { grid-column: 1 / -1; }
-  .document-register-listing .document-layout-choice { flex: 1; }
+  .record-register .table-toolbar:has(.document-layout-switch) .table-search { grid-column: 1 / -1; }
+  .record-register .document-layout-switch:not(:has(~ .btn:not([hidden]))) { grid-column: 1 / -1; }
+  .record-register .table-toolbar .document-layout-choice {
+    gap: 4px;
+    padding-inline: 3px;
+    min-height: 34px;
+  }
+  .record-register .table-toolbar .table-maximize { padding-inline: 8px; }
+  .record-register .table-toolbar .js-edit:has(.table-create-short) { padding-inline: 9px; }
   .record-register:not(.inline-filters) .table-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 0 10px 10px;
@@ -523,6 +506,7 @@
 }
 @container register (max-width: 320px) {
   .record-register .table-filters { grid-template-columns: minmax(0, 1fr); }
+  .record-register .table-toolbar .document-layout-choice-icon { display: none; }
 }
 /* Keep all controls available even in an indented folder on a narrow phone. */
 .record-register .table-actions .record-actions-horizontal.is-compact {

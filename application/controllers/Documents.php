@@ -109,23 +109,7 @@ class Documents extends MY_Controller
             'numbering_options' => $numbering_options,
             'number_previews' => $number_previews,
             'folder_browser' => $browser,
-            'folder_base' => "documents/{$domain}",
-            'folder_params' => [
-                'q' => $state['q'],
-                'status' => $state['status'],
-                'limit' => $state['limit'],
-                'sort' => $state['sort'],
-                'dir' => strtolower($state['dir']),
-                'from' => $state['from'],
-                'to' => $state['to'],
-                'period' => $state['period'],
-                'owner' => $state['owner'],
-                'category' => $state['category'],
-                'retention' => $state['retention'],
-                'layout' => $state['layout']
-            ],
             'folder_value' => $browser['folder'],
-            'folder_page' => $state['page'],
             'is_administrator' => $this->can('*', '*')
         ]);
     }

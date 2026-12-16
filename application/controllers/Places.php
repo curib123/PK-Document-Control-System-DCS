@@ -41,7 +41,7 @@ class Places extends MY_Controller
             $folder = trim((string) $this->input->get('folder', TRUE));
             if (strlen($folder) > 100) { show_404(); return; }
             $browser = $this->Folder_model->browse('scanned', $folder);
-            if ($state['layout'] === 'folder' && !empty($browser['filter']['category_id'])) {
+            if (!empty($browser['filter']['category_id'])) {
                 $browser['tree']['roots'] = [$folder];
                 $state['category_branch'] = array_map(
                     static fn($key) => (int) substr($key, strlen('category:')),

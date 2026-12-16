@@ -685,52 +685,58 @@
 /* System Documents — exclusive table/folder layouts and accessible
    file-manager style vertical list. Other data tables are unchanged. */
 .document-layout-switch {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 3px;
-  padding: 4px;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  background: var(--ui-surface-muted);
   border: 1px solid var(--ui-line);
-  background: var(--ui-slate-100);
-  border-radius: 11px;
+  border-radius: 10px;
+}
+
+.document-layout-switch:has([aria-current])::before {
+  content: "";
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 8px) / 2);
+  border-radius: 7px;
+  background: var(--surface);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--ui-shadow-ink) 12%, transparent);
+}
+
+.document-layout-switch:has([data-layout-choice="folder"][aria-current])::before {
+  transform: translateX(calc(100% + 2px));
 }
 
 .document-layout-choice {
   display: inline-flex;
+  position: relative;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 8px 15px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  color: var(--ui-ink-500);
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 7px;
+  color: var(--ui-ink-700);
   font-size: 12px;
-  font-weight: 750;
-  line-height: 1.25;
-  text-decoration: none;
-  transition:
-    color 0.12s ease,
-    background 0.12s ease,
-    box-shadow 0.12s ease;
-}
-
-.document-layout-choice:hover {
-  color: var(--ui-brand-800);
-  background: var(--surface);
+  font-weight: 550;
   text-decoration: none;
 }
 
-.document-layout-choice.is-active {
-  color: var(--ui-brand-700);
-  background: var(--surface);
-  border-color: var(--ui-line-soft);
-  box-shadow: 0 1px 4px color-mix(in srgb, var(--ui-shadow-ink) 9%, transparent);
-}
+.document-layout-choice:is(:hover, .is-active) { color: var(--ui-brand-700); }
+.document-layout-choice-icon { display: inline-flex; }
+.document-layout-choice:focus-visible { outline: 2px solid var(--ui-brand-500); }
 
-.document-layout-choice:focus-visible {
-  outline: 3px solid var(--ui-brand-300);
-  outline-offset: 2px;
+@media (prefers-reduced-motion: no-preference) {
+  .document-layout-switch::before { transition: transform 180ms ease-out; }
+  .document-layout-choice { transition: color 160ms ease; }
+  [data-table-results].view-changed { animation: show-register-view 180ms ease-out; }
+}
+@keyframes show-register-view {
+  from { opacity: .45; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .doc-folder-explorer {
@@ -825,23 +831,8 @@
 }
 
 @media (max-width: 520px) {
-  .document-layout-switch {
-    align-self: stretch;
-    justify-content: stretch;
-  }
-
-  .document-layout-choice {
-    flex: 1;
-  }
-
   .doc-folder-breadcrumb {
     padding: 10px 16px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .document-layout-choice {
-    transition: none;
   }
 }
 
@@ -849,6 +840,14 @@
   padding: 10px 20px;
   color: var(--ui-ink-600);
   font-size: 13px;
+}
+.record-register .table-update-status:not(.is-error) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
 }
 .table-update-status.is-error {
   color: var(--ui-brand-700);
@@ -976,88 +975,6 @@
 
 /* Nested explorer: tree rows remain in place while sibling branches expand.
    Overrides the older one-folder-at-a-time list without changing the table. */
-.document-layout-switch {
-  position: relative;
-  display: inline-flex;
-  align-items: stretch;
-  gap: 4px;
-  border-radius: 11px;
-}
-
-.document-layout-choice {
-  min-width: 108px;
-  gap: 8px;
-  justify-content: flex-start;
-  padding: 8px 13px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  color: var(--ui-ink-500);
-  text-decoration: none;
-  transition:
-    background 0.16s ease,
-    box-shadow 0.16s ease,
-    color 0.16s ease,
-    transform 0.16s ease;
-}
-
-.document-layout-choice-icon {
-  width: 25px;
-  height: 25px;
-  flex: 0 0 25px;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  background: var(--ui-line);
-  color: var(--ui-ink-400);
-  font-size: 10px;
-}
-
-.document-layout-choice-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-}
-
-.document-layout-choice-copy strong {
-  font-size: 12px;
-  line-height: 1.2;
-  font-weight: 600;
-}
-
-.document-layout-choice-copy small {
-  font-size: 10px;
-  line-height: 1.25;
-  color: var(--ui-ink-300);
-  font-weight: 550;
-}
-
-.document-layout-choice.is-active {
-  color: var(--ui-brand-800);
-  border-color: var(--ui-brand-150);
-  background: var(--surface);
-  box-shadow: 0 1px 4px color-mix(in srgb, var(--ui-shadow-ink) 6%, transparent);
-}
-
-.document-layout-choice.is-active .document-layout-choice-icon {
-  background: var(--ui-brand-100);
-  color: var(--ui-brand-600);
-}
-
-.document-layout-choice.is-active .document-layout-choice-copy small {
-  color: var(--ui-brand-300);
-}
-
-.document-layout-choice:hover:not(.is-active) {
-  background: var(--ui-surface-soft);
-  color: var(--ui-brand-800);
-  box-shadow: none;
-}
-
-.document-layout-choice:hover:not(.is-active) .document-layout-choice-icon {
-  color: var(--ui-brand-700);
-}
-
 .doc-tree-toolbar {
   display: flex;
   align-items: center;
@@ -1441,33 +1358,6 @@
 }
 
 @media (max-width: 540px) {
-  .document-layout-switch {
-    width: 100%;
-    gap: 3px;
-  }
-
-  .document-layout-choice {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 7px;
-    justify-content: center;
-    gap: 8px;
-  }
-
-  .document-layout-choice-icon {
-    width: 31px;
-    height: 31px;
-    flex-basis: 31px;
-  }
-
-  .document-layout-choice-copy strong {
-    font-size: 11px;
-  }
-
-  .document-layout-choice-copy small {
-    font-size: 9px;
-  }
-
   .doc-tree-folder-row {
     padding: 6px 7px;
     gap: 7px;
@@ -1518,15 +1408,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .document-layout-choice,
   .doc-tree-folder-row,
   .doc-tree-caret {
     transition: none;
   }
 
-  .document-layout-choice.is-active {
-    transform: none;
-  }
 }
 
 /* Table, grid and folder actions share a single horizontal row. */
