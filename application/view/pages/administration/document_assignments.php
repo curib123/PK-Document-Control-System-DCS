@@ -108,26 +108,12 @@ if ($folder_value !== '')
     $dt_path = 'admin/document-assignments';
     $dt_extra_params = ['domain' => $domain, 'folder' => $folder_value, 'layout' => $table['layout']];
     $dt_columns = ['title' => 'Document', 'assignee' => 'Assigned To', 'assigned_date' => 'Updated'];
+    $dt_show_actions = FALSE;
     $dt_rows = [];
     foreach ($assignment_rows as $item) {
-      $details = [
-        'Document Type' => ucfirst($domain),
-        'Document' => $item['title'],
-        'Assigned To' => $item['assignee'],
-        'Updated' => $item['assigned_date']
-      ];
       $dt_rows[] = [
         'id' => $item['document_id'],
-        'cells' => $item,
-        'display' => $details,
-        'record' => [
-          'document_domain' => $domain,
-          'softcopy_id' => $domain === 'softcopy' ? $item['document_id'] : '',
-          'hardcopy_id' => $domain === 'hardcopy' ? $item['document_id'] : '',
-          'recipient_id' => $item['recipient_id']
-        ],
-        'buttons' => [['type' => 'view'], ['type' => 'edit', 'title' => 'Edit Document Assignment',
-            'modal' => '#assignmentModal', 'form' => '#assignmentForm']]
+        'cells' => $item
       ];
     }
     $dt_q = $table['q'];
@@ -146,6 +132,7 @@ if ($folder_value !== '')
       'dt_path',
       'dt_extra_params',
       'dt_columns',
+      'dt_show_actions',
       'dt_rows',
       'dt_q',
       'dt_filter',

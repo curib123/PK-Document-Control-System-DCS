@@ -158,10 +158,6 @@
 .document-assignments-page .table tbody td:first-child {
   font-weight: 550;
 }
-.document-assignments-page .table .table-actions-column,
-.document-assignments-page .table .table-actions-cell {
-  min-width: 132px;
-}
 .document-assignments-page .table-footer {
   display: flex;
   flex-wrap: wrap;

@@ -194,6 +194,8 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
     </div>
 </div>
 
+<?php $showRecordViewer = ($content_view ?? '') !== 'pages/administration/document_assignments'; ?>
+<?php if ($showRecordViewer): ?>
 <!-- One shared read-only viewer for documents, requests and administration records. -->
 <div class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" id="viewModal" tabindex="-1"
     aria-labelledby="viewModalTitle" aria-hidden="true">
@@ -247,6 +249,7 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
     </div>
 </div>
 
+<?php endif; ?>
 <div class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" id="passwordModal" tabindex="-1"
     aria-labelledby="passwordModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -296,7 +299,9 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
 <script defer src="<?= base_url('assets/js/softcopy-autofill.js?v=' . filemtime(FCPATH . 'assets/js/softcopy-autofill.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/signatory-references.js?v=' . filemtime(FCPATH . 'assets/js/signatory-references.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/preview-viewer.js?v=' . filemtime(FCPATH . 'assets/js/preview-viewer.js')) ?>"></script>
-<script defer src="<?= base_url('assets/js/document-view.js?v=' . filemtime(FCPATH . 'assets/js/document-view.js')) ?>"></script>
+<?php if ($showRecordViewer): ?>
+    <script defer src="<?= base_url('assets/js/document-view.js?v=' . filemtime(FCPATH . 'assets/js/document-view.js')) ?>"></script>
+<?php endif; ?>
 <script defer src="<?= base_url('assets/js/document-tree.js') ?>"></script>
 <script defer src="<?= base_url('assets/js/auth.js') ?>"></script>
 <script defer src="<?= base_url('assets/js/plan-controls.js?v=' . filemtime(FCPATH . 'assets/js/plan-controls.js')) ?>"></script>

@@ -68,10 +68,12 @@
 .record-register .table tr > :first-child { padding-left: 16px; }
 .record-register .table tr > :last-child { padding-right: 16px; }
 .record-register .table thead th { color: var(--ui-ink-700); }
+.assignments-register .table thead th[data-column="assigned_date"] { text-align: left; }
 @container stackable (width > 880px) {
   .record-register .table thead th.table-actions-column { width: 22%; }
   .record-register .table thead th:first-child:nth-last-child(-n+6) { width: 25%; }
   .record-register .table thead th.table-actions-column:nth-child(-n+6) { width: 28%; }
+  .assignments-register .record-register .table thead th[data-column="title"] { width: 44%; }
 }
 .record-register .table-sort { max-width: 100%; gap: 5px; }
 .record-register .table td:is([data-column="name"], [data-column="title"], [data-column="path"]) {

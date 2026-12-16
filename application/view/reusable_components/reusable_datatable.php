@@ -8,6 +8,7 @@ $dt_filter_values = $dt_filter_values ?? ['status' => $dt_filter];
 $dt_sort = $dt_sort ?? '';
 $dt_dir = $dt_dir ?? 'asc';
 $dt_sortable = $dt_sortable ?? [];
+$dt_show_actions = $dt_show_actions ?? TRUE;
 $dt_create_form = $dt_create_form ?? '#editForm';
 $dt_filter_labels = $dt_filter_labels ?? [];
 $dt_extra_params = $dt_extra_params ?? [];
@@ -135,12 +136,11 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
                                 <dd><?= html_escape($dt_row['cells'][$key] ?? '—') ?></dd>
                             <?php endforeach; ?>
                         </dl>
-                        <div class="table-actions">
-                            <?php $this->load->view(
-                                'reusable_components/record_actions',
-                                ['dt_row' => $dt_row]
-                            ); ?>
-                        </div>
+                        <?php if ($dt_show_actions): ?>
+                            <div class="table-actions">
+                                <?php $this->load->view('reusable_components/record_actions', ['dt_row' => $dt_row]); ?>
+                            </div>
+                        <?php endif; ?>
                     </article>
                 <?php endforeach; ?>
             </div>
@@ -165,15 +165,15 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
                                     <?php else: ?>             <?= html_escape($label) ?>         <?php endif; ?>
                                 </th>
                             <?php endforeach; ?>
-                            <th scope="col" class="text-end table-actions-column">
-                                Actions
-                            </th>
+                            <?php if ($dt_show_actions): ?>
+                                <th scope="col" class="text-end table-actions-column">Actions</th>
+                            <?php endif; ?>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if (!$dt_rows): ?>
                             <tr>
-                                <td colspan="<?= count($dt_columns) + 1 ?>">
+                                <td colspan="<?= count($dt_columns) + (int) $dt_show_actions ?>">
                                     <div class="empty-state" role="status">
                                         <i class="fa-regular fa-folder-open d-block fs-4 mb-2" aria-hidden="true"></i>
                                         <strong><?= $dt_filtered ? 'No matching records' : 'No records yet' ?></strong>
@@ -184,7 +184,7 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
                             </tr>
                         <?php endif; ?>
                         <?php foreach ($dt_rows as $dt_row): ?>
-                            <?php $rowCanView = !empty($dt_row['display']);
+                            <?php $rowCanView = $dt_show_actions && !empty($dt_row['display']);
                             $rowTitle = (string) ($dt_row['cells']['title'] ??
                                 $dt_row['cells']['name'] ?? $dt_row['cells']['reference'] ?? 'View Details'); ?>
                             <tr data-record-id="<?= (int) $dt_row['id'] ?>" <?= $rowCanView ?
@@ -203,11 +203,13 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
                                         <?php endif; ?>
                                     </td>
                                 <?php endforeach; ?>
-                                <td class="table-actions-cell">
-                                    <div class="table-actions">
-                                        <?php $this->load->view('reusable_components/record_actions', ['dt_row' => $dt_row]); ?>
-                                    </div>
-                                </td>
+                                <?php if ($dt_show_actions): ?>
+                                    <td class="table-actions-cell">
+                                        <div class="table-actions">
+                                            <?php $this->load->view('reusable_components/record_actions', ['dt_row' => $dt_row]); ?>
+                                        </div>
+                                    </td>
+                                <?php endif; ?>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
