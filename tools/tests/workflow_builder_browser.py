@@ -17,6 +17,19 @@ def draft_graph():
     return json.loads(sql("SELECT graph FROM workflow_versions WHERE workflow_id=1 AND status='draft'"))
 
 
+def check_workflow_actions(page):
+    expect(page.locator('#viewModal, script[src*="document-view.js"]')).to_have_count(0)
+    register = page.locator('.workflow-register')
+    expect(register.locator('.js-view, [data-row-view], .table-cell-view, [data-bs-target="#viewModal"]')).to_have_count(0)
+    rows = register.locator('tr[data-record-id]')
+    expect(rows.first).to_be_visible()
+    assert rows.evaluate_all("""rows => rows.every(row => {
+        const actions = row.querySelectorAll('.table-actions button, .table-actions a');
+        return actions.length === 1 &&
+            actions[0].dataset.bsTarget === '#workflowStepsModal-' + row.dataset.recordId;
+    })""")
+
+
 def check_layout(page, editor):
     for width, height in [(320, 570), (390, 780), (768, 1024), (740, 360), (1366, 768)]:
         page.set_viewport_size(dict(width=width, height=height))
@@ -75,6 +88,7 @@ def check_limits(browser, page, base):
     staff = signed_in(browser, base, 'staff')
     staff.goto(url)
     expect(staff.locator('.workflow-steps-modal.show')).to_contain_text('Read only')
+    check_workflow_actions(staff)
     expect(staff.locator('.workflow-steps-modal form, #stepForm')).to_have_count(0)
     print('PASS first draft, empty and 30-step limits, long names, scrolling and view-only controls')
 
@@ -84,6 +98,10 @@ def exercise(page, base):
     sql("UPDATE workflows SET name='Softcopy Request' WHERE request_type IN ('softcopy_create','softcopy_revise')")
     page.goto(base + 'admin/workflows')
     expect(page.get_by_role('heading', name='Workflow Builder')).to_be_visible()
+    expect(page.locator('.workflow-register')).to_have_accessible_name('Workflow Builder')
+    check_workflow_actions(page)
+    page.locator('.workflow-register td[data-column=name]').first.click()
+    expect(page.locator('.modal.show')).to_have_count(0)
     for width in (320, 390, 768, 1024, 1366):
         page.set_viewport_size({'width': width, 'height': 768})
         assert page.locator('.table-responsive').evaluate('e => e.scrollWidth <= e.clientWidth')
@@ -118,6 +136,7 @@ def exercise(page, base):
     search.fill('Softcopy Create')
     trigger.click()
     expect(page.locator('[data-table-results] tr[data-record-id]')).to_have_count(1)
+    check_workflow_actions(page)
     expect(editor).to_be_visible()
     expect(page.locator('.workflow-steps-modal')).to_have_count(1)
     print('PASS live pagination and search load the matching workflow editor')
