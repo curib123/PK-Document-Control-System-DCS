@@ -51,11 +51,7 @@ $dt_create = '';
 $dt_custom_layout = TRUE;
 ?>
 <section class="workflow-register" aria-labelledby="workflow-heading">
-<header>
-  <h1 id="workflow-heading"><i class="fa-solid fa-code-branch" aria-hidden="true"></i> Workflow Builder</h1>
-  <p><?= $canEdit ? 'Use Step Actions to review the approval order, edit a draft or publish a new version.' :
-      'Use Step Actions to review approvers and compare workflow versions.' ?></p>
-</header>
+
 <?php $this->load->view('reusable_components/reusable_datatable', compact(
   'dt_path',
   'dt_custom_layout',

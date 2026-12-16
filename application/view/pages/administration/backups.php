@@ -25,7 +25,7 @@ $dt_filter_values = ['type' => $table['type']];
 <div class="backup-workspace">
     <header class="backup-overview">
         <div>
-            <h1>Backup &amp; Restore</h1>
+           
             <p>Daily at 5:00 PM Philippine time. Keeps two automatic backups and two created with Backup now.</p>
             <?php if ($backup_last_auto): ?>
                 <small>Last automatic backup: <?= html_escape($backupTime($backup_last_auto['created_at'])) ?></small>
