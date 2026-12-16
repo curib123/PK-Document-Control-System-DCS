@@ -41,8 +41,10 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
     ]);
     return site_url($dt_path) . '?' . http_build_query($params);
 };
+$dt_inline_filters = empty($dt_date_filters) && empty($dt_layout_switch) && count($dt_filters) <= 2;
+$dt_register_class = !empty($dt_custom_layout) ? '' : ' record-register' . ($dt_inline_filters ? ' inline-filters' : '');
 ?>
-<div class="workspace-card<?= empty($dt_custom_layout) ? ' record-register' : '' ?>" data-live-table>
+<div class="workspace-card<?= $dt_register_class ?>" data-live-table>
     <div class="table-toolbar">
         <?php if (!empty($dt_layout_switch)): ?>
             <?php $this->load->view('reusable_components/document_layout_switcher', $dt_layout_switch); ?>
