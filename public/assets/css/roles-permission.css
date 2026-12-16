@@ -57,7 +57,17 @@
 }
 
 .permission-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 16px;
+}
+
+.permission-section-heading .form-control {
+  width: min(100%, 300px);
+  min-width: 0;
 }
 
 .permission-section-heading p {

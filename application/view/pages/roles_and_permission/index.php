@@ -109,10 +109,16 @@ $dt_create = $canRole('add') ? 'Add Role' : '';
                     aria-hidden="true"></span><span>Active role</span></span></label></div>
           </div>
           <div class="permission-section-heading">
-            <h3 class="fs-6 fw-semibold mb-1">Module Permissions</h3>
-            <p class="mb-0">Select the actions this role can use.</p>
+            <div>
+              <h3 class="fs-6 fw-semibold mb-1">Module Permissions</h3>
+              <p class="mb-0" id="permissionCount" role="status">Select the actions this role can use.</p>
+            </div>
+            <input class="form-control" type="search" id="permissionSearch" autocomplete="off"
+              placeholder="Find a module or action" aria-label="Find a module or action"
+              aria-controls="permissionGroups">
           </div>
-          <div class="row g-3 permission-groups">
+          <p id="permissionEmpty" class="text-secondary small mb-0" hidden>No matching permissions. Clear the search to see all modules.</p>
+          <div class="row g-3 permission-groups" id="permissionGroups">
             <?php $groups = [];
             foreach ($permission_rows as $p)
               $groups[$p['module_key']]['label'] = $p['module_label'];

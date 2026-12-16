@@ -135,6 +135,41 @@ def check_editors(page, base):
     print('PASS Edit and add user, password reset isolation and document editor titles')
 
 
+def check_permissions(page, base):
+    page.set_viewport_size(dict(width=390, height=720))
+    open_page(page, base, 'admin/roles')
+    page.locator('.table-toolbar .js-edit').click()
+    page.locator('#roleName').fill('Register test role')
+    search = page.locator('#permissionSearch')
+    group = page.locator('.permission-group').first
+    search.fill(group.locator('legend').inner_text())
+    search.press('Enter')
+    expect(page.locator('#confirmModal')).to_be_hidden()
+    permission = group.locator('input').first
+    permission.check()
+    selected = permission.input_value()
+    search.fill('no matching module')
+    expect(page.locator('#permissionEmpty')).to_be_visible()
+    expect(page.locator('#permissionCount')).to_contain_text('1 selected')
+    expect(permission).to_be_hidden()
+    save = page.locator('#editForm button[type=submit]')
+    save.click()
+    page.locator('#confirmModal .modal-footer [data-bs-dismiss]').click()
+    expect(save).to_be_focused()
+    expect(search).to_have_value('no matching module')
+    expect(permission).to_be_checked()
+    save.click()
+    page.locator('#confirmProceed').click()
+    expect(page.locator('#appAlertMessage')).to_contain_text('Changes saved.')
+    page.locator('#appAlertModal .btn-primary').click()
+    page.locator('tr[data-record-id]').filter(has_text='Register test role').locator('.js-edit').click()
+    expect(search).to_have_value('')
+    expect(page.locator('#permissionGroups input:checked')).to_have_count(1)
+    expect(page.locator('#permissionGroups input:checked')).to_have_value(selected)
+    page.locator('#editModal .modal-footer [data-bs-dismiss]').click()
+    print('PASS Role filtering, confirmation cancellation and persisted permissions')
+
+
 def main():
     with demo_site() as (browser, base):
         extra_seed()
@@ -146,6 +181,7 @@ def main():
             ('Create Softcopy', 1), ('Josephine Dagum', 0), ('DEMO-2026-002', 0), ('%', 0), ("O'Neil", 0),
         ])
         check_editors(page, base)
+        check_permissions(page, base)
         registers = [
             'my-requests', 'admin/users', 'admin/roles', 'documents/hardcopy', 'documents/softcopy',
             'documents/external', 'documents/scanned', 'admin/document-assignments', 'places/area',

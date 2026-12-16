@@ -567,6 +567,37 @@
     setTimeout(function () { updateSoftcopyCategoryKind(event.target); }, 0);
   });
 
+  var permissionSearch = document.getElementById("permissionSearch");
+  function filterPermissions() {
+    var query = permissionSearch.value.trim().toLowerCase();
+    var selected = 0, matches = 0;
+    document.querySelectorAll("#permissionGroups .permission-group").forEach(function (group) {
+      var module = group.querySelector("legend").textContent.toLowerCase();
+      var visible = false;
+      group.querySelectorAll(".permission-pill").forEach(function (pill) {
+        var label = module + " " + pill.textContent.trim().toLowerCase();
+        // Hidden choices remain enabled so the complete selection is submitted.
+        pill.hidden = !label.includes(query);
+        if (!pill.hidden) {
+          visible = true;
+          matches++;
+        }
+        if (pill.querySelector("input").checked) selected++;
+      });
+      group.parentElement.hidden = !visible;
+    });
+    document.getElementById("permissionEmpty").hidden = matches > 0;
+    document.getElementById("permissionCount").textContent =
+      selected + " selected" + (query ? " across all modules, " + matches + " shown" : "");
+  }
+  if (permissionSearch) {
+    permissionSearch.addEventListener("input", filterPermissions);
+    permissionSearch.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") event.preventDefault();
+    });
+    document.getElementById("permissionGroups").addEventListener("change", filterPermissions);
+  }
+
   function populateEditForm(target, record, title) {
     target.reset();
     // Hidden input values survive reset; a new record must clear the edited ID.
@@ -590,6 +621,7 @@
           .map(Number)
           .includes(Number(field.value));
       });
+    if (permissionSearch && permissionSearch.form === target) filterPermissions();
     target
       .querySelectorAll('input[name="specific_ids[]"]')
       .forEach(function (field) {
