@@ -4,6 +4,25 @@ final class Request_policy
     public const REVISION_TEMPLATE = 'softcopy_revision_template';
     public const REVISION_TEMPLATE_ACTION = 'request_revision_template';
     public const REVISION_TEMPLATE_LABEL = 'Request Template for Revision';
+    public const HANDOFF_LABEL = 'Physical Transfer Handoff';
+    public const ACTION_LABELS = [
+        'softcopy_create' => 'Create Softcopy Document',
+        'softcopy_revise' => 'Revise Softcopy Document',
+        'softcopy_cancel' => 'Cancel Softcopy Document',
+        self::REVISION_TEMPLATE => self::REVISION_TEMPLATE_LABEL,
+        'external_create' => 'Create External Document',
+        'external_revise' => 'Revise External Document',
+        'scanned_create' => 'Upload Scanned Document',
+        'scanned_update' => 'Update Scanned Document',
+        'scanned_delete' => 'Delete Scanned Document',
+        'scanned_category_create' => 'Create Scanned Category',
+        'hardcopy_create' => 'Create Hardcopy Document',
+        'hardcopy_update' => 'Update Hardcopy Document',
+        'transfer' => 'Transfer Hardcopy Document',
+        'disposal' => 'Dispose Document',
+        'access' => 'Request Document Access',
+        'assignment' => 'Request Document Assignment'
+    ];
 
     public static function deletable(?array $request, int $actor): bool
     {

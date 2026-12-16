@@ -73,6 +73,19 @@ def check_filters(page, base):
     print('PASS Inactive filter, Clear, sorting, page size and browser history')
 
 
+def check_search(page, base, path, cases):
+    open_page(page, base, path)
+    query = page.locator('#tableFilter [name=q]')
+    for term, expected in cases:
+        with page.expect_response(lambda r: r.request.headers.get('x-pk-table') == '1') as result:
+            query.fill(term)
+        assert result.value.ok, (path, term, result.value.status)
+        expect(page.locator('[data-live-table]')).not_to_have_attribute('aria-busy', 'true')
+        expect(page.locator('[data-table-status]')).to_be_hidden()
+        expect(page.locator('tr[data-record-id]')).to_have_count(expected)
+    print('PASS', path, 'search by title, action, requester and literal characters')
+
+
 def check_review(page, base):
     check_register(page, base, 'my-tasks')
     page.set_viewport_size(dict(width=320, height=565))
@@ -99,6 +112,10 @@ def main():
         errors = []
         page = register_user(browser, base, 'admin', errors)
         check_filters(page, base)
+        check_search(page, base, 'my-requests', [
+            ('revised procedure', 1), ('Sample Quality Procedure', 2), ('Template for Revision', 2),
+            ('Create Softcopy', 1), ('Josephine Dagum', 0), ('DEMO-2026-002', 0), ('%', 0), ("O'Neil", 0),
+        ])
         registers = [
             'my-requests', 'admin/users', 'admin/roles', 'documents/hardcopy', 'documents/softcopy',
             'documents/external', 'documents/scanned', 'admin/document-assignments', 'places/area',
@@ -120,6 +137,10 @@ def main():
         leader = register_user(browser, base, 'leader', errors)
         leader.emulate_media(reduced_motion='no-preference')
         check_review(leader, base)
+        check_search(leader, base, 'my-tasks', [
+            ('Josephine Dagum', 2), ('Physical Transfer Handoff', 2), ('revised procedure', 1),
+            ('Create Softcopy Document', 1), ('Template for Revision', 0), ('%', 0),
+        ])
         assert not errors, errors
 
 

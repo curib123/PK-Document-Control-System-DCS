@@ -2,24 +2,7 @@
 require_once APPPATH . 'services/presentation/request_title.php';
 require_once APPPATH . 'services/documents/scanned_file_presentation.php';
 require_once APPPATH . 'services/request/request_policy.php';
-$actionLabels = [
-  'softcopy_create' => 'Create Softcopy Document',
-  'softcopy_revise' => 'Revise Softcopy Document',
-  'softcopy_cancel' => 'Cancel Softcopy Document',
-  Request_policy::REVISION_TEMPLATE => Request_policy::REVISION_TEMPLATE_LABEL,
-  'external_create' => 'Create External Document',
-  'external_revise' => 'Revise External Document',
-  'scanned_create' => 'Upload Scanned Document',
-  'scanned_update' => 'Update Scanned Document',
-  'scanned_delete' => 'Delete Scanned Document',
-  'scanned_category_create' => 'Create Scanned Category',
-  'hardcopy_create' => 'Create Hardcopy Document',
-  'hardcopy_update' => 'Update Hardcopy Document',
-  'transfer' => 'Transfer Hardcopy Document',
-  'disposal' => 'Dispose Document',
-  'access' => 'Request Document Access',
-  'assignment' => 'Request Document Assignment'
-];
+$actionLabels = Request_policy::ACTION_LABELS;
 $dt_columns = [
   'reference' => 'Request Reference',
   'title' => 'Document Title',
@@ -40,7 +23,7 @@ foreach ($rows as $row) {
       'cells' => [
         'reference' => $row['reference'],
         'title' => $row['document_title'],
-        'type' => 'Physical Transfer Handoff',
+        'type' => Request_policy::HANDOFF_LABEL,
         'subject' => $row['reason'],
         'requester' => $row['requester_name'],
         'status' => $row['status'],
@@ -51,7 +34,7 @@ foreach ($rows as $row) {
         'header' => ['title' => $row['document_title'], 'status' => $row['status']],
         'sections' => [[
           'key' => 'overview',
-          'title' => 'Physical Transfer Handoff',
+          'title' => Request_policy::HANDOFF_LABEL,
           'fields' => [
             'Request Reference' => $row['reference'],
             'Requester / Dispatcher' => $row['requester_name'],
@@ -166,7 +149,7 @@ foreach ($rows as $row) {
   );
   $requestOverview = [
     'Request Reference' => $row['reference'],
-    'Request Action' => $isTemplate ? Request_policy::REVISION_TEMPLATE_LABEL : ucwords(str_replace('_', ' ', $row['type'])),
+    'Request Action' => $actionLabels[$row['type']],
     'Subject / Reason' => $payload['subject'] ?? '',
     'Requested By' => $row['requester_name'],
     'Submitted At' => $row['submitted_at'] ?? '',
@@ -492,12 +475,14 @@ $dt_filters['status'] = $task ? [
 $dt_badges = ['status'];
 $dt_create = !$task && $canRequest('add') && $allowed_request_types ? 'New Request' : '';
 $dt_path = $path;
+$dt_search_label = 'Search title, action or reference';
 $dt_create_form = '';
 $dt_filter_labels = ['request_category' => 'Category', 'type' => 'Action'];
 ?>
 
 <?php $this->load->view('reusable_components/reusable_datatable', compact(
   'dt_path',
+  'dt_search_label',
   'dt_q',
   'dt_filter',
   'dt_page',
