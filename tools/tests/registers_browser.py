@@ -23,11 +23,28 @@ def open_page(page, base, path):
     page.evaluate('document.fonts.ready')
 
 
+def check_toolbar_switch(page):
+    switch = page.locator('.table-toolbar > .document-layout-switch:last-child')
+    expect(switch).to_be_visible()
+    expect(switch.locator('a')).to_have_text(['Table', 'Folder'])
+    expect(page.locator('.document-layout-switch')).to_have_count(1)
+    expect(page.locator('.topbar .document-layout-switch, .table-maximize')).to_have_count(0)
+    assert switch.evaluate("""s => {
+        const toolbar = s.parentElement;
+        const end = toolbar.getBoundingClientRect().right - parseFloat(getComputedStyle(toolbar).paddingRight);
+        const buttons = Array.from(s.children).map(a => a.getBoundingClientRect());
+        return Math.abs(s.getBoundingClientRect().right - end) < 2 &&
+            buttons[0].top === buttons[1].top && buttons[0].right <= buttons[1].left;
+    }""")
+
+
 def check_register(page, base, path):
     open_page(page, base, path)
     expect(page.locator('[data-table-clear]')).to_be_hidden()
     for width in (320, 390, 600, 768, 1024, 1248, 1366):
         page.set_viewport_size(dict(width=width, height=760))
+        if path.startswith('documents/') or path == 'places/scanned-categories':
+            check_toolbar_switch(page)
         overflow = page.evaluate("""() => {
             const selectors = 'html, .record-register, .table-responsive, .table-toolbar, .table-filters, '
                 + '.record-register th, .record-register td, .record-actions-horizontal > :is(button, a), .table-footer';
@@ -266,7 +283,7 @@ def check_early_search(page, base):
 
 
 def check_hardcopy_space(page, base):
-    # Use enough rows to exercise scrolling without depending on the other sample records.
+    # Use enough rows to exercise pagination across both layouts.
     for n in range(14):
         insert('hardcopy_documents', title=f'Sample Quality Record {n}', sequence_number=f'QC-{n:04d}',
                area_id=1, specific_id=1, location_id=1, holder_id=1, created_by=1,
@@ -284,37 +301,39 @@ def check_hardcopy_space(page, base):
     assert title.bounding_box()['width'] > 2 * sequence.bounding_box()['width']
     expect(table.locator('tbody tr').nth(9)).to_be_in_viewport(ratio=0.99)
 
-    maximize = page.get_by_role('button', name='Maximize table')
-    restore = page.get_by_role('button', name='Restore table')
-    maximize.click()
-    expect(page.locator('#appSidebar')).to_be_hidden()
-    expect(page.locator('.topbar')).to_be_hidden()
-    assert table.evaluate('e => e.clientWidth >= innerWidth - 1')
     table.locator('.table-filters [name=status]').select_option('active')
     expect(table.locator('[data-table-clear]')).to_be_visible()
-    expect(restore).to_be_visible()
-    assert table.locator('.table-responsive').evaluate('e => { e.scrollTop = e.scrollHeight; return e.scrollTop > 0 }')
-    expect(table.locator('thead')).to_be_in_viewport(ratio=0.99)
-    expect(table.locator('.table-footer')).to_be_in_viewport(ratio=0.99)
-
     table.locator('tbody .js-edit').last.click()
     editor = page.locator('#editModal')
     expect(editor).to_be_visible()
     page.keyboard.press('Escape')
-    expect(restore).to_have_count(1)
+    expect(editor).to_be_visible()
     editor.locator('[data-bs-dismiss]').first.click()
     expect(editor).to_be_hidden()
-    page.keyboard.press('Escape')
-    expect(maximize).to_be_focused()
-    expect(page.locator('#appSidebar')).to_be_visible()
+    open_page(page, base, 'documents/hardcopy?layout=table&status=active&limit=10&page=2&sort=title&dir=asc')
     page.set_viewport_size(dict(width=390, height=760))
-    maximize.click()
-    restore.click()
-    page.get_by_role('link', name='Switch to folder tree view').click()
-    expect(page.locator('.document-register-listing[data-layout=folder]')).to_be_visible()
-    expect(page.locator('.table-filters [name=status]')).to_have_value('active')
-    expect(maximize).to_have_count(0)
-    print('PASS Hardcopy layout, maximizing, live filters, scrolling, dialog Escape and folder navigation')
+    table = page.locator('.document-register-listing')
+    switch = page.locator('.table-toolbar .document-layout-switch')
+    input_handle = page.locator('#tableFilter [name=q]').element_handle()
+    ids = table.locator('tr[data-record-id]').evaluate_all('rows => rows.map(row => row.dataset.recordId)')
+    assert ids
+    for layout in ('folder', 'table'):
+        switch.locator(f'[data-layout-choice={layout}]').click()
+        expect(table).to_have_attribute('data-layout', layout)
+        check_toolbar_switch(page)
+        expect(switch.locator('[aria-current=page]')).to_have_attribute('data-layout-choice', layout)
+        expect(page.locator('.table-filters [name=status]')).to_have_value('active')
+        expect(page.locator('#rowLimit')).to_have_value('10')
+        expect(table.locator('[data-table-results]')).to_have_attribute('data-page', '2')
+        assert input_handle.evaluate('input => input.isConnected')
+        params = parse_qs(urlparse(page.url).query)
+        assert params['layout'] == [layout] and params['sort'] == ['title'] and params['dir'] == ['asc']
+    assert ids == table.locator('tr[data-record-id]').evaluate_all('rows => rows.map(row => row.dataset.recordId)')
+    page.go_back()
+    expect(table).to_have_attribute('data-layout', 'folder')
+    page.go_forward()
+    expect(table).to_have_attribute('data-layout', 'table')
+    print('PASS Hardcopy space, dialog Escape and in-place Table/Folder switching with filters, sort, page and history')
 
 
 def main():
