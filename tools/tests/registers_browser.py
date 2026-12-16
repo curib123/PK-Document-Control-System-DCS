@@ -247,6 +247,58 @@ def check_early_search(page, base):
     print('PASS Search entered before live filters finish loading')
 
 
+def check_hardcopy_space(page, base):
+    # Use enough rows to exercise scrolling without depending on the other sample records.
+    for n in range(14):
+        insert('hardcopy_documents', title=f'Sample Quality Record {n}', sequence_number=f'QC-{n:04d}',
+               area_id=1, specific_id=1, location_id=1, holder_id=1, created_by=1,
+               creation_source='direct', creation_reason='Synthetic table layout example')
+    open_page(page, base, 'documents/hardcopy?layout=table&limit=25')
+    table = page.locator('.hardcopy-table')
+    for width in (320, 390, 768, 1024, 1366):
+        page.set_viewport_size(dict(width=width, height=768))
+        expect(table.locator('td[data-column="holder_name"]').first).to_be_visible()
+        expect(table.locator('td[data-column="location_name"]').first).to_be_visible()
+        if width >= 768:
+            expect(table.locator('thead th:visible')).to_have_count(6)
+    title = table.locator('th[data-column="title"]')
+    sequence = table.locator('th[data-column="sequence_number"]')
+    assert title.bounding_box()['width'] > 2 * sequence.bounding_box()['width']
+    expect(table.locator('tbody tr').nth(9)).to_be_in_viewport(ratio=0.99)
+
+    maximize = page.get_by_role('button', name='Maximize table')
+    restore = page.get_by_role('button', name='Restore table')
+    maximize.click()
+    expect(page.locator('#appSidebar')).to_be_hidden()
+    expect(page.locator('.topbar')).to_be_hidden()
+    assert table.evaluate('e => e.clientWidth >= innerWidth - 1')
+    table.locator('.table-filters [name=status]').select_option('active')
+    expect(table.locator('[data-table-clear]')).to_be_visible()
+    expect(restore).to_be_visible()
+    assert table.locator('.table-responsive').evaluate('e => { e.scrollTop = e.scrollHeight; return e.scrollTop > 0 }')
+    expect(table.locator('thead')).to_be_in_viewport(ratio=0.99)
+    expect(table.locator('.table-footer')).to_be_in_viewport(ratio=0.99)
+
+    table.locator('tbody .js-edit').last.click()
+    editor = page.locator('#editModal')
+    expect(editor).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(restore).to_have_count(1)
+    editor.locator('[data-bs-dismiss]').first.click()
+    expect(editor).to_be_hidden()
+    page.keyboard.press('Escape')
+    expect(maximize).to_be_focused()
+    expect(page.locator('#appSidebar')).to_be_visible()
+    page.set_viewport_size(dict(width=390, height=760))
+    maximize.click()
+    restore.click()
+    page.get_by_role('link', name='Switch to folder tree view').click()
+    expect(page.locator('.document-register-listing[data-layout=folder]')).to_be_visible()
+    expect(page.locator('.table-filters [name=status]')).to_have_value('active')
+    expect(maximize).to_have_count(0)
+    print('PASS Hardcopy layout, maximizing, live filters, scrolling, dialog Escape and folder navigation')
+
+
 def main():
     with demo_site() as (browser, base):
         extra_seed()
@@ -287,6 +339,7 @@ def main():
             ('Josephine Dagum', 2), ('Physical Transfer Handoff', 2), ('revised procedure', 1),
             ('Create Softcopy Document', 1), ('Template for Revision', 0), ('%', 0),
         ])
+        check_hardcopy_space(page, base)
         assert not errors, errors
 
 
