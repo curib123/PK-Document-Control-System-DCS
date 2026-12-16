@@ -1,13 +1,13 @@
 <?php
 // Single source of truth for row actions in table, grid and folder layouts.
-// Text labels are always visible; icons are decorative only.
+// Every action keeps its accessible name when the row switches to compact icons.
 ?>
 <?php foreach (['buttons', 'review_buttons'] as $group): ?>
 <?php if (empty($dt_row[$group])) continue; ?>
 <?php if ($group === 'review_buttons'): ?>
 <template data-review-actions>
 <?php endif; ?>
-<div class="<?= $group === 'review_buttons' ? 'd-flex flex-wrap gap-2' : 'record-actions-horizontal' ?>">
+<div class="<?= $group === 'review_buttons' ? 'd-flex flex-nowrap gap-2' : 'record-actions-horizontal' ?>">
     <?php foreach ($dt_row[$group] as $button):
         $type = $button['type'] ?? '';
         $label = $button['label'] ?? [
@@ -35,10 +35,10 @@
                 data-target="<?= html_escape($button['form'] ?? '#editForm') ?>"
                 data-record="<?= html_escape(json_encode($dt_row['record'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR)) ?>"
                 data-title="<?= html_escape($button['title'] ?? 'Edit Record') ?>">
-                <i class="fa-solid fa-pen" aria-hidden="true"></i><span><?= html_escape($label) ?></span>
+                <i class="<?= html_escape($button['icon'] ?? 'fa-solid fa-pen') ?>" aria-hidden="true"></i><span><?= html_escape($label) ?></span>
             </button>
         <?php elseif ($type === 'steps'): ?>
-            <button type="button" class="btn-icon record-action record-action-manage" data-bs-toggle="modal"
+            <button type="button" class="btn-icon record-action record-action-manage" data-bs-toggle="modal" title="<?= html_escape($label) ?>"
                 data-bs-target="#workflowStepsModal-<?= (int) $dt_row['id'] ?>"
                 aria-label="Step Actions for <?= html_escape($dt_row['cells']['name'] ?? 'workflow') ?>">
                 <i class="fa-solid fa-list-check" aria-hidden="true"></i><span><?= html_escape($label) ?></span>
@@ -67,7 +67,7 @@
             <a class="btn-icon record-action<?= !empty($button['intent']) ? ' record-action-' . html_escape($button['intent']) : '' ?>"
                 title="<?= html_escape($label) ?>" aria-label="<?= html_escape($label) ?>"
                 href="<?= html_escape(site_url($button['url'])) ?>">
-                <?php if (!empty($button['icon'])): ?><i class="<?= html_escape($button['icon']) ?>" aria-hidden="true"></i><?php endif; ?>
+                <i class="<?= html_escape($button['icon'] ?? 'fa-solid fa-arrow-up-right-from-square') ?>" aria-hidden="true"></i>
                 <span><?= html_escape($label) ?></span>
             </a>
         <?php elseif ($type === 'download'): ?>
@@ -75,7 +75,7 @@
                 aria-label="<?= html_escape($label) ?>" href="<?= !empty($button['same_origin'])
                     ? html_escape($button['url'])
                     : site_url($button['url']) ?>">
-                <i class="fa-solid fa-download" aria-hidden="true"></i><span><?= html_escape($label) ?></span>
+                <i class="<?= html_escape($button['icon'] ?? 'fa-solid fa-download') ?>" aria-hidden="true"></i><span><?= html_escape($label) ?></span>
             </a>
         <?php elseif ($type === 'action'): ?>
             <?php

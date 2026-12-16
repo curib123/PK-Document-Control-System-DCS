@@ -14,7 +14,7 @@ foreach ($rows as $row) {
     if ($row['status'] === 'active') {
         foreach ([
             'edit' => ['scanned_update', 'Update', 'fa-solid fa-pen', 'edit'],
-            'delete' => ['scanned_delete', 'Remove', 'fa-solid fa-trash', 'danger']
+            'delete' => ['scanned_delete', 'Remove', 'fa-solid fa-file-circle-minus', 'danger']
         ] as $action => [$type, $label, $icon, $intent]) {
             if ($can($action) && (isset($permissions['*']) || !empty($permissions['requests']['add']))) {
                 $buttons[] = [
