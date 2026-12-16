@@ -124,6 +124,40 @@ def check_review(page, base):
     print('PASS Review decisions, cancellation and focus restoration')
 
 
+def check_user_actions(page, base):
+    open_page(page, base, 'admin/users')
+    expect(page.locator('#viewModal, script[src*="document-view.js"]')).to_have_count(0)
+    previews = page.locator('.js-view, [data-row-view], .table-cell-view, [data-bs-target="#viewModal"]')
+    expect(previews).to_have_count(0)
+    page.locator('#tableFilter [name=q]').fill('Dagum')
+    row = page.locator('tr[data-record-id]')
+    expect(row).to_have_count(1)
+    expect(previews).to_have_count(0)
+    row.locator('td[data-column=name]').click()
+    expect(page.locator('.modal.show')).to_have_count(0)
+    expect(row.get_by_role('button', name='Edit', exact=True)).to_be_visible()
+    row.get_by_role('button', name='Deactivate').click()
+    expect(page.locator('#confirmModal')).to_be_visible()
+    page.locator('#confirmModal .modal-footer [data-bs-dismiss]').click()
+    expect(page.locator('#confirmModal')).to_be_hidden()
+
+    insert('assignments', softcopy_id=1, user_id=5, assigned_by=1)
+    row.get_by_role('link', name='Assigned Documents').click()
+    owner = page.locator('.table-filters [name=owner]')
+    assignees = page.locator('td[data-column=assignee]')
+    expect(owner).to_have_value('5')
+    expect(assignees).to_have_text(['Josephine Dagum', 'Josephine Dagum'])
+    page.locator('.assignments-tabs a[href*="domain=softcopy"]').click()
+    expect(owner).to_have_value('5')
+    expect(assignees).to_have_text(['Josephine Dagum'])
+    owner.select_option('1')
+    page.wait_for_function("new URL(location.href).searchParams.get('owner') === '1'")
+    page.locator('.assignments-tabs a[href*="domain=hardcopy"]').click()
+    expect(owner).to_have_value('1')
+    expect(assignees).to_have_text(['John Paul Curib'])
+    print('PASS User rows have no preview and Assigned Documents keeps the user across both tabs')
+
+
 def check_editors(page, base):
     page.set_viewport_size(dict(width=390, height=650))
     open_page(page, base, 'admin/users')
@@ -350,6 +384,7 @@ def main():
         check_permissions(page, base)
         check_categories(page, base)
         check_assignments(page, base)
+        check_user_actions(page, base)
         check_early_search(page, base)
         registers = [
             'my-requests', 'admin/users', 'admin/roles', 'documents/hardcopy', 'documents/softcopy',
