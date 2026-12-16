@@ -74,6 +74,7 @@ $dt_create = '';
   'dt_rows'
 )); ?>
 
+<div data-table-dialogs>
 <?php foreach ($rows as $workflow): ?>
   <?php
   $versions = $workflow['versions'] ?? [];
@@ -328,6 +329,7 @@ $dt_create = '';
     </div>
   </div>
 <?php endforeach; ?>
+</div>
 
 <?php if ($canEdit): ?>
   <div class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" id="stepModal" tabindex="-1"

@@ -18,9 +18,21 @@ def draft_graph():
 
 
 def exercise(page, base):
-    page.goto(base + 'admin/workflows?q=Softcopy+Create')
-    page.locator('[data-bs-target="#workflowStepsModal-1"]').click()
+    page.goto(base + 'admin/workflows')
+    trigger = page.locator('[data-bs-target="#workflowStepsModal-1"]')
     editor = page.locator('#workflowStepsModal-1')
+    expect(trigger).to_have_count(0)
+    page.get_by_role('link', name='Next page').click()
+    trigger.click()
+    expect(editor.locator('.modal-title')).to_have_text('Softcopy Create')
+    editor.locator('.btn-close').click()
+    page.get_by_role('link', name='Previous page').click()
+    expect(editor).to_have_count(0)
+    page.locator('#tableFilter [name=q]').fill('Softcopy Create')
+    trigger.click()
+    expect(editor).to_be_visible()
+    expect(page.locator('.workflow-steps-modal')).to_have_count(1)
+    print('PASS live pagination and search load the matching workflow editor')
     editor.locator('[action$="/clone"] button').click()
     confirm_save(page)
     page.goto(base + 'admin/workflows?q=Softcopy+Create&workflow=1')

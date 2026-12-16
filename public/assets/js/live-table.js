@@ -5,6 +5,7 @@
   if (!host || !window.fetch || !window.AbortController) return;
   var form = host.querySelector("#tableFilter");
   var status = host.querySelector("[data-table-status]");
+  var dialogs = document.querySelector("[data-table-dialogs]");
   if (!form || !status) return;
   host.setAttribute("data-live-ready", "yes");
   var timer,
@@ -73,13 +74,21 @@
       var fragment = new DOMParser().parseFromString(html, "text/html");
       var next = fragment.querySelector("[data-live-table]");
       var results = next && next.querySelector("[data-table-results]");
-      if (!results)
+      var nextDialogs = dialogs && fragment.querySelector("[data-table-dialogs]");
+      if (!results || (dialogs && !nextDialogs))
         throw new Error(
           "Unable to read the updated records. Please try again.",
         );
       var active = document.activeElement;
       var focusName =
         active && active.closest("[data-table-results]") ? active.name : "";
+      // Row-specific dialogs live outside the card so its overflow cannot clip them.
+      if (dialogs) {
+        dialogs.querySelectorAll(".modal").forEach(function (modal) {
+          window.bootstrap?.Modal.getInstance?.(modal)?.dispose();
+        });
+        dialogs.replaceChildren(...nextDialogs.childNodes);
+      }
       host.querySelector("[data-table-results]").replaceWith(results);
       // Keep the search input (including caret/IME), date controls and forms alive.
       Array.from(form.elements).forEach(function (field) {
@@ -141,6 +150,8 @@
       form.requestSubmit();
     }, 250);
   }
+  // A late search response must never detach an editor the user just opened.
+  if (dialogs) dialogs.addEventListener("show.bs.modal", cancel);
   form.querySelector('[name="q"]').addEventListener("input", schedule);
   form
     .querySelector('[name="q"]')
