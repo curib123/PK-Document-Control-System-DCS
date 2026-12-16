@@ -64,6 +64,16 @@ def exercise(page, base):
     assert saved[-1]['approver']['type'] == 'user' and saved[-1]['approver']['value'] == 5
     print('PASS cancel edit, restore focus and append a step without overwriting an approver')
 
+    for index, name in [(1, 'Review and lock'), (2, 'Release the file')]:
+        steps.nth(index).locator('.js-workflow-step').click()
+        form.locator('#stepName').fill(name)
+        form.get_by_role('button', name='Save Step').click()
+        confirm_save(page)
+        expect(steps.nth(index)).to_contain_text(name)
+        expect(draft.locator('[name=document_lock_step_key]')).to_have_value('step_2')
+        expect(draft.locator('[name=finalize_step_key]')).to_have_value('step_3')
+    print('PASS editing step names retains both file approvers')
+
     editor.locator('.btn-close').click()
     page.locator('select[name=publication]').select_option('draft')
     page.wait_for_url('**/*publication=draft*')
