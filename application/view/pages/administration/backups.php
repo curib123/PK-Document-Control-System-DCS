@@ -32,25 +32,30 @@ $dt_filter_values = ['type' => $table['type']];
             <?php endif; ?>
         </div>
         <?php if ($canWrite): ?>
-            <div class="backup-toolbar">
-                <button class="btn btn-light" type="button" data-bs-toggle="modal" data-bs-target="#backupImportModal">
-                    <i class="fa-solid fa-file-import" aria-hidden="true"></i> Import backup
+            <div class="backup-toolbar" role="group" aria-label="Backup actions">
+                <button class="btn btn-light" type="button" data-bs-toggle="modal" data-bs-target="#backupImportModal" aria-label="Import backup">
+                    <i class="fa-solid fa-file-import" aria-hidden="true"></i>
+                    <span>Import<span class="d-none d-md-inline"> backup</span></span>
                 </button>
-                <button class="btn btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#backupRestoreModal">
-                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Restore system data
+                <button class="btn btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#backupRestoreModal" aria-label="Restore system data">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                    <span>Restore<span class="d-none d-md-inline"> system data</span></span>
                 </button>
                 <form method="post" action="<?= site_url('admin/backups/cleanup') ?>"
                     data-confirm="Clean up imported backups, recovery snapshots, and logs older than three months?" autocomplete="off">
                     <input type="hidden" name="confirmed" value="no">
                     <input type="hidden" name="<?= $csrfName ?>" value="<?= $csrfValue ?>">
-                    <button class="btn btn-light" type="submit" <?= $backup_error ? 'disabled' : '' ?>>Clean up</button>
+                    <button class="btn btn-light" type="submit" <?= $backup_error ? 'disabled' : '' ?>>
+                        <i class="fa-solid fa-broom" aria-hidden="true"></i> Clean up
+                    </button>
                 </form>
                 <form method="post" action="<?= site_url('admin/backups/create') ?>"
                     data-confirm="Create an encrypted backup? After verification, the two newest manual backups are kept and older ones are removed." autocomplete="off">
                     <input type="hidden" name="confirmed" value="no">
                     <input type="hidden" name="<?= $csrfName ?>" value="<?= $csrfValue ?>">
-                    <button class="btn btn-primary" type="submit" <?= !$ready ? 'disabled' : '' ?>>
-                        <i class="fa-solid fa-plus" aria-hidden="true"></i> Backup now
+                    <button class="btn btn-primary" type="submit" aria-label="Backup now" <?= !$ready ? 'disabled' : '' ?>>
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        <span>Backup<span class="d-none d-md-inline"> now</span></span>
                     </button>
                 </form>
             </div>

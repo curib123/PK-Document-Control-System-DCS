@@ -21,7 +21,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/action-feedback.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/dashboard.css?v=' . filemtime(FCPATH . 'assets/css/dashboard.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/motion.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/backup.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/backup.css?v=' . filemtime(FCPATH . 'assets/css/backup.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/logout-transition.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/plan-enhancements.css?v=' . filemtime(FCPATH . 'assets/css/plan-enhancements.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/view-modals.css?v=' . filemtime(FCPATH . 'assets/css/view-modals.css')) ?>">
