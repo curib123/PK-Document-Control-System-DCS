@@ -63,6 +63,8 @@
       root.hasAttribute("data-login-transition") ||
       root.hasAttribute("data-logout-active") ||
       root.hasAttribute("data-auth-history-gate") ||
+      // Bootstrap locks the page before the backdrop and dialog finish fading in.
+      document.body.classList.contains("modal-open") ||
       document.querySelector(".modal.show, .modal.showing, .modal.hiding") ||
       document.querySelector('form[aria-busy="true"]') ||
       document.activeElement?.matches(
@@ -157,8 +159,11 @@
     }
   }
 
-  document.addEventListener("hidden.bs.modal", present);
-  modal.addEventListener("hidden.bs.modal", present);
+  document.addEventListener("hidden.bs.modal", function () {
+    // Let a confirmation or a suspended review reclaim focus first.
+    window.clearTimeout(retryTimer);
+    retryTimer = window.setTimeout(present, 0);
+  });
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) {
       poll();

@@ -75,6 +75,8 @@
       root.hasAttribute("data-login-transition") ||
       root.hasAttribute("data-logout-active") ||
       root.hasAttribute("data-auth-history-gate") ||
+      // Bootstrap locks the page before the backdrop and dialog finish fading in.
+      document.body.classList.contains("modal-open") ||
       document.querySelector(".modal.show, .modal.showing, .modal.hiding") ||
       document.querySelector('form[aria-busy="true"]') ||
       document.activeElement?.matches(

@@ -286,8 +286,8 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
     <?php endif; ?>
     <script defer src="<?= base_url('assets/js/organization-chart.js?v=' . filemtime(FCPATH . 'assets/js/organization-chart.js')) ?>"></script>
 <?php endif; ?>
-<script defer src="<?= base_url('assets/js/task-notifications.js') ?>"></script>
-<script defer src="<?= base_url('assets/js/retention-notifications.js') ?>"></script>
+<script defer src="<?= base_url('assets/js/task-notifications.js?v=' . filemtime(FCPATH . 'assets/js/task-notifications.js')) ?>"></script>
+<script defer src="<?= base_url('assets/js/retention-notifications.js?v=' . filemtime(FCPATH . 'assets/js/retention-notifications.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/scanned-documents.js') ?>"></script>
 <script defer src="<?= base_url('assets/js/row-actions.js?v=' . filemtime(FCPATH . 'assets/js/row-actions.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/notification-inbox.js') ?>"></script>
