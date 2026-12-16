@@ -18,6 +18,8 @@ def draft_graph():
 
 
 def exercise(page, base):
+    # Different request types can share the same display name.
+    sql("UPDATE workflows SET name='Softcopy Request' WHERE request_type IN ('softcopy_create','softcopy_revise')")
     page.goto(base + 'admin/workflows')
     expect(page.get_by_role('heading', name='Workflow Builder')).to_be_visible()
     for width in (320, 390, 768, 1024, 1366):
@@ -34,7 +36,7 @@ def exercise(page, base):
     expect(trigger).to_have_count(0)
     page.get_by_role('link', name='Next page').click()
     trigger.click()
-    expect(editor.locator('.modal-title')).to_have_text('Softcopy Create')
+    expect(editor.locator('.modal-title')).to_have_text('Softcopy Request')
     editor.locator('[action$="/clone"] button').click()
     confirm_save(page)
     expect(editor).to_be_visible()
@@ -45,6 +47,7 @@ def exercise(page, base):
     search = page.locator('#tableFilter [name=q]')
     search.fill('Softcopy Create')
     trigger.click()
+    expect(page.locator('[data-table-results] tr[data-record-id]')).to_have_count(1)
     expect(editor).to_be_visible()
     expect(page.locator('.workflow-steps-modal')).to_have_count(1)
     print('PASS live pagination and search load the matching workflow editor')

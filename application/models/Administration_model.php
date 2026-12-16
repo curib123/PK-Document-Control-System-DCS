@@ -117,7 +117,7 @@ class Administration_model extends CI_Model
             [],
             $filter,
             $q,
-            ['w.name', 'w.request_type'],
+            ['w.name', 'w.request_type', "REPLACE(w.request_type, '_', ' ')"],
             $page,
             $limit,
             $sorts[$state['sort'] ?? ''] ?? 'w.name',
