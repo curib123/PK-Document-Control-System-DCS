@@ -16,10 +16,10 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/vendor/fontawesome.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/vendor/poppins.css') ?>">
 
-    <link rel="stylesheet" href="<?= base_url('assets/css/colors.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/colors.css?v=' . filemtime(FCPATH . 'assets/css/colors.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/app.css?v=' . filemtime(FCPATH . 'assets/css/app.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/motion.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/unified-ux.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/unified-ux.css?v=' . filemtime(FCPATH . 'assets/css/unified-ux.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/login-transition.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/logout-transition.css') ?>">
     <script src="<?= base_url('assets/js/logout-transition.js') ?>"></script>
@@ -30,82 +30,14 @@
 
     <main class="login-shell">
 
-        <!-- Left Welcome Section -->
         <section class="login-cover" aria-labelledby="loginWelcomeHeading">
-
             <div class="login-intro">
-
-                <span class="login-kicker">
-                    PEANUT KISSES · DOCUMENT CONTROL SYSTEM
-                </span>
-
-                <h1 id="loginWelcomeHeading" class="login-welcome">
-                    Secure access for your document control center.
-                </h1>
-
-                <p>
-                    Keep every document organized and every task on track.
-
-                    Easily manage documents, track approvals, organize files, and control who can access important
-                    information—all in one secure, easy-to-use workspace.
-
-                </p>
-
-                <div class="container-fluid px-0 mt-3">
-                    <div class="row g-3">
-
-                        <div class="col-4">
-                            <div class="h-100  text-white
-                        border border-light rounded-2 p-2
-                        d-flex align-items-center gap-2">
-
-                                <i class="fa-solid fa-folder-open text-light fs-6"></i>
-
-                                <div>
-                                    <h6 class="small fw-bold mb-1">Track records</h6>
-                                    <p class="mb-0" style="font-size: 10px;">Manage documents</p>
-                                </div>
-
-                            </div>
-                        </div>
-
-                        <div class="col-4">
-                            <div class="h-100 text-white
-                        border border-light rounded-2 p-2
-                        d-flex align-items-center gap-2">
-
-                                <i class="fa-solid fa-magnifying-glass-location text-light fs-6"></i>
-
-                                <div>
-                                    <h6 class="small fw-bold mb-1">Locate faster</h6>
-                                    <p class="mb-0" style="font-size: 10px;">Find files easily</p>
-                                </div>
-
-                            </div>
-                        </div>
-
-                        <div class="col-4">
-                            <div class="h-100  text-white
-                        border border-light rounded-2 p-2
-                        d-flex align-items-center gap-2">
-
-                                <i class="fa-solid fa-shield-halved text-light fs-6"></i>
-
-                                <div>
-                                    <h6 class="small fw-bold mb-1">Work securely</h6>
-                                    <p class="mb-0" style="font-size: 10px;">Secure access</p>
-                                </div>
-
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
+                <span class="login-kicker">Peanut Kisses</span>
+                <h1 id="loginWelcomeHeading" class="login-welcome">Document Control System</h1>
+                <p>Find records, track requests and review documents.</p>
             </div>
         </section>
 
-        <!-- Right Login Section -->
         <section class="login-panel" aria-labelledby="loginHeading">
 
             <div class="login-card">
@@ -113,17 +45,8 @@
                 <div class="container">
                     <img src="<?= base_url('assets/images/peanut-kisses.png') ?>" alt="Peanut Kisses logo">
                 </div>
-                <span class="eyebrow">Welcome back</span>
-
-                <h2 id="loginHeading">
-                    Sign in to your account
-                </h2>
-
-                <p class="login-subtitle">
-                    Enter your credentials to continue.
-                </p>
-
-
+                <h2 id="loginHeading">Sign in to your account</h2>
+                <p class="login-subtitle">PK Document Control System</p>
 
                 <form method="post" action="<?= site_url('login') ?>">
 
