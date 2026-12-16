@@ -9,6 +9,7 @@ $canView = static fn($module) => isset($permissions['*']) || !empty($permissions
 $documentCounts = $document_counts;
 $documentLabels = array_map('ucfirst', array_keys($documentCounts));
 $canViewRequests = $canView('requests');
+$requestTotal = array_sum($stats);
 $requestLabel = static fn($status) => $status === 'submitted'
   ? 'In Progress' : ucwords(str_replace('_', ' ', $status));
 $handoffLink = $canView('transfer') || $metrics['transfers'] > 0
@@ -21,19 +22,22 @@ if ($handoffLink) {
 }
 if ($documentCounts) {
   $metricCards['documents'] = ['Accessible documents', NULL, 'fa-folder-open', NULL];
-  $metricCards['created'] = ['Created by you', 'Accessible documents', 'fa-file-circle-plus', NULL];
+  $metricCards['created'] = ['Created by you', NULL, 'fa-file-circle-plus', NULL];
 }
 ?>
 <div class="dashboard-page">
   <section class="dashboard-welcome" aria-labelledby="dashboardGreeting">
-    <h1 id="dashboardGreeting"><?= html_escape($greeting) ?>, <span><?= html_escape($displayName) ?></span></h1>
-    <div class="dashboard-welcome-actions">
+    <div>
+      <h1 id="dashboardGreeting"><?= html_escape($greeting) ?>, <?= html_escape($displayName) ?></h1>
       <time class="dashboard-date" datetime="<?= $now->format('Y-m-d') ?>">
         <i class="fa-regular fa-calendar-days" aria-hidden="true"></i>
-        <?= html_escape($now->format('l, F j, Y')) ?>
+        <span class="d-none d-sm-inline"><?= html_escape($now->format('l, F j, Y')) ?></span>
+        <span class="d-sm-none"><?= html_escape($now->format('D, M j, Y')) ?></span>
       </time>
+    </div>
+    <div class="dashboard-welcome-actions">
       <?php if ($canView('backups')): ?>
-        <a class="dashboard-link dashboard-register-link" href="<?= html_escape(site_url('admin/backups')) ?>">
+        <a class="btn btn-light" href="<?= html_escape(site_url('admin/backups')) ?>">
           <i class="fa-solid fa-database" aria-hidden="true"></i>Backup &amp; Restore
         </a>
       <?php endif; ?>
@@ -42,23 +46,18 @@ if ($documentCounts) {
 
   <div class="dashboard-metric-row">
     <?php foreach ($metricCards as $key => [$label, $detail, $icon, $url]): ?>
-      <div class="dashboard-stat-card<?= $url ? ' dashboard-stat-action' : '' ?>" data-stat-kind="<?= html_escape($key) ?>">
-        <div class="dashboard-stat-heading">
-          <span class="dashboard-stat-icon" aria-hidden="true"><i class="fa-solid <?= html_escape($icon) ?>"></i></span>
-          <span class="dashboard-stat-label"><?= html_escape($label) ?></span>
+      <div class="dashboard-stat-card" data-stat-kind="<?= html_escape($key) ?>">
+        <span class="dashboard-stat-icon" aria-hidden="true"><i class="fa-solid <?= html_escape($icon) ?>"></i></span>
+        <div class="dashboard-stat-content">
+          <strong data-metric="<?= html_escape($key) ?>"><?= number_format($metrics[$key]) ?></strong>
+          <?php if ($url): ?>
+            <a class="dashboard-stat-label" href="<?= html_escape($url) ?>" title="<?= html_escape($detail) ?>">
+              <?= html_escape($label) ?><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          <?php else: ?>
+            <span class="dashboard-stat-label"><?= html_escape($label) ?></span>
+          <?php endif; ?>
         </div>
-        <strong data-metric="<?= html_escape($key) ?>"><?= number_format($metrics[$key]) ?></strong>
-        <?php if ($detail): ?>
-          <div class="dashboard-stat-detail">
-            <?php if ($url): ?>
-              <a class="dashboard-link" href="<?= html_escape($url) ?>">
-                <?= html_escape($detail) ?> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-              </a>
-            <?php else: ?>
-              <?= html_escape($detail) ?>
-            <?php endif; ?>
-          </div>
-        <?php endif; ?>
       </div>
     <?php endforeach; ?>
   </div>
@@ -75,7 +74,7 @@ if ($documentCounts) {
           </header>
           <div class="dashboard-document-breakdown">
             <?php if ($metrics['documents']): ?>
-              <div class="chart-box dashboard-chart-box dashboard-chart-box-doughnut" hidden>
+              <div class="dashboard-chart-box dashboard-chart-box-doughnut" hidden>
                 <canvas id="documentTypeChart" role="img" aria-label="Accessible document counts by type"
                   data-chart-type="doughnut" data-chart-labels="<?= html_escape(json_encode($documentLabels)) ?>"
                   data-chart-counts="<?= html_escape(json_encode(array_values($documentCounts))) ?>"></canvas>
@@ -110,12 +109,7 @@ if ($documentCounts) {
                     </th>
                     <td class="text-end"><?= number_format($count) ?></td>
                     <td class="text-end">
-                      <div class="dashboard-document-share">
-                        <?php if ($share !== NULL): ?>
-                          <span class="progress" aria-hidden="true"><span class="progress-bar" style="width: <?= $share ?>%"></span></span>
-                        <?php endif; ?>
-                        <span><?= $share !== NULL ? $share . '%' : '—' ?></span>
-                      </div>
+                      <?= $share !== NULL ? $share . '%' : '—' ?>
                     </td>
                   </tr>
                 <?php endforeach; ?>
@@ -130,39 +124,42 @@ if ($documentCounts) {
           <header class="dashboard-section-header">
             <div class="dashboard-section-heading">
               <span class="dashboard-section-icon" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span>
-              <div>
-                <h2 id="requestChartTitle">My request status</h2>
-                <p>
-                  <?= $metrics['decided_requests']
-                    ? (int) $metrics['completion_rate'] . '% of decided requests approved or completed'
-                    : 'No approval decisions yet' ?>
-                </p>
-              </div>
+              <h2 id="requestChartTitle">Request status</h2>
             </div>
             <a class="dashboard-link dashboard-register-link" href="<?= html_escape(site_url('my-requests')) ?>">
               My Requests <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </a>
           </header>
           <?php if ($stats): ?>
-            <div class="chart-box dashboard-chart-box dashboard-chart-box-bars" style="--dashboard-series: <?= count($stats) ?>" hidden>
-              <canvas id="requestChart" role="img" aria-label="My requests by current status" data-chart-type="bar"
-                data-chart-labels="<?= html_escape(json_encode(array_map($requestLabel, array_keys($stats)))) ?>"
-                data-chart-counts="<?= html_escape(json_encode(array_values($stats))) ?>"></canvas>
+            <div class="dashboard-request-distribution">
+              <div class="dashboard-request-total">
+                <strong><?= number_format($requestTotal) ?></strong>
+                <?= $requestTotal === 1 ? 'request' : 'requests' ?>
+              </div>
+              <div class="dashboard-status-list" style="--dashboard-series: <?= count($stats) ?>">
+                <dl class="dashboard-status-summary" aria-label="Request counts">
+                  <?php foreach ($stats as $status => $count): ?>
+                    <div>
+                      <dt><?= html_escape($requestLabel($status)) ?></dt>
+                      <dd><?= number_format($count) ?></dd>
+                    </div>
+                  <?php endforeach; ?>
+                </dl>
+                <div class="dashboard-chart-box dashboard-chart-box-bars" hidden>
+                  <canvas id="requestChart" role="img" aria-label="My requests by current status" data-chart-type="bar"
+                    data-chart-labels="<?= html_escape(json_encode(array_map($requestLabel, array_keys($stats)))) ?>"
+                    data-chart-counts="<?= html_escape(json_encode(array_values($stats))) ?>"></canvas>
+                </div>
+              </div>
             </div>
+            <footer class="dashboard-request-summary">
+              <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+              <span><?= $metrics['decided_requests']
+                ? (int) $metrics['completion_rate'] . '% of decided requests approved or completed'
+                : 'No approval decisions yet' ?></span>
+            </footer>
           <?php else: ?>
             <p class="dashboard-empty"><i class="fa-regular fa-file-lines" aria-hidden="true"></i>No requests yet.</p>
-          <?php endif; ?>
-          <?php if ($stats): ?>
-            <footer class="dashboard-request-summary">
-              <dl class="dashboard-status-summary" aria-label="Request counts">
-                <?php foreach ($stats as $status => $count): ?>
-                  <div class="badge-status status-<?= html_escape($status) ?>">
-                    <dt><?= html_escape($requestLabel($status)) ?></dt>
-                    <dd><?= number_format($count) ?></dd>
-                  </div>
-                <?php endforeach; ?>
-              </dl>
-            </footer>
           <?php endif; ?>
         </section>
       <?php endif; ?>

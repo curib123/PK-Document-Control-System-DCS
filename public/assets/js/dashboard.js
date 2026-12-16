@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  function applyTheme(type, data, options) {
+  function applyTheme(type, data) {
     var palette = getComputedStyle(document.documentElement);
     var color = function (name) {
       return palette.getPropertyValue(name).trim();
@@ -15,22 +15,18 @@
       External: ["--ui-purple-700", "--ui-purple-700"],
       Scanned: ["--ui-green-700", "--ui-green-900"]
     };
-    dataset.backgroundColor = pie
-      ? data.labels.map(function (label) {
-          return color(documentColors[label][0]);
-        })
-      : color("--ui-brand-600");
-    dataset.hoverBackgroundColor = pie
-      ? data.labels.map(function (label) {
-          return color(documentColors[label][1]);
-        })
-      : color("--ui-brand-800");
+    var statusColors = {
+      Draft: "--ui-ink-400", "In Progress": "--ui-blue-700", Pending: "--ui-amber-700",
+      Approved: "--ui-green-700", Completed: "--ui-green-700", Returned: "--ui-amber-700",
+      Rejected: "--ui-brand-600", Cancelled: "--ui-ink-500"
+    };
+    dataset.backgroundColor = data.labels.map(function (label) {
+      return color(pie ? documentColors[label][0] : statusColors[label] || "--ui-blue-700");
+    });
+    dataset.hoverBackgroundColor = pie ? data.labels.map(function (label) {
+      return color(documentColors[label][1]);
+    }) : dataset.backgroundColor;
     dataset.borderColor = color("--surface");
-    if (!pie) {
-      options.scales.x.grid.color = color("--ui-line");
-      options.scales.x.ticks.color = color("--ui-ink-600");
-      options.scales.y.ticks.color = color("--ui-ink-600");
-    }
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -54,11 +50,12 @@
         var pie = type === "doughnut";
         var fonts = { family: "'Poppins', sans-serif", size: 11 };
         var dataset = {
-          label: "Records",
+          label: pie ? "Records" : "Requests",
           data: values,
-          borderWidth: pie ? 4 : 0,
-          borderRadius: pie ? 0 : 7,
-          maxBarThickness: 22,
+          borderWidth: pie ? 3 : 0,
+          borderRadius: pie ? 4 : 6,
+          borderSkipped: false,
+          maxBarThickness: 9,
           categoryPercentage: 0.66,
           barPercentage: 0.76,
         };
@@ -69,10 +66,11 @@
           indexAxis: pie ? "x" : "y",
           animation: reducedMotion.matches ? false : animation,
           ...(pie
-            ? { cutout: "76%", layout: { padding: 12 } }
+            ? { cutout: "73%", layout: { padding: 5 } }
             : {
-                layout: {
-                  padding: { top: 10, right: 9, bottom: 1, left: 4 },
+                scales: {
+                  x: { display: false, min: 0, max: total },
+                  y: { display: false, offset: true },
                 },
               }),
           plugins: {
@@ -95,33 +93,8 @@
               },
             },
           },
-          ...(pie
-            ? {}
-            : {
-                scales: {
-                  x: {
-                    beginAtZero: true,
-                    grid: {},
-                    border: { display: false },
-                    ticks: {
-                      precision: 0,
-                      font: fonts,
-                      padding: 8,
-                    },
-                  },
-                  y: {
-                    grid: { display: false },
-                    border: { display: false },
-                    ticks: {
-                      font: fonts,
-                      autoSkip: false,
-                      padding: 9,
-                    },
-                  },
-                },
-              }),
         };
-        applyTheme(type, data, options);
+        applyTheme(type, data);
         box.hidden = false;
         var chart = new window.Chart(canvas, { type: type, data: data, options: options });
         if (chart.ctx) {
@@ -140,7 +113,7 @@
     if (!charts.length) return;
     window.addEventListener("pk-theme-change", function () {
       charts.forEach(function (chart) {
-        applyTheme(chart.config.type, chart.data, chart.options);
+        applyTheme(chart.config.type, chart.data);
         chart.update("none");
       });
     });
