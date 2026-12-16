@@ -1243,6 +1243,12 @@
   function updateStepApprover() {
     var type = document.getElementById("stepApproverType");
     if (!type) return;
+    document.getElementById("stepApproverHint").textContent = {
+      role: "Choose a role with at least one active member.",
+      user: "Choose the person who will review this step.",
+      requester_leader: "This step goes to the requester's leader when the request is submitted.",
+      requester: "This step goes to the person who submitted the request.",
+    }[type.value] || "";
     [
       ["stepUserField", "user"],
       ["stepRoleField", "role"],
@@ -1331,6 +1337,11 @@
     syncSearchableControls(form);
     stepTrigger = button;
     workflowParent = button.closest(".workflow-steps-modal");
+    var stepNumber = record.step_key
+      ? record.step_key.replace(/^step_/, "")
+      : button.closest("[data-workflow-version-panel]").querySelectorAll(".workflow-step-row").length + 1;
+    document.getElementById("stepContext").textContent =
+      workflowParent.dataset.workflowType + " · Step " + stepNumber;
     function showStep() {
       modal.addEventListener("shown.bs.modal", function () {
         form.elements.name.focus();
@@ -2009,6 +2020,12 @@
   if (confirmation)
     confirmation.addEventListener("hidden.bs.modal", function () {
       if (pendingForm && pendingParent) {
+        if (pendingSubmitter && pendingParent.matches(".workflow-steps-modal, #stepModal")) {
+          var trigger = pendingSubmitter;
+          pendingParent.addEventListener("shown.bs.modal", function () {
+            trigger.focus();
+          }, { once: true });
+        }
         window.bootstrap.Modal.getOrCreateInstance(pendingParent).show();
       }
       pendingParent = null;

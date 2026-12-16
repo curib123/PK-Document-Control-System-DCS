@@ -277,6 +277,11 @@
 .workflow-files [aria-invalid=true] { border-color: var(--ui-red-700); }
 .workflow-files:has([aria-invalid=true]) [role=status] { color: var(--ui-red-700); }
 .workflow-step-actions { display: grid; grid-template-columns: auto 38px 38px auto; gap: 6px; margin-left: auto; }
+.workflow-move-label { display: none; }
+@media (min-width: 895px) {
+  .workflow-step-actions { grid-template-columns: repeat(4, auto); }
+  .workflow-move-label { display: inline; }
+}
 .workflow-step-actions .btn {
   width: 100%;
   min-height: 38px;
@@ -314,6 +319,22 @@
   background: var(--ui-surface-muted);
   color: var(--ui-ink-700);
   border-color: var(--ui-line);
+}
+#stepModal .modal-header { gap: 14px; border-top: 3px solid var(--ui-brand-600); }
+#stepModal .modal-body { max-height: none; scroll-padding-block: 12px; }
+#stepModal .form-select { padding-right: 34px; }
+#stepModal .modal-footer { padding-block: 10px; }
+#stepModal .workflow-modal-eyebrow { overflow-wrap: anywhere; }
+@media (max-height: 480px) {
+  #stepModal .modal-dialog {
+    height: calc(100dvh - 16px);
+    max-height: none;
+    min-height: 0;
+    margin-block: 8px;
+  }
+  #stepModal .modal-content { max-height: 100%; }
+  #stepModal .modal-header, #stepModal .modal-footer { padding-block: 6px; }
+  #stepModal .modal-body { padding-block: 12px; }
 }
 @media (max-width: 700px) {
   .workflow-steps-modal { --workflow-pad: 14px; }

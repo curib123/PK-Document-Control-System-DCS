@@ -115,6 +115,7 @@ $dt_create = '';
   ?>
   <div class="modal fade workflow-steps-modal" data-bs-backdrop="static" data-bs-keyboard="false"
     id="workflowStepsModal-<?= (int) $workflow['id'] ?>" data-workflow-id="<?= (int) $workflow['id'] ?>" tabindex="-1"
+    data-workflow-type="<?= $esc($requestType) ?>"
     aria-hidden="true" aria-labelledby="workflowTitle-<?= (int) $workflow['id'] ?>">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
@@ -229,7 +230,8 @@ $dt_create = '';
                               <button class="btn btn-sm btn-light" type="submit" aria-label="Move step <?= $direction ?>"
                                 title="Move step <?= $direction ?>"
                                 <?= ($direction === 'up' && $i === 0) || ($direction === 'down' && $i === count($steps) - 1) ? 'disabled' : '' ?>><i
-                                  class="fa-solid <?= $icon ?>" aria-hidden="true"></i></button>
+                                  class="fa-solid <?= $icon ?>" aria-hidden="true"></i>
+                                <span class="workflow-move-label">Move <?= ucfirst($direction) ?></span></button>
                             </form>
                           <?php endforeach; ?>
                           <form method="post" action="<?= site_url('admin/workflows/step/remove') ?>"
@@ -344,12 +346,14 @@ $dt_create = '';
 <?php if ($canEdit): ?>
   <div class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" id="stepModal" tabindex="-1"
     aria-labelledby="stepTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <form id="stepForm" action="<?= site_url('admin/workflows/step/save') ?>" method="post"
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form id="stepForm" class="modal-content" action="<?= site_url('admin/workflows/step/save') ?>" method="post"
           data-confirm="Save this approval step?" autocomplete="off">
           <div class="modal-header">
-            <h2 id="stepTitle" class="modal-title h6">Approval Step</h2>
+            <div>
+              <p class="workflow-modal-eyebrow" id="stepContext"></p>
+              <h2 id="stepTitle" class="modal-title h6">Approval Step</h2>
+            </div>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">
@@ -360,11 +364,11 @@ $dt_create = '';
             <input type="hidden" name="graph_hash" value="">
             <div class="mb-3"><label for="stepName" class="form-label">Approval Step Name</label>
               <input class="form-control" id="stepName" name="name" maxlength="120" placeholder="e.g. Supervisor Review"
-                required autocomplete="off">
+                pattern=".*\S.*" title="Enter a step name that contains more than spaces." required autocomplete="off">
             </div>
             <div class="mb-3"><label class="form-label" for="stepApproverType">Approver Type</label>
               <select class="form-select" id="stepApproverType" name="approver_type" required autocomplete="off">
-                <option value="role">Any active member of role</option>
+                <option value="role">Any active member of a role</option>
                 <option value="user">Specific user</option>
                 <option value="requester_leader">Requester's leader</option>
                 <option value="requester">Requester account</option>
@@ -384,8 +388,7 @@ $dt_create = '';
                   <option value="<?= (int) $account['id'] ?>"><?= $esc($account['name']) ?></option><?php endforeach; ?>
               </select>
             </div>
-            <p class="small text-secondary mb-0">Requester and requester's leader are resolved when the request is
-              submitted.</p>
+            <p class="workflow-note mb-0" id="stepApproverHint"></p>
           </div>
           <input type="hidden" name="confirmed" value="no">
           <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>"
@@ -394,7 +397,6 @@ $dt_create = '';
             <button type="submit" class="btn btn-primary">Save Step</button>
           </div>
         </form>
-      </div>
     </div>
   </div>
 <?php endif; ?>
