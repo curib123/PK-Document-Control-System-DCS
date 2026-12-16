@@ -211,10 +211,6 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
                             <p class="doc-modal-number" id="viewDocumentNumber" hidden></p>
                         </div>
                     </div>
-                    <dl class="doc-modal-metadata" id="viewDocumentMetadata" aria-label="Record information" hidden></dl>
-                    <div class="doc-modal-badges">
-                        <dl class="doc-modal-custody" id="viewDocumentCustody" hidden></dl>
-                    </div>
                 </div>
                 <div class="doc-modal-top-actions">
                     <span class="doc-modal-status" id="viewDocumentStatus" hidden></span>
@@ -222,6 +218,10 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
                 </div>
             </div>
             <div class="modal-body doc-modal-body">
+                <div class="doc-modal-facts">
+                    <dl class="doc-modal-metadata" id="viewDocumentMetadata" aria-label="Record information" hidden></dl>
+                    <dl class="doc-modal-custody" id="viewDocumentCustody" aria-label="Document custody" hidden></dl>
+                </div>
                 <!-- Document overview is always above the concern tabs and scrolls with them. -->
                 <div id="viewDocumentSummary" class="doc-modal-overview" hidden></div>
                 <div id="viewDetails"></div>

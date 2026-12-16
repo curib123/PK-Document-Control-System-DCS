@@ -1,4 +1,7 @@
 /* Shared viewer shell: a single surface for every read-only record. */
+#viewModal, #fileHistoryModal { --bs-modal-margin: 24px; }
+#viewModal.is-external-document-view { --bs-modal-margin: 12px; }
+
 #viewModal .modal-dialog,
 #fileHistoryModal .modal-dialog,
 .workflow-steps-modal .modal-dialog {
@@ -11,13 +14,13 @@
   max-width: 760px;
 }
 #viewModal.is-external-document-view .modal-dialog {
-  width: calc(100% - 24px);
+  width: calc(100% - 2 * var(--bs-modal-margin));
   max-width: 1200px;
-  max-height: calc(100dvh - 24px);
-  margin: 12px auto;
+  max-height: calc(100dvh - 2 * var(--bs-modal-margin));
+  margin: var(--bs-modal-margin) auto;
 }
 #viewModal.is-external-document-view .modal-content {
-  max-height: calc(100dvh - 24px);
+  max-height: calc(100dvh - 2 * var(--bs-modal-margin));
 }
 #viewModal.is-external-document-view .modal-header {
   padding: 14px 20px;
@@ -86,6 +89,12 @@
 #viewModal .modal-footer > .btn:last-child,
 #fileHistoryModal .modal-footer > .btn:last-child {
   margin-inline-start: auto;
+}
+
+@media (max-height: 520px), (max-width: 575.98px) {
+  #viewModal.is-document-view .doc-modal-navigation { position: static; }
+  #viewModal.is-document-view .doc-modal-footer { padding: 8px 12px; }
+  #viewModal.is-document-view .doc-modal-footer > .btn { margin-block: 0; }
 }
 #viewModal .modal-header .btn-close,
 #fileHistoryModal .modal-header .btn-close,
@@ -301,6 +310,7 @@
   min-height: calc(100dvh - 48px);
 }
 @media (max-width: 767.98px) {
+  #viewModal, #viewModal.is-external-document-view, #fileHistoryModal { --bs-modal-margin: 8px; }
   #viewModal .modal-dialog,
   #fileHistoryModal .modal-dialog,
   .workflow-steps-modal .modal-dialog {

@@ -1,32 +1,30 @@
-/* Compact shared document header. Record fields and renderer stay unchanged. */
+/* Only the record identity stays above the scrolling document details. */
 #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header {
-  position: relative;
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px 12px;
+  max-height: 36dvh;
+  overflow-y: auto;
   padding: 16px 20px;
-  border-top: 0;
-  border-bottom: 0;
+  border: 0;
   background: var(--ui-document-header-bg);
   color: var(--ui-white);
 }
-#viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-heading {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px 16px;
+#viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header :is(.doc-modal-heading, .doc-modal-top-actions) {
+  display: contents;
 }
 #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-eyebrow {
-  grid-column: 1 / -1;
+  grid-area: 1 / 1;
   margin: 0;
-  padding-right: 126px;
   color: var(--ui-white);
-  font-size: 9px;
-  line-height: 1.3;
-  opacity: .8;
+  font-size: 10px;
+  line-height: 1.4;
+  opacity: .85;
 }
 #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-title-line {
-  grid-column: 1 / -1;
+  grid-area: 2 / 1;
   gap: 9px;
-  padding-right: 126px;
-  margin-top: -6px;
 }
 #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header #viewModalTitle {
   color: var(--ui-white);
@@ -45,47 +43,14 @@
 #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-kind-icon::before { width: 18px; height: 18px; }
 #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-number { margin-top: 3px; }
 #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header :is(.doc-modal-number-label, .doc-modal-number-value) { color: var(--ui-white); }
-#viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header :is(.doc-modal-metadata, .doc-modal-badges, .doc-modal-custody) {
-  display: contents;
-}
-#viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header :is(.doc-modal-metadata-item, .doc-modal-custody-item) {
-  display: block;
-  min-width: 0;
-  max-width: 100%;
-  margin: 0;
-  padding: 0 0 0 10px;
-  border: 0;
-  border-left: 1px solid color-mix(in srgb, var(--ui-white) 30%, transparent);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-#viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-metadata-icon { display: none; }
-#viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header :is(.doc-modal-metadata-label, .doc-modal-custody-label) {
-  display: block;
-  margin: 0;
-  color: var(--ui-white);
-  font-size: 10px;
-  line-height: 1.35;
-  font-weight: 500;
-  opacity: .8;
-}
-#viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header :is(.doc-modal-metadata-value, .doc-modal-custody-value) {
-  display: block;
-  margin: 3px 0 0;
-  color: var(--ui-white);
-  font-size: 11px;
-  line-height: 1.45;
-  font-weight: 600;
+#viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-status {
+  grid-area: 1 / 2 / span 2;
+  max-width: min(30vw, 280px);
+  white-space: normal;
   overflow-wrap: anywhere;
 }
-#viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-top-actions {
-  position: absolute;
-  top: 14px;
-  right: 16px;
-  gap: 8px;
-}
 #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .btn-close {
+  grid-area: 1 / 3 / span 2;
   width: 34px;
   height: 34px;
   flex-basis: 34px;
@@ -93,46 +58,72 @@
   background-color: var(--ui-white);
   color: var(--ui-document-header-bg);
 }
-#viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-metadata {
+
+/* Metadata and storage fields can be arbitrarily long. Let them scroll with the tabs. */
+#viewModal.is-document-view .doc-modal-facts:has(> dl:not([hidden])) {
   display: grid;
-  grid-column: 1 / -1;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 14px 20px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--ui-line);
+  background: var(--ui-surface-soft);
+}
+#viewModal.is-document-view .doc-modal-facts dl { display: contents; }
+#viewModal.is-document-view .doc-modal-facts dl > div {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+#viewModal.is-document-view .doc-modal-facts .doc-modal-metadata-icon { display: none; }
+#viewModal.is-document-view .doc-modal-facts dt {
   margin: 0;
+  color: var(--ui-ink-600);
+  font-size: 11px;
+  font-weight: 500;
 }
-#viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-metadata-item {
-  padding: 9px 10px;
-  border: 1px solid color-mix(in srgb, var(--ui-white) 22%, transparent);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--ui-white) 8%, transparent);
-}
-#viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-metadata-label {
-  font-size: 10px;
-}
-#viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-metadata-value {
-  margin-top: 4px;
+#viewModal.is-document-view .doc-modal-facts dd {
+  margin: 2px 0 0;
+  color: var(--ui-ink-950);
   font-size: 12px;
+  line-height: 1.5;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 @media (max-width: 991.98px) {
-  #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-metadata {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 991.98px) {
-  #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-heading {
+  #viewModal.is-document-view .doc-modal-facts:has(> dl:not([hidden])) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 575.98px) {
-  #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header { padding: 14px; }
-  #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-heading {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 12px;
+  #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 10px 14px 14px;
+    gap: 6px 10px;
   }
-  #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-title-line { padding-right: 0; margin-top: 0; }
-  #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-top-actions { top: 10px; right: 10px; }
-  #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-status { padding: 5px 8px; font-size: 10px; }
-  #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-metadata {
+  #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .btn-close {
+    grid-area: 1 / 2;
+  }
+  #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-title-line {
+    grid-column: 1 / -1;
+  }
+  #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header .doc-modal-status {
+    grid-area: 3 / 1 / auto / -1;
+    justify-self: start;
+    max-width: 100%;
+    font-size: 11px;
+  }
+  #viewModal.is-document-view .doc-modal-facts:has(> dl:not([hidden])) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    padding: 14px;
+  }
+}
+@media (max-height: 520px) {
+  #viewModal.is-document-view:not(.is-assignment-view) .doc-modal-header {
+    padding-block: 8px;
+    gap: 3px 10px;
   }
 }
