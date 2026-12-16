@@ -45,7 +45,7 @@
 
 /* Size the register against its workspace, including when the sidebar is open. */
 .record-register {
-  container: register / inline-size;
+  container: register stackable / inline-size;
   min-width: 0;
 }
 .record-register .table-search { min-width: 0; }
@@ -68,7 +68,7 @@
 .record-register .table tr > :first-child { padding-left: 16px; }
 .record-register .table tr > :last-child { padding-right: 16px; }
 .record-register .table thead th { color: var(--ui-ink-700); }
-@container register (width > 880px) {
+@container stackable (width > 880px) {
   .record-register .table thead th.table-actions-column { width: 22%; }
   .record-register .table thead th:first-child:nth-last-child(-n+6) { width: 25%; }
   .record-register .table thead th.table-actions-column:nth-child(-n+6) { width: 28%; }
@@ -154,8 +154,48 @@
   background: var(--ui-brand-700);
 }
 
+/* The six compact hardcopy columns fit down to 660px. Keep the shared
+   toolbar breakpoints and opt back into stacked rows below that width. */
+.hardcopy-table .record-register { container-name: register; }
+@container register (width < 660px) {
+  .hardcopy-table [data-table-results] { container: stackable / inline-size; }
+}
+@container register (min-width: 660px) {
+  .hardcopy-table .table tr > :is(th, td) {
+    min-width: 0;
+    padding: 7px 8px;
+  }
+  .hardcopy-table .table tr > :first-child { padding-left: 14px; }
+  .hardcopy-table .table tr > :last-child { padding-right: 14px; }
+  .hardcopy-table .table thead th { padding-block: 10px; }
+  /* Leave all remaining space to Document Title. */
+  .hardcopy-table .table th[data-column="sequence_number"] { width: 104px; }
+  .hardcopy-table .table th:is([data-column="location_name"], [data-column="holder_name"]) { width: 16%; }
+  .hardcopy-table .table th[data-column="status"] { width: 100px; }
+  .hardcopy-table .table thead th.table-actions-column { width: 220px; }
+  .hardcopy-table .table:not(:has(.record-actions-horizontal > :nth-child(2))) th.table-actions-column {
+    width: 88px;
+  }
+  .hardcopy-table .table-actions .btn-icon.record-action {
+    gap: 4px;
+    padding-inline: 7px;
+  }
+  .hardcopy-table .table-footer { padding: 9px 14px; }
+}
+@container register (660px <= width <= 880px) {
+  .hardcopy-table .table tr > :is(th, td) { padding-inline: 5px; }
+  .hardcopy-table .table tr > :first-child { padding-left: 10px; }
+  .hardcopy-table .table tr > :last-child { padding-right: 10px; }
+  .hardcopy-table .table th[data-column="sequence_number"] { width: 90px; }
+  .hardcopy-table .table th[data-column="status"] { width: 86px; }
+  .hardcopy-table .table thead th.table-actions-column { width: 168px; }
+  .hardcopy-table .table .badge-status { padding-inline: 7px; }
+  .hardcopy-table .table-actions .record-action i { display: none; }
+  .hardcopy-table .table-actions .btn-icon.record-action { padding-inline: 6px; }
+}
+
 /* Keep the existing sort links and one set of row actions at narrower widths. */
-@container register (max-width: 880px) {
+@container stackable (max-width: 880px) {
   .record-register .table-responsive .table,
   .record-register .table :is(thead, tbody) { display: block; }
   .record-register .table thead tr {

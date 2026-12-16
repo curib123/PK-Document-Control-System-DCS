@@ -8,6 +8,7 @@ $canFile = static function ($action) use ($permissions) {
 };
 $canBypassLock = $canFile('download_locked');
 $activeLayout = ($table['layout'] ?? 'table') === 'folder' ? 'folder' : 'table';
+$hardcopyTable = $cfg['domain'] === 'hardcopy' && $table['layout'] === 'table';
 // Keep document registers scannable. All other metadata remains available in
 // the shared permission-scoped View Details modal, not duplicated in the table.
 $dt_columns = $cfg['domain'] === 'hardcopy'
@@ -222,7 +223,7 @@ $layoutLink = static function ($target) use ($cfg, $folder_params, $folder_value
     </div>
     <?php $this->load->view('reusable_components/document_layout_switcher', compact('activeLayout', 'layoutLink')); ?>
 </div>
-<div class="document-register-listing" data-doc-domain="<?= html_escape($cfg['domain']) ?>"
+<div class="document-register-listing<?= $hardcopyTable ? ' hardcopy-table' : '' ?>" data-doc-domain="<?= html_escape($cfg['domain']) ?>"
     data-layout="<?= html_escape($activeLayout) ?>">
     <?php $this->load->view('reusable_components/reusable_datatable', compact(
         'dt_path',

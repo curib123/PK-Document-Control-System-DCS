@@ -671,18 +671,7 @@
   flex-basis: 34px;
 }
 
-@media (max-width: 850px) {
-  .document-register-listing[data-doc-domain="hardcopy"] .table th:nth-child(4),
-  .document-register-listing[data-doc-domain="hardcopy"]
-    .table
-    td:nth-child(4) {
-    display: none;
-  }
-}
-
 @media (max-width: 640px) {
-  .document-register-listing[data-doc-domain="hardcopy"] .table th:nth-child(3),
-  .document-register-listing[data-doc-domain="hardcopy"] .table td:nth-child(3),
   .document-register-listing[data-doc-domain="softcopy"] .table th:nth-child(3),
   .document-register-listing[data-doc-domain="softcopy"]
     .table

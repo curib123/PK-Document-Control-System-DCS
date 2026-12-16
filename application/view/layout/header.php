@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/colors.css?v=' . filemtime(FCPATH . 'assets/css/colors.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/app.css?v=' . filemtime(FCPATH . 'assets/css/app.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/document-view.css?v=' . filemtime(FCPATH . 'assets/css/document-view.css')) ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/unified-ux.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/unified-ux.css?v=' . filemtime(FCPATH . 'assets/css/unified-ux.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/roles-permission.css?v=' . filemtime(FCPATH . 'assets/css/roles-permission.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/action-feedback.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/dashboard.css?v=' . filemtime(FCPATH . 'assets/css/dashboard.css')) ?>">

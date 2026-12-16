@@ -134,7 +134,8 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
                     <thead>
                         <tr>
                             <?php foreach ($dt_columns as $key => $label): ?>
-                                <th scope="col" <?= $dt_sort === $key ? 'aria-sort="' . ($dt_dir === 'asc' ? 'ascending' : 'descending') . '"' : '' ?>>
+                                <th scope="col" data-column="<?= html_escape($key) ?>"
+                                    <?= $dt_sort === $key ? 'aria-sort="' . ($dt_dir === 'asc' ? 'ascending' : 'descending') . '"' : '' ?>>
                                     <?php if (in_array($key, $dt_sortable, TRUE)): ?>
                                         <?php $nextDir = ($dt_sort === $key && $dt_dir === 'asc') ? 'desc' : 'asc'; ?>
                                         <a class="table-sort<?= $dt_sort === $key ? ' is-sorted' : '' ?>"
