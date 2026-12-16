@@ -26,9 +26,20 @@ class Administration extends MY_Controller
             'roles' => 'pages/roles_and_permission/index',
             'workflows' => 'pages/workflow_builder/index'
         ];
+        // Publishing can remove a workflow from the current draft or inactive
+        // filter. Reopen it without inserting a non-matching row in the table.
+        $editors = $rows;
+        if ($kind === 'workflows') {
+            $selected = (int) $this->input->get('workflow');
+            if ($selected > 0 && !in_array($selected, array_column($rows, 'id'))) {
+                [$extra] = $this->Administration_model->workflows('', '', 1, 1, ['workflow_id' => $selected]);
+                $editors = array_merge($rows, $extra);
+            }
+        }
         $this->render(ucwords($kind), $views[$kind], [
             'kind' => $kind,
             'rows' => $rows,
+            'workflow_editors' => $editors,
             'total' => $total,
             'table' => $t,
             'roles' => $this->Administration_model->role_options(),
@@ -331,7 +342,11 @@ class Administration extends MY_Controller
             $workflowId = (int) $this->input->post('workflow_id');
 
             if ($workflowId > 0) {
-                $redirect .= "?workflow={$workflowId}";
+                parse_str((string) $this->input->post('return_query'), $submitted);
+                $filters = array_intersect_key($submitted, array_flip([
+                    'q', 'status', 'type', 'publication', 'page', 'limit', 'sort', 'dir'
+                ]));
+                $redirect .= '?' . http_build_query(['workflow' => $workflowId] + array_filter($filters, 'is_string'));
             }
         }
         redirect($redirect);

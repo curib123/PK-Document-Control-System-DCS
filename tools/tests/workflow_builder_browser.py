@@ -25,17 +25,19 @@ def exercise(page, base):
     page.get_by_role('link', name='Next page').click()
     trigger.click()
     expect(editor.locator('.modal-title')).to_have_text('Softcopy Create')
+    editor.locator('[action$="/clone"] button').click()
+    confirm_save(page)
+    expect(editor).to_be_visible()
+    assert 'page=2' in page.url and 'workflow=' not in page.url
     editor.locator('.btn-close').click()
     page.get_by_role('link', name='Previous page').click()
     expect(editor).to_have_count(0)
-    page.locator('#tableFilter [name=q]').fill('Softcopy Create')
+    search = page.locator('#tableFilter [name=q]')
+    search.fill('Softcopy Create')
     trigger.click()
     expect(editor).to_be_visible()
     expect(page.locator('.workflow-steps-modal')).to_have_count(1)
     print('PASS live pagination and search load the matching workflow editor')
-    editor.locator('[action$="/clone"] button').click()
-    confirm_save(page)
-    page.goto(base + 'admin/workflows?q=Softcopy+Create&workflow=1')
     draft = editor.locator('[data-draft="yes"]')
     steps = draft.locator('.workflow-step-row')
     previous = draft_graph()['steps']
@@ -55,10 +57,28 @@ def exercise(page, base):
     page.get_by_role('option', name='Josephine Dagum').click()
     form.get_by_role('button', name='Save Step').click()
     confirm_save(page)
+    expect(draft).to_be_visible()
+    expect(search).to_have_value('Softcopy Create')
     saved = draft_graph()['steps']
     assert saved[:-1] == previous and saved[-1]['name'] == 'Check the release'
     assert saved[-1]['approver']['type'] == 'user' and saved[-1]['approver']['value'] == 5
     print('PASS cancel edit, restore focus and append a step without overwriting an approver')
+
+    editor.locator('.btn-close').click()
+    page.locator('select[name=publication]').select_option('draft')
+    page.wait_for_url('**/*publication=draft*')
+    trigger.click()
+    draft.locator('[action$="/publish"] button').click()
+    confirm_save(page)
+    expect(editor).to_be_visible()
+    expect(editor.locator('[data-workflow-version-panel]:visible .workflow-step-row')).to_have_count(4)
+    expect(editor.locator('.js-workflow-step')).to_have_count(0)
+    expect(page.locator('select[name=publication]')).to_have_value('draft')
+    expect(page.locator('[data-table-results] tr[data-record-id]')).to_have_count(0)
+    editor.locator('.btn-close').click()
+    page.reload()
+    expect(editor).to_have_count(0)
+    print('PASS preserve page and search, reopen the published version outside the draft filter once')
 
 
 if __name__ == '__main__':

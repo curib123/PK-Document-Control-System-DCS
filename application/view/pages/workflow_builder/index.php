@@ -75,7 +75,7 @@ $dt_create = '';
 )); ?>
 
 <div data-table-dialogs>
-<?php foreach ($rows as $workflow): ?>
+<?php foreach ($workflow_editors as $workflow): ?>
   <?php
   $versions = $workflow['versions'] ?? [];
   $hasDraft = FALSE;
@@ -128,6 +128,7 @@ $dt_create = '';
               <form method="post" action="<?= site_url('admin/workflows/clone') ?>"
                 data-confirm="Create a new editable workflow draft?" autocomplete="off">
                 <input type="hidden" name="id" value="<?= (int) $workflow['id'] ?>">
+                <input type="hidden" name="return_query">
                 <input type="hidden" name="workflow_id" value="<?= (int) $workflow['id'] ?>">
                 <input type="hidden" name="confirmed" value="no">
                 <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>"
@@ -204,6 +205,7 @@ $dt_create = '';
                               <input type="hidden" name="workflow_id" value="<?= (int) $workflow['id'] ?>">
                               <input type="hidden" name="step_key" value="<?= $esc($step['key']) ?>">
                               <input type="hidden" name="direction" value="<?= $direction ?>">
+                              <input type="hidden" name="return_query">
                               <input type="hidden" name="graph_hash" value="<?= $graphHash ?>">
                               <input type="hidden" name="confirmed" value="no">
                               <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>"
@@ -216,6 +218,7 @@ $dt_create = '';
                           <?php endforeach; ?>
                           <form method="post" action="<?= site_url('admin/workflows/step/remove') ?>"
                             data-confirm="Remove this approval step?" autocomplete="off">
+                            <input type="hidden" name="return_query">
                             <input type="hidden" name="id" value="<?= (int) $version['id'] ?>">
                             <input type="hidden" name="workflow_id" value="<?= (int) $workflow['id'] ?>">
                             <input type="hidden" name="step_key" value="<?= $esc($step['key']) ?>">
@@ -238,6 +241,7 @@ $dt_create = '';
                 <form method="post" action="<?= site_url('admin/workflows/document-lock-approver') ?>"
                   data-confirm="Save the designated document-locking approver?" autocomplete="off"
                   class="border rounded p-3 mb-3">
+                  <input type="hidden" name="return_query">
                   <input type="hidden" name="workflow_version_id" value="<?= (int) $version['id'] ?>">
                   <input type="hidden" name="workflow_id" value="<?= (int) $workflow['id'] ?>">
                   <input type="hidden" name="graph_hash" value="<?= $graphHash ?>">
@@ -306,6 +310,7 @@ $dt_create = '';
                   </button>
                   <form method="post" action="<?= site_url('admin/workflows/publish') ?>"
                     data-confirm="Publish this approval version as the default for all future requests? Existing requests keep their original Approval Process Timeline." autocomplete="off">
+                    <input type="hidden" name="return_query">
                     <input type="hidden" name="id" value="<?= (int) $version['id'] ?>">
                     <input type="hidden" name="workflow_id" value="<?= (int) $workflow['id'] ?>">
                     <input type="hidden" name="graph_hash" value="<?= $graphHash ?>">
@@ -344,6 +349,7 @@ $dt_create = '';
           </div>
           <div class="modal-body">
             <input type="hidden" name="workflow_version_id" value="">
+            <input type="hidden" name="return_query">
             <input type="hidden" name="workflow_id" value="">
             <input type="hidden" name="step_key" value="">
             <input type="hidden" name="graph_hash" value="">

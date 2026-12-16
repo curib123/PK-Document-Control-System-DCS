@@ -2024,10 +2024,13 @@
   // draft hash and approvals. Alerts take precedence over automatically
   // reopening the builder so modals never overlap.
   function reopenWorkflow() {
-    var match = new URLSearchParams(window.location.search).get("workflow");
+    var url = new URL(window.location.href);
+    var match = url.searchParams.get("workflow");
     if (!match || !/^[0-9]+$/.test(match)) return;
     var editor = document.getElementById("workflowStepsModal-" + match);
     if (!editor) return;
+    url.searchParams.delete("workflow");
+    window.history.replaceState(window.history.state, "", url);
     var versions = editor.querySelector("[data-workflow-version]");
     var draft = editor.querySelector(
       '[data-workflow-version-panel][data-draft="yes"]',
