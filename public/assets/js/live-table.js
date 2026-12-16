@@ -203,6 +203,12 @@
     update(url, "push");
   });
   window.addEventListener("popstate", function () {
+    // Disposing an open dialog during a table swap leaves Bootstrap's scroll
+    // lock behind. Let the destination page rebuild the whole modal stack.
+    if (dialogs && document.body.classList.contains("modal-open")) {
+      window.location.reload();
+      return;
+    }
     update(new URL(window.location.href), "none");
   });
   window.addEventListener("pagehide", cancel);
