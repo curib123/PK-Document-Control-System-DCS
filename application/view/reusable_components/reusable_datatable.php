@@ -11,6 +11,17 @@ $dt_sortable = $dt_sortable ?? [];
 $dt_create_form = $dt_create_form ?? '#editForm';
 $dt_filter_labels = $dt_filter_labels ?? [];
 $dt_extra_params = $dt_extra_params ?? [];
+// An empty numeric selector arrives as integer zero. The string "0" can be
+// an explicit Inactive filter and must still be clearable.
+$dt_filter_defaults = ($dt_filter_defaults ?? []) + ['period' => 'all'];
+$dt_filtered = $dt_q !== '';
+foreach ($dt_filter_values as $field => $value) {
+    if ($value === 0 && !isset($dt_filters[$field][0]))
+        $dt_filter_values[$field] = $value = '';
+    if ((string) $value !== (string) ($dt_filter_defaults[$field] ?? ''))
+        $dt_filtered = TRUE;
+}
+$dt_clear_params = $dt_extra_params + ['sort' => $dt_sort, 'dir' => $dt_dir, 'limit' => $dt_limit];
 $requestedLayout = $dt_extra_params['layout'] ?? 'table';
 $dt_layout = $requestedLayout === 'grid' ? 'grid' :
     (($requestedLayout === 'folder' && !empty($dt_folder_browser)) ? 'folder' : 'table');
@@ -65,8 +76,8 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
             <?php require __DIR__ . '/table_dates.php'; ?>
         <?php endif; ?>
 
-        <a class="btn btn-light" data-table-clear <?= $dt_q === '' && !count(array_filter($dt_filter_values, 'strlen')) ? 'hidden' : '' ?>
-            href="<?= site_url($dt_path) . ($dt_extra_params ? '?' . http_build_query($dt_extra_params) : '') ?>">Clear</a>
+        <a class="btn btn-light" data-table-clear <?= !$dt_filtered ? 'hidden' : '' ?>
+            href="<?= html_escape(site_url($dt_path) . '?' . http_build_query($dt_clear_params)) ?>">Clear</a>
     </div>
     <div class="table-update-status" data-table-status role="status" aria-live="polite" hidden></div>
     <div data-table-results>
@@ -91,9 +102,9 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
             <div class="document-card-grid p-3" data-record-layout="grid">
                 <?php if (!$dt_rows): ?>
                     <p class="empty-state mb-0" role="status">
-                        <strong><?= $dt_q !== '' || count(array_filter($dt_filter_values, 'strlen')) ? 'No matching records' : 'No records yet' ?></strong>
+                        <strong><?= $dt_filtered ? 'No matching records' : 'No records yet' ?></strong>
                         <span
-                            class="empty-hint"><?= $dt_q !== '' || count(array_filter($dt_filter_values, 'strlen')) ? 'Try another search or clear the filters above.' : 'Records will appear here when they are added.' ?></span>
+                            class="empty-hint"><?= $dt_filtered ? 'Try another search or clear the filters above.' : 'Records will appear here when they are added.' ?></span>
                     </p><?php endif; ?>
                 <?php foreach ($dt_rows as $dt_row): ?>
                     <article class="document-record-card" data-record-id="<?= (int) $dt_row['id'] ?>">
@@ -148,9 +159,9 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
                                 <td colspan="<?= count($dt_columns) + 1 ?>">
                                     <div class="empty-state" role="status">
                                         <i class="fa-regular fa-folder-open d-block fs-4 mb-2" aria-hidden="true"></i>
-                                        <strong><?= $dt_q !== '' || count(array_filter($dt_filter_values, 'strlen')) ? 'No matching records' : 'No records yet' ?></strong>
+                                        <strong><?= $dt_filtered ? 'No matching records' : 'No records yet' ?></strong>
                                         <span
-                                            class="empty-hint"><?= $dt_q !== '' || count(array_filter($dt_filter_values, 'strlen')) ? 'Try another search or clear the filters above.' : 'Records will appear here when they are added.' ?></span>
+                                            class="empty-hint"><?= $dt_filtered ? 'Try another search or clear the filters above.' : 'Records will appear here when they are added.' ?></span>
                                     </div>
                                 </td>
                             </tr>

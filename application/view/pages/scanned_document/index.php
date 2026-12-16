@@ -53,6 +53,7 @@ $dt_path = 'documents/scanned'; $dt_q = $table['q']; $dt_filter = $table['status
 $dt_limit = $table['limit']; $dt_total = $total; $dt_sort = $table['sort']; $dt_dir = strtolower($table['dir']);
 $dt_sortable = ['title', 'created_at', 'updated_at', 'retention_end_date']; $dt_create = '';
 $dt_filters = ['status' => ['active' => 'Active', 'deleted' => 'Deleted after approval', 'disposed' => 'Disposed'], 'category' => ['' => 'All Approved Folders'] + $paths];
+$dt_filter_defaults = ['status' => 'active'];
 $dt_filter_values = ['status' => $table['status'], 'category' => $selected_category];
 $dt_folder_browser = $folder_browser; $dt_folder_domain = 'scanned';
 $activeLayout = $table['layout'] === 'folder' ? 'folder' : 'table';
@@ -78,5 +79,5 @@ $layoutLink = static fn($target) => site_url('documents/scanned') . '?' . http_b
 <div class="document-register-listing" data-doc-domain="scanned" data-layout="<?= html_escape($activeLayout) ?>">
 <?php $this->load->view('reusable_components/reusable_datatable', compact('dt_path', 'dt_q', 'dt_filter', 'dt_page',
     'dt_limit', 'dt_total', 'dt_sort', 'dt_dir', 'dt_sortable', 'dt_filters', 'dt_filter_values', 'dt_create', 'dt_columns', 'dt_rows',
-    'dt_extra_params', 'dt_folder_browser', 'dt_folder_domain')); ?>
+    'dt_filter_defaults', 'dt_extra_params', 'dt_folder_browser', 'dt_folder_domain')); ?>
 </div>

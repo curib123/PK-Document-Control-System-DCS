@@ -149,6 +149,7 @@ $dt_filters = [
 if (!empty($owner_options)) {
     $dt_filters['owner'] = ['' => 'All Owners'] + array_column($owner_options, 'name', 'id');
 }
+$dt_filter_defaults = ['status' => 'active'];
 $dt_filter_values = [
     'status' => $table['status'] ?? 'active',
     'category' => !empty($table['category']) ? $table['category'] : '',
@@ -195,6 +196,7 @@ $layoutLink = static function ($target) use ($folder_params, $folder_value) {
     'dt_sortable',
     'dt_filters',
     'dt_filter_values',
+    'dt_filter_defaults',
     'dt_date_filters',
     'dt_badges',
     'dt_create',
