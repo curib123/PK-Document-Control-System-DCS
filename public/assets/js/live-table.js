@@ -152,19 +152,16 @@
   }
   // A late search response must never detach an editor the user just opened.
   if (dialogs) dialogs.addEventListener("show.bs.modal", cancel);
-  form.querySelector('[name="q"]').addEventListener("input", schedule);
-  form
-    .querySelector('[name="q"]')
-    .addEventListener("compositionstart", function () {
-      composing = true;
-      cancel();
-    });
-  form
-    .querySelector('[name="q"]')
-    .addEventListener("compositionend", function () {
-      composing = false;
-      schedule();
-    });
+  var search = form.querySelector('[name="q"]');
+  search.addEventListener("input", schedule);
+  search.addEventListener("compositionstart", function () {
+    composing = true;
+    cancel();
+  });
+  search.addEventListener("compositionend", function () {
+    composing = false;
+    schedule();
+  });
   document.addEventListener("submit", function (event) {
     if (event.target !== form) return;
     event.preventDefault();
@@ -212,4 +209,6 @@
     update(new URL(window.location.href), "none");
   });
   window.addEventListener("pagehide", cancel);
+  // The search field is interactive before this deferred script has loaded.
+  if (search.value !== search.defaultValue) schedule();
 })();

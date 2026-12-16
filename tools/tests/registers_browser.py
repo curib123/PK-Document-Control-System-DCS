@@ -228,6 +228,25 @@ def check_assignments(page, base):
     print('PASS Assignment choices and recipient follow live filters and Clear')
 
 
+def check_early_search(page, base):
+    # Hold the deferred script until the user has already typed into the register.
+    pending = []
+    pattern = '**/assets/js/live-table.js*'
+    page.route(pattern, lambda route: pending.append(route))
+    try:
+        with page.expect_request(pattern):
+            page.goto(base + 'my-requests', wait_until='commit')
+        page.locator('#tableFilter [name=q]').fill('DEMO-2026-001')
+        assert not page.locator('[data-live-table]').get_attribute('data-live-ready')
+    finally:
+        for request in pending:
+            request.continue_()
+        page.unroute(pattern)
+    expect(page.locator('tr[data-record-id]')).to_have_count(1)
+    expect(page.locator('tr[data-record-id]')).to_contain_text('DEMO-2026-001')
+    print('PASS Search entered before live filters finish loading')
+
+
 def main():
     with demo_site() as (browser, base):
         extra_seed()
@@ -242,6 +261,7 @@ def main():
         check_permissions(page, base)
         check_categories(page, base)
         check_assignments(page, base)
+        check_early_search(page, base)
         registers = [
             'my-requests', 'admin/users', 'admin/roles', 'documents/hardcopy', 'documents/softcopy',
             'documents/external', 'documents/scanned', 'admin/document-assignments', 'places/area',
