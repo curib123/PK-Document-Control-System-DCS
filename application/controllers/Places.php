@@ -35,6 +35,23 @@ class Places extends MY_Controller
         $cfg = $this->Place_model->config($slug);
         $this->require_permission($cfg['table'], 'view');
         $state = $this->table_state($cfg['key']);
+        $extra = [];
+        if ($slug === 'scanned-categories') {
+            $this->load->model('Folder_model');
+            $folder = trim((string) $this->input->get('folder', TRUE));
+            if (strlen($folder) > 100) { show_404(); return; }
+            $browser = $this->Folder_model->browse('scanned', $folder);
+            if ($state['layout'] === 'folder' && !empty($browser['filter']['category_id'])) {
+                $browser['tree']['roots'] = [$folder];
+                $state['category_branch'] = array_map(
+                    static fn($key) => (int) substr($key, strlen('category:')),
+                    Folder_tree::branch($browser['tree'], $folder)
+                );
+            }
+            $browser['breadcrumbs'][$folder === 'all' ? 1 : 0]['name'] = 'All Categories';
+            $state['sort'] = $state['sort'] === 'updated_at' ? 'updated_at' : 'name';
+            $extra['folder_browser'] = $browser;
+        }
         [$rows, $total, $state['page']] = $this->Place_model->listing(
             $cfg,
             $state['q'],
@@ -58,7 +75,6 @@ class Places extends MY_Controller
             'external-categories' => 'external_category',
             'scanned-categories' => 'scanned_category',
         ];
-        $extra = [];
         if ($slug === 'scanned-categories') {
             require_once APPPATH . 'services/documents/scanned_document_service.php';
             $options['scanned_categories'] = (new Scanned_document_service())->categories();
@@ -76,10 +92,8 @@ class Places extends MY_Controller
                 $row['allocated_users'] = $assigned ? implode(', ', array_column($assigned, 'user_name')) : 'Shared / inherits parent allocation';
             }
             unset($row);
-            $this->load->model('Folder_model');
-            $folder = trim((string) $this->input->get('folder', TRUE));
-            if (strlen($folder) > 100) { show_404(); return; }
-            $extra['folder_browser'] = $this->Folder_model->browse('scanned', $folder);
+            if ($state['layout'] === 'folder')
+                $this->order_categories($extra['folder_browser']['tree'], $options['scanned_categories'], $state);
         }
         $this->render(
             "Places · {$cfg['label']}",
@@ -87,6 +101,21 @@ class Places extends MY_Controller
             ['cfg' => $cfg, 'rows' => $rows, 'total' => $total, 'table' => $state, 'options' => $options] + $extra
         );
     }
+    /** Apply the selected order to siblings without moving folders across parents. */
+    private function order_categories(array &$tree, array $categories, array $state): void
+    {
+        $values = [];
+        foreach ($categories as $category)
+            $values['category:' . $category['id']] = $category[$state['sort']];
+        $direction = $state['dir'] === 'DESC' ? -1 : 1;
+        $nodes = $tree['nodes'];
+        $compare = static fn($a, $b) => $direction * strnatcasecmp($values[$a] ?? '', $values[$b] ?? '')
+            ?: strnatcasecmp($nodes[$a]['name'], $nodes[$b]['name']);
+        usort($tree['roots'], $compare);
+        foreach ($tree['nodes'] as &$node)
+            usort($node['children'], $compare);
+    }
+
     public function save($slug)
     {
         $cfg = $this->Place_model->config($slug);

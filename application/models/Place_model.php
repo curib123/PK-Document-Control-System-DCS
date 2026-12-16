@@ -63,6 +63,8 @@ class Place_model extends CI_Model
         } elseif (!empty($state['parent']) && isset($parents[$c['slug']])) {
             $this->db->where('p.' . $parents[$c['slug']], (int) $state['parent']);
         }
+        if ($c['slug'] === 'scanned-categories' && !empty($state['category_branch']))
+            $this->db->where_in('p.id', $state['category_branch']);
         if ($c['active'] && $status !== '' && in_array($status, ['0', '1'], TRUE)) {
             $this->db->where('p.active', (int) $status);
         }
@@ -95,6 +97,8 @@ class Place_model extends CI_Model
                 WHERE x.asset_id=p.id) AS specific_ids', FALSE);
         }
         $sorts = array_intersect($c['fields'], ['name', 'sequence_number', 'asset_number', 'folder_name']);
+        if ($c['slug'] === 'scanned-categories')
+            $sorts[] = 'updated_at';
         if ($c['active'])
             $sorts[] = 'active';
         $sort = in_array($state['sort'] ?? '', $sorts, TRUE) ? $state['sort'] : ($c['slug'] === 'location' ? 'sequence_number' : $c['key']);

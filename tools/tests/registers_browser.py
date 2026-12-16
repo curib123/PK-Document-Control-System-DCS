@@ -3,7 +3,7 @@ from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import expect
 
-from dashboard_scope_browser import demo_site, signed_in
+from dashboard_scope_browser import demo_site, insert, signed_in, sql
 from capture_guide import extra_seed
 
 
@@ -172,6 +172,38 @@ def check_permissions(page, base):
     print('PASS Role filtering, confirmation cancellation and persisted permissions')
 
 
+def check_categories(page, base):
+    root_id = insert('scanned_categories', name='Alpha', created_by=2, approved_by=2)
+    insert('scanned_categories', name='Zeta', created_by=2, approved_by=2)
+    insert('scanned_categories', name='Nested', parent_id=root_id, created_by=2, approved_by=2)
+    sql(f"UPDATE scanned_categories SET updated_at='2030-01-01 00:00:00' WHERE id={root_id}")
+    open_page(page, base, 'places/scanned-categories?layout=folder&limit=25')
+    nav = page.locator('.place-navigation')
+    for width in (320, 390, 768, 1024, 1366):
+        page.set_viewport_size(dict(width=width, height=740))
+        assert nav.evaluate('e => e.scrollWidth <= e.clientWidth')
+        expect(nav.locator('[aria-current=page]')).to_be_in_viewport(ratio=1)
+    roots = page.locator('.doc-tree-root > .doc-tree-node > details > summary strong')
+    expect(roots.first).to_have_text('Alpha')
+    page.locator('.doc-folder-sort a').last.click()
+    expect(roots.first).to_have_text('Zeta')
+    page.locator('.doc-folder-sort a').first.click()
+    expect(roots.first).to_have_text('Alpha')
+    page.locator('[data-tree-action=expand]').click()
+    page.locator(f'[data-folder-key="category:{root_id}"] > details > ul > .doc-tree-view-folder a').click()
+    expect(roots).to_have_count(1)
+    expect(page.locator('.doc-tree-file')).to_have_count(2)
+    expect(page.locator('.table-footer')).to_contain_text('of 2 records')
+    page.locator('[data-tree-action=expand]').click()
+    page.locator('.doc-tree-file-name').first.click()
+    expect(page.locator('#viewModal')).to_be_visible()
+    page.locator('#viewModal [data-bs-dismiss]').first.click()
+    page.locator('.doc-folder-breadcrumb a').first.click()
+    expect(roots).to_have_count(3)
+    expect(page.locator('#rowLimit')).to_have_value('25')
+    print('PASS Master Data navigation, folder sorting, branch totals, view and breadcrumbs')
+
+
 def main():
     with demo_site() as (browser, base):
         extra_seed()
@@ -184,6 +216,7 @@ def main():
         ])
         check_editors(page, base)
         check_permissions(page, base)
+        check_categories(page, base)
         registers = [
             'my-requests', 'admin/users', 'admin/roles', 'documents/hardcopy', 'documents/softcopy',
             'documents/external', 'documents/scanned', 'admin/document-assignments', 'places/area',

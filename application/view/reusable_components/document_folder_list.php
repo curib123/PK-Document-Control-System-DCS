@@ -70,9 +70,10 @@ if ($savedId > 0) {
         }
     }
 }
-$sortRecent =($dt_sort === 'updated_at' || $dt_sort === 'updated') && strtolower($dt_dir) === 'desc';
-$sortAZ = $dt_sort === 'title' && strtolower($dt_dir) === 'asc';
-$sortZA = $dt_sort === 'title' && strtolower($dt_dir) === 'desc';
+$nameSort = $isCategoryTree ? 'name' : 'title';
+$sortRecent = ($dt_sort === 'updated_at' || $dt_sort === 'updated') && strtolower($dt_dir) === 'desc';
+$sortAZ = $dt_sort === $nameSort && strtolower($dt_dir) === 'asc';
+$sortZA = $dt_sort === $nameSort && strtolower($dt_dir) === 'desc';
 
 $renderDocument = function (array $dt_row) use ($dt_columns, $dt_folder_domain) {
     $cells = $dt_row['cells'];
@@ -214,13 +215,13 @@ $renderNode = function ($key, $depth = 0) use (&$renderNode, $nodes, $counts, $b
     <div class="doc-tree-filter-line">
        
         <span><?= $isCategoryTree ? 'Open each folder to manage its allocation and nested folders.' : 'Open each folder to follow the hierarchy to its documents.' ?></span>
-        <div class="doc-folder-sort" aria-label="Document ordering">
+        <div class="doc-folder-sort" aria-label="<?= $isCategoryTree ? 'Category ordering' : 'Document ordering' ?>">
             <a class="<?= $sortRecent ? 'is-active' : '' ?>"
                 href="<?= html_escape($folderUrl($currentFolder, 'updated_at', 'desc')) ?>">Recent</a>
             <a class="<?= $sortAZ ? 'is-active' : '' ?>"
-                href="<?= html_escape($folderUrl($currentFolder, 'title', 'asc')) ?>">A–Z</a>
+                href="<?= html_escape($folderUrl($currentFolder, $nameSort, 'asc')) ?>">A–Z</a>
             <a class="<?= $sortZA ? 'is-active' : '' ?>"
-                href="<?= html_escape($folderUrl($currentFolder, 'title', 'desc')) ?>">Z–A</a>
+                href="<?= html_escape($folderUrl($currentFolder, $nameSort, 'desc')) ?>">Z–A</a>
         </div>
     </div>
     <div class="doc-tree-scroll">

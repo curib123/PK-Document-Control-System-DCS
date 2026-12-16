@@ -147,7 +147,10 @@ $dt_sortable = array_values(array_intersect(
 <?php
 if ($cfg['slug'] === 'scanned-categories') {
     $activeLayout = $table['layout'] === 'folder' ? 'folder' : 'table';
-    $layoutLink = static fn($layout) => site_url($dt_path) . '?' . http_build_query(['layout' => $layout, 'q' => $dt_q]);
+    $layoutLink = static fn($layout) => site_url($dt_path) . '?' . http_build_query([
+        'layout' => $layout, 'folder' => $folder_browser['folder'], 'q' => $dt_q,
+        'limit' => $dt_limit, 'sort' => $dt_sort, 'dir' => $dt_dir
+    ]);
     $this->load->view('reusable_components/document_layout_switcher', compact('activeLayout', 'layoutLink'));
 }
 $dtArgs = compact(
