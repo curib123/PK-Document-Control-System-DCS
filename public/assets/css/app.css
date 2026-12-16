@@ -19,7 +19,7 @@ body {
   font-family: 'Poppins', sans-serif;
   color: var(--text);
   background: var(--bg);
-  font-size: 14px;
+  font-size: var(--ui-body);
   line-height: 1.5;
 }
 
@@ -382,15 +382,15 @@ a {
   border-spacing: 0;
   width: 100%;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--ui-body);
   --bs-table-bg: transparent;
 }
 
 .table thead th {
   background: var(--ui-surface-muted);
   color: var(--ui-ink-600);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--ui-caption);
+  font-weight: var(--ui-title-weight);
   letter-spacing: 0.02em;
   text-transform: none;
   text-align: left;
@@ -583,7 +583,7 @@ a {
   border-radius: var(--ui-control-radius);
   min-height: var(--ui-control-height);
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--ui-body);
   padding: 7px 11px;
   color: var(--ui-slate-950);
   background-color: var(--surface);
@@ -610,7 +610,7 @@ a {
 
 .form-label {
   display: block;
-  font-size: 12px;
+  font-size: var(--ui-label);
   font-weight: 550;
   color: var(--ui-ink-800);
   margin-bottom: 5px;
@@ -639,8 +639,8 @@ a {
   border: 1px solid transparent;
   border-radius: var(--ui-control-radius);
   font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 550;
+  font-size: var(--ui-label);
+  font-weight: 600;
   padding: 7px 12px;
   line-height: 1.4;
   text-decoration: none;
@@ -1456,12 +1456,6 @@ a {
 
 .auth-required-dialog .modal-content {
   max-height: calc(100dvh - 2rem);
-}
-
-.dashboard-status-summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
 }
 
 .chart-box {

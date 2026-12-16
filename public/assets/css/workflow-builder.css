@@ -8,8 +8,8 @@
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 650;
+  font-size: var(--ui-heading);
+  font-weight: var(--ui-title-weight);
   color: var(--ui-ink-950);
 }
 .workflow-register h1 i { color: var(--ui-brand-700); }
@@ -121,14 +121,14 @@
 }
 
 /* Only the selected version's contents scroll. Keep the picker and actions in view. */
-.workflow-steps-modal { --workflow-pad: 22px; }
+.workflow-steps-modal { --workflow-pad: var(--ui-panel-inset); }
 .workflow-steps-modal .modal-dialog { max-width: 900px; }
 .workflow-steps-modal .modal-header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 16px;
-  padding: 16px var(--workflow-pad);
+  padding: 14px var(--workflow-pad);
 }
 .workflow-steps-modal .workflow-modal-heading { align-items: center; overflow-wrap: anywhere; }
 .workflow-modal-eyebrow {
@@ -142,10 +142,10 @@
 .workflow-steps-modal .modal-title {
   max-height: 4.05em;
   overflow-y: auto;
-  font-size: 1.16rem;
+  font-size: var(--ui-title);
   line-height: 1.35;
   color: var(--ui-ink-950);
-  font-weight: 650;
+  font-weight: var(--ui-title-weight);
 }
 .workflow-steps-modal .modal-header .btn-close { grid-area: 1 / 3; }
 .workflow-version-picker { min-width: 0; width: 258px; }
@@ -157,7 +157,7 @@
   min-height: 0;
 }
 .workflow-steps-modal .modal-body {
-  padding: 18px var(--workflow-pad);
+  padding: 16px var(--workflow-pad);
   scroll-padding-block: 12px;
 }
 .workflow-route-heading, .workflow-route-heading h3, .workflow-route-heading > span {
@@ -273,7 +273,7 @@
 }
 .workflow-file-actions [role=status] { flex: 1 1 230px; margin: 0; font-weight: 550; }
 .workflow-file-actions [role=status]:empty { display: none; }
-.workflow-file-actions .btn { font-size: .76rem; }
+.workflow-file-actions .btn { white-space: nowrap; font-size: var(--ui-label); }
 .workflow-files [aria-invalid=true] { border-color: var(--ui-red-700); }
 .workflow-files:has([aria-invalid=true]) [role=status] { color: var(--ui-red-700); }
 .workflow-step-actions { display: grid; grid-template-columns: auto 38px 38px auto; gap: 6px; margin-left: auto; }
@@ -304,11 +304,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px var(--workflow-pad);
+  padding: 10px var(--workflow-pad);
   border-top: 1px solid var(--ui-line);
   background: var(--ui-surface-soft);
 }
-.workflow-version-actions .btn { min-height: 42px; font-size: .8rem; }
+.workflow-version-actions .btn { white-space: nowrap; min-height: 42px; font-size: var(--ui-label); }
 .workflow-steps-modal .btn-outline-primary {
   border-color: var(--ui-brand-200);
   background: var(--surface);

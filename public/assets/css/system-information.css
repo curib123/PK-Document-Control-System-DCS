@@ -1,6 +1,6 @@
 .system-info {
   min-width: 0;
-  padding: clamp(12px, 1.5vw, 20px);
+  padding: var(--ui-panel-inset);
 }
 .system-info header, .info-row, .info-controls {
   display: flex;
@@ -9,8 +9,8 @@
 }
 .system-info :is(h1, h2) {
   margin: 0;
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: var(--ui-heading);
+  font-weight: var(--ui-title-weight);
   color: var(--ui-ink-950);
 }
 .system-info h2 { font-size: .94rem; }

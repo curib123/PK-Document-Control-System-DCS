@@ -18,20 +18,20 @@
   border-radius: 13px;
   color: var(--ui-brand-700);
   background: var(--ui-brand-50);
-  font-size: 19px;
+  font-size: var(--ui-title);
 }
 
 .role-permissions-eyebrow {
   margin: 0 0 4px;
   color: var(--ui-slate-600);
   font-size: 10px;
-  font-weight: 750;
+  font-weight: var(--ui-title-weight);
   letter-spacing: 0.11em;
 }
 
 .role-permissions-modal .modal-title {
-  font-size: 19px !important;
-  font-weight: 750;
+  font-size: var(--ui-title) !important;
+  font-weight: var(--ui-title-weight);
 }
 
 .role-permissions-modal .modal-body {
@@ -79,7 +79,7 @@
   height: 100%;
   min-width: 0;
   margin: 0;
-  padding: 17px;
+  padding: var(--ui-panel-inset);
   border: 1px solid var(--ui-line);
   border-radius: 14px;
   background: var(--surface);
@@ -93,7 +93,7 @@
   padding: 0 6px;
   color: var(--ui-ink-800);
   font-size: 13px;
-  font-weight: 750;
+  font-weight: var(--ui-title-weight);
   overflow-wrap: anywhere;
 }
 

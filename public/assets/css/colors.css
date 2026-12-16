@@ -103,7 +103,14 @@
   --radius: 11px;
   --ui-control-radius: 8px;
   --ui-control-height: 38px;
-  --ui-page-inset: clamp(14px, 1.6vw, 24px);
+  --ui-page-inset: clamp(14px, 1.4vw, 22px);
+  --ui-panel-inset: clamp(14px, 1.3vw, 18px);
+  --ui-caption: 11px;
+  --ui-label: 12px;
+  --ui-body: 13px;
+  --ui-title: 16px;
+  --ui-heading: 18px;
+  --ui-title-weight: 600;
 
   /* Bootstrap semantic controls */
   --bs-primary: var(--ui-brand-500);
