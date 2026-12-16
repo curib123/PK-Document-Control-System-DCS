@@ -36,7 +36,7 @@ class Administration extends MY_Controller
                 $editors = array_merge($rows, $extra);
             }
         }
-        $this->render(ucwords($kind), $views[$kind], [
+        $this->render($kind === 'workflows' ? 'Workflow Builder' : ucwords($kind), $views[$kind], [
             'kind' => $kind,
             'rows' => $rows,
             'workflow_editors' => $editors,

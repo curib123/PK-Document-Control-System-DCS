@@ -19,6 +19,16 @@ def draft_graph():
 
 def exercise(page, base):
     page.goto(base + 'admin/workflows')
+    expect(page.get_by_role('heading', name='Workflow Builder')).to_be_visible()
+    for width in (320, 390, 768, 1024, 1366):
+        page.set_viewport_size({'width': width, 'height': 768})
+        assert page.locator('.table-responsive').evaluate('e => e.scrollWidth <= e.clientWidth')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        assert page.locator('.record-action-manage').evaluate_all("""buttons => buttons.every(button => {
+            const box = button.getBoundingClientRect();
+            return box.width && box.left >= 0 && box.right <= innerWidth;
+        })""")
+    print('PASS workflow actions fit phone, tablet and desktop widths')
     trigger = page.locator('[data-bs-target="#workflowStepsModal-1"]')
     editor = page.locator('#workflowStepsModal-1')
     expect(trigger).to_have_count(0)

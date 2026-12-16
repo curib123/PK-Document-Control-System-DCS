@@ -31,6 +31,9 @@
     <?php if (($content_view ?? '') === 'pages/administration/audit'): ?>
         <link rel="stylesheet" href="<?= base_url('assets/css/activity.css?v=' . filemtime(FCPATH . 'assets/css/activity.css')) ?>">
     <?php endif; ?>
+    <?php if (($content_view ?? '') === 'pages/workflow_builder/index'): ?>
+        <link rel="stylesheet" href="<?= base_url('assets/css/workflow-builder.css?v=' . filemtime(FCPATH . 'assets/css/workflow-builder.css')) ?>">
+    <?php endif; ?>
     <?php if (strtolower($this->router->fetch_class()) === 'system_information'): ?>
         <link rel="stylesheet" href="<?= base_url('assets/css/system-information.css?v=' . filemtime(FCPATH . 'assets/css/system-information.css')) ?>">
         <?php if (isset($org_chart)): ?>

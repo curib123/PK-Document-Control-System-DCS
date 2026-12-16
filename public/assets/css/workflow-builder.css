@@ -1,0 +1,121 @@
+/* The register shares search, paging and record actions with the other lists. */
+.workflow-register {
+  container-type: inline-size;
+  min-width: 0;
+}
+.workflow-register h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.26rem;
+  font-weight: 650;
+  color: var(--ui-ink-950);
+}
+.workflow-register h1 i { color: var(--ui-brand-700); }
+.workflow-register header p {
+  margin: 6px 0 18px;
+  font-size: .82rem;
+  color: var(--ui-ink-700);
+}
+.workflow-register .workspace-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.workflow-register .table-toolbar { padding: 16px 12px 16px 18px; }
+.workflow-register .table-search { min-width: 0; }
+.workflow-register .table-search input::placeholder { color: var(--ui-ink-600); }
+.workflow-register .table-filters { padding: 16px 18px 16px 0; }
+.workflow-register .table-filters select {
+  padding-right: 32px;
+  flex: 1 1 146px;
+  width: 146px;
+  min-width: 0;
+}
+.workflow-register :is([data-table-status], [data-table-results]) { grid-column: 1 / -1; min-width: 0; }
+.workflow-register .table th { color: var(--ui-ink-700); }
+.workflow-register .empty-state { color: var(--ui-ink-700); }
+.workflow-register .empty-state .empty-hint { display: block; }
+.workflow-register .table td { padding-block: 12px; overflow-wrap: anywhere; }
+.workflow-register [data-column=name] { color: var(--ui-ink-950); font-weight: 600; }
+.workflow-register :is([data-column=type], [data-column=current]) { color: var(--ui-ink-700); }
+.workflow-register :is([data-column=current], [data-column=publication]) { white-space: nowrap; }
+.workflow-register .badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 550;
+  text-transform: none;
+  color: var(--ui-ink-700);
+  background: var(--ui-surface-muted);
+}
+.workflow-register .badge-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.workflow-register .status-published { color: var(--ui-green-900); background: var(--ui-green-100); }
+.workflow-register .status-draft-in-progress { color: var(--ui-amber-900); background: var(--ui-amber-100); }
+.workflow-register .table-actions .record-action-manage {
+  background: var(--ui-brand-50);
+  border-color: var(--ui-brand-150);
+  color: var(--ui-brand-800);
+}
+.workflow-register .table-actions .record-action-manage:hover {
+  background: var(--ui-brand-600);
+  color: var(--ui-on-accent);
+}
+
+/* Keep the two sort links and both actions reachable without horizontal scrolling. */
+@container (max-width: 850px) {
+  .workflow-register .table, .workflow-register tbody { display: block; }
+  .workflow-register thead, .workflow-register thead tr { display: flex; background: var(--ui-surface-muted); }
+  .workflow-register thead { align-items: center; }
+  .workflow-register thead::before { content: "Sort by"; padding-left: 16px; font-size: .7rem; color: var(--ui-ink-700); }
+  .workflow-register .table thead th { padding: 12px 16px; border: 0; }
+  .workflow-register th:nth-child(n+3) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .workflow-register tbody tr[data-record-id] {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 5px 16px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--ui-line);
+  }
+  .workflow-register .table tr[data-record-id] td { padding: 0; border: 0; min-width: 0; width: auto; }
+  .workflow-register [data-column=type] { grid-row: 2; font-size: .76rem; }
+  .workflow-register [data-column=publication] { grid-area: 1 / 2; }
+  .workflow-register [data-column=current] { grid-area: 2 / 2; font-size: .76rem; }
+  .workflow-register .table-actions-cell { grid-area: 1 / 3 / 3; }
+  .workflow-register .table-actions .record-action { min-height: 40px; }
+}
+@container (max-width: 670px) {
+  .workflow-register .workspace-card { grid-template-columns: minmax(0, 1fr); }
+  .workflow-register .table-toolbar { padding: 14px 14px 10px; }
+  .workflow-register .table-filters { padding: 0 14px 14px; gap: 8px; }
+  .workflow-register .table-filters select { flex-basis: 40%; max-width: none; font-size: .75rem; }
+  .workflow-register .table-search input { font-size: .76rem; }
+  .workflow-register tbody tr[data-record-id] { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; }
+  .workflow-register .table-actions-cell { grid-area: 3 / 1 / 4 / -1; margin-top: 4px; }
+  .workflow-register :is([data-column=current], [data-column=publication]) { text-align: right; }
+  .workflow-register .table-actions, .workflow-register .record-actions-horizontal { width: 100%; gap: 8px; }
+  .workflow-register .record-actions-horizontal { display: grid; grid-template-columns: 1fr 1.6fr; }
+  .workflow-register .table-actions .record-action { font-size: .75rem; }
+}
+@container (max-width: 340px) {
+  .workflow-register .table-filters select { flex-basis: 100%; }
+  .workflow-register .table thead th { padding-inline: 10px; }
+  .workflow-register tbody tr[data-record-id] { display: flex; flex-wrap: wrap; align-items: center; }
+  .workflow-register .table tr[data-record-id] :is([data-column=name], [data-column=type], .table-actions-cell) {
+    flex-basis: 100%;
+  }
+  .workflow-register .table-footer > div { row-gap: 6px; }
+}

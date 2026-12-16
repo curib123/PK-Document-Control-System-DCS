@@ -5,7 +5,9 @@ $canEdit = isset($permissions['*']) || !empty($permissions['workflows']['edit'])
 $esc = static fn($value) => html_escape((string) $value);
 $typeLabel = static fn($type) => $type === Request_policy::REVISION_TEMPLATE
   ? Request_policy::REVISION_TEMPLATE_LABEL : ucwords(str_replace('_', ' ', $type));
-$dt_columns = ['name' => 'Workflow', 'type' => 'Request Type', 'current' => 'Current Version', 'publication' => 'Publication', 'steps' => 'Steps'];
+$dt_columns = ['name' => 'Workflow', 'type' => 'Request type', 'current' => 'Published route', 'publication' => 'Status'];
+$dt_search_label = 'Search workflows or request types';
+$stepCount = static fn($version) => count(json_decode($version['graph'], TRUE)['steps'] ?? []);
 $dt_rows = [];
 foreach ($rows as $workflow) {
   $published = NULL;
@@ -17,22 +19,24 @@ foreach ($rows as $workflow) {
       $published = $version;
   }
   $current = $published ? 'Version ' . $published['version_number'] : 'Not published';
-  $graph = $published ? json_decode($published['graph'], TRUE) : [];
+  $count = $published ? $stepCount($published) : 0;
+  $status = $published ? 'Published' : (empty($workflow['versions']) ? 'Needs setup' : 'Inactive');
   $dt_rows[] = [
     'id' => $workflow['id'],
     'cells' => [
       'name' => $workflow['name'],
       'type' => $typeLabel($workflow['request_type']),
-      'current' => $current,
-      'publication' => $draft ? 'Draft in progress' : ($published ? 'Published' : 'Needs setup'),
-      'steps' => count($graph['steps'] ?? [])
+      'current' => $published ? $current . ' · ' . $count . ($count === 1 ? ' step' : ' steps') : $current,
+      'publication' => $draft ? 'Draft in progress' : $status
     ],
     'display' => [
       'Workflow' => $workflow['name'],
       'Request Type' => $typeLabel($workflow['request_type']),
+      'Status' => $workflow['active'] ? 'Active' : 'Inactive',
       'Published Default' => $current,
+      'Published Steps' => $count,
       'Draft' => $draft ? 'Version ' . $draft['version_number'] : 'None',
-      'Published Steps' => count($graph['steps'] ?? [])
+      'Draft Steps' => $draft ? $stepCount($draft) : '—'
     ],
     'buttons' => [['type' => 'view'], ['type' => 'steps']]
   ];
@@ -47,17 +51,22 @@ $dt_sort = $table['sort'];
 $dt_dir = strtolower($table['dir']);
 $dt_sortable = ['name', 'type'];
 $dt_filters = [
-  'status' => ['' => 'All Workflows', '1' => 'Active', '0' => 'Inactive'],
-  'publication' => ['' => 'All Versions', 'draft' => 'With Draft', 'published' => 'With Published Version']
+  'status' => ['' => 'All workflows', '1' => 'Active', '0' => 'Inactive'],
+  'publication' => ['' => 'All versions', 'draft' => 'With draft', 'published' => 'Published']
 ];
 $dt_filter_values = ['status' => $dt_filter, 'publication' => $table['publication']];
-$dt_badges = [];
+$dt_badges = ['publication'];
 $dt_create = '';
 ?>
-
-
+<section class="workflow-register" aria-labelledby="workflow-heading">
+<header>
+  <h1 id="workflow-heading"><i class="fa-solid fa-code-branch" aria-hidden="true"></i> Workflow Builder</h1>
+  <p><?= $canEdit ? 'Use Step Actions to review the approval order, edit a draft or publish a new version.' :
+      'Use Step Actions to review approvers and compare workflow versions.' ?></p>
+</header>
 <?php $this->load->view('reusable_components/reusable_datatable', compact(
   'dt_path',
+  'dt_search_label',
   'dt_q',
   'dt_filter',
   'dt_page',
@@ -73,6 +82,7 @@ $dt_create = '';
   'dt_columns',
   'dt_rows'
 )); ?>
+</section>
 
 <div data-table-dialogs>
 <?php foreach ($workflow_editors as $workflow): ?>

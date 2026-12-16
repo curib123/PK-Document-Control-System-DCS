@@ -34,7 +34,8 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
     <div class="table-toolbar">
         <form id="tableFilter" class="table-search" method="get" action="<?= site_url($dt_path) ?>" autocomplete="off">
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-            <input class="form-control" name="q" aria-label="Search records" placeholder="Search records..."
+            <input class="form-control" name="q" aria-label="<?= html_escape($dt_search_label ?? 'Search records') ?>"
+                placeholder="<?= html_escape($dt_search_label ?? 'Search records...') ?>"
                 value="<?= html_escape($dt_q) ?>" autocomplete="off">
             <input type="hidden" name="page" value="1">
             <input type="hidden" name="sort" value="<?= html_escape($dt_sort) ?>">
@@ -162,7 +163,8 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
                                    'data-row-view="' . html_escape(json_encode($dt_row['display'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR)) . '"' .
                                    ' data-row-title="' . html_escape($rowTitle) . '"' : '' ?>>
                                 <?php foreach ($dt_columns as $key => $label): ?>
-                                    <td <?= preg_match('/(^|_)(date|time|created|updated|modified|assigned|submitted|timestamp)(_|$)/', $key) ? 'data-date-value' : '' ?>             <?= $rowCanView ? 'class="table-cell-view"' . ($key === array_key_first($dt_columns)
+                                    <td data-column="<?= html_escape($key) ?>"
+                                        <?= preg_match('/(^|_)(date|time|created|updated|modified|assigned|submitted|timestamp)(_|$)/', $key) ? 'data-date-value' : '' ?> <?= $rowCanView ? 'class="table-cell-view"' . ($key === array_key_first($dt_columns)
                                                             ? ' tabindex="0" role="button" aria-label="View ' . html_escape($rowTitle) . ' details"' : '') : '' ?>>
                                         <?php $value = $dt_row['cells'][$key] ?? ''; ?>
                                         <?php if (in_array($key, $dt_badges ?? [], TRUE)): ?>
