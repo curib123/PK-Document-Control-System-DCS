@@ -194,7 +194,12 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
     </div>
 </div>
 
-<?php $showRecordViewer = ($content_view ?? '') !== 'pages/administration/document_assignments'; ?>
+<?php
+$showRecordViewer = !in_array($content_view ?? '', [
+    'pages/administration/document_assignments',
+    'pages/workflow_builder/index'
+], TRUE);
+?>
 <?php if ($showRecordViewer): ?>
 <!-- One shared read-only viewer for documents, requests and administration records. -->
 <div class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" id="viewModal" tabindex="-1"

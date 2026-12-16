@@ -68,7 +68,7 @@
   color: var(--ui-on-accent);
 }
 
-/* Keep the two sort links and both actions reachable without horizontal scrolling. */
+/* Keep sorting and Step Actions reachable without horizontal scrolling. */
 @container (max-width: 850px) {
   .workflow-register .table, .workflow-register tbody { display: block; }
   .workflow-register thead, .workflow-register thead tr { display: flex; background: var(--ui-surface-muted); }
@@ -106,9 +106,8 @@
   .workflow-register tbody tr[data-record-id] { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; }
   .workflow-register .table-actions-cell { grid-area: 3 / 1 / 4 / -1; margin-top: 4px; }
   .workflow-register :is([data-column=current], [data-column=publication]) { text-align: right; }
-  .workflow-register .table-actions, .workflow-register .record-actions-horizontal { width: 100%; gap: 8px; }
-  .workflow-register .record-actions-horizontal { display: grid; grid-template-columns: 1fr 1.6fr; }
-  .workflow-register .table-actions .record-action { font-size: .75rem; }
+  .workflow-register .table-actions, .workflow-register .record-actions-horizontal { width: 100%; }
+  .workflow-register .table-actions .record-action-manage { width: 100%; font-size: .75rem; }
 }
 @container (max-width: 340px) {
   .workflow-register .table-filters select { flex-basis: 100%; }

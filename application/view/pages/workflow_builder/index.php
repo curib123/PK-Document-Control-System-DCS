@@ -29,16 +29,7 @@ foreach ($rows as $workflow) {
       'current' => $published ? $current . ' · ' . $count . ($count === 1 ? ' step' : ' steps') : $current,
       'publication' => $draft ? 'Draft in progress' : $status
     ],
-    'display' => [
-      'Workflow' => $workflow['name'],
-      'Request Type' => $typeLabel($workflow['request_type']),
-      'Status' => $workflow['active'] ? 'Active' : 'Inactive',
-      'Published Default' => $current,
-      'Published Steps' => $count,
-      'Draft' => $draft ? 'Version ' . $draft['version_number'] : 'None',
-      'Draft Steps' => $draft ? $stepCount($draft) : '—'
-    ],
-    'buttons' => [['type' => 'view'], ['type' => 'steps']]
+    'buttons' => [['type' => 'steps']]
   ];
 }
 $dt_path = 'admin/workflows';
