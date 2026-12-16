@@ -13,7 +13,8 @@ def register_user(browser, base, account, errors):
     page.on('pageerror', lambda error: errors.append(str(error)))
     # Reminder polls may finish after the first register has rendered.
     for selector in ['#taskNotificationModal', '#retentionNotificationModal']:
-        page.add_locator_handler(page.locator(selector), lambda modal: modal.locator('[data-bs-dismiss]').first.click())
+        page.add_locator_handler(page.locator(selector + '.show'),
+                                 lambda modal: modal.locator('[data-bs-dismiss]').first.click())
     return page
 
 
@@ -159,7 +160,8 @@ def check_permissions(page, base):
     expect(search).to_have_value('no matching module')
     expect(permission).to_be_checked()
     save.click()
-    page.locator('#confirmProceed').click()
+    with page.expect_navigation():
+        page.locator('#confirmProceed').click()
     expect(page.locator('#appAlertMessage')).to_contain_text('Changes saved.')
     page.locator('#appAlertModal .btn-primary').click()
     page.locator('tr[data-record-id]').filter(has_text='Register test role').locator('.js-edit').click()

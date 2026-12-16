@@ -46,12 +46,14 @@
       busyForm
     )
       return;
+    // Block reminder popups as soon as the confirmed POST starts. Only the
+    // visual waiting panel needs a delay to avoid flashing for fast saves.
+    busyForm = form;
+    priorBusy = form.getAttribute("aria-busy");
+    form.setAttribute("aria-busy", "true");
     pending = window.setTimeout(function () {
       pending = null;
-      if (event.defaultPrevented) return;
-      busyForm = form;
-      priorBusy = form.getAttribute("aria-busy");
-      form.setAttribute("aria-busy", "true");
+      if (event.defaultPrevented) return reset();
       title.textContent = "Working on it";
       message.textContent =
         "Please wait while we prepare the result of your action.";

@@ -292,7 +292,7 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
 <script defer src="<?= base_url('assets/js/row-actions.js?v=' . filemtime(FCPATH . 'assets/js/row-actions.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/notification-inbox.js') ?>"></script>
 <script defer src="<?= base_url('assets/js/logout-transition.js') ?>"></script>
-<script defer src="<?= base_url('assets/js/action-feedback.js') ?>"></script>
+<script defer src="<?= base_url('assets/js/action-feedback.js?v=' . filemtime(FCPATH . 'assets/js/action-feedback.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/softcopy-autofill.js?v=' . filemtime(FCPATH . 'assets/js/softcopy-autofill.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/signatory-references.js?v=' . filemtime(FCPATH . 'assets/js/signatory-references.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/preview-viewer.js?v=' . filemtime(FCPATH . 'assets/js/preview-viewer.js')) ?>"></script>
