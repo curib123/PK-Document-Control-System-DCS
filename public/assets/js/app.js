@@ -1257,6 +1257,7 @@
     });
   }
   var workflowParent = null;
+  var stepTrigger = null;
   document.addEventListener("change", function (event) {
     if (event.target?.id === "stepApproverType") updateStepApprover();
     if (event.target?.hasAttribute("data-workflow-version")) {
@@ -1278,6 +1279,9 @@
     form.reset();
     form.dataset.confirmed = "";
     var record = parse(button, "step-record");
+    // Hidden inputs retain their last value on reset, even after Cancel.
+    form.elements.step_key.value = "";
+    form.elements.confirmed.value = "no";
     form.querySelectorAll("[name]").forEach(function (field) {
       if (Object.hasOwn(record, field.name))
         field.value = record[field.name] ?? "";
@@ -1286,8 +1290,13 @@
       ? "Edit Draft Step"
       : "Create New Step";
     updateStepApprover();
+    syncSearchableControls(form);
+    stepTrigger = button;
     workflowParent = button.closest(".workflow-steps-modal");
     function showStep() {
+      modal.addEventListener("shown.bs.modal", function () {
+        form.elements.name.focus();
+      }, { once: true });
       window.bootstrap.Modal.getOrCreateInstance(modal).show();
     }
     if (workflowParent) {
@@ -1305,6 +1314,9 @@
         !pendingForm &&
         document.getElementById("stepForm")?.dataset.confirmed !== "yes"
       ) {
+        workflowParent.addEventListener("shown.bs.modal", function () {
+          stepTrigger?.focus();
+        }, { once: true });
         window.bootstrap.Modal.getOrCreateInstance(workflowParent).show();
       }
     });
