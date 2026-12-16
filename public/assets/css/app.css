@@ -1686,16 +1686,17 @@ a {
 @media (max-width: 575.98px) {
   #editModal .modal-footer:has(#requestFormSubmit) {
     display: grid;
-    grid-template-columns: auto 1fr 1.25fr;
+    grid-template-columns: auto auto auto;
+    justify-content: stretch;
     gap: 6px;
-    padding: 12px;
+    padding: 9px 10px;
   }
 
   #editModal .modal-footer:has(#requestFormSubmit) .btn {
     min-height: 44px;
     padding-inline: 6px;
-    font-size: 12px;
-    white-space: normal;
+    font-size: clamp(11px, 3.2vw, 12px);
+    white-space: nowrap;
     line-height: 1.3;
   }
 }
