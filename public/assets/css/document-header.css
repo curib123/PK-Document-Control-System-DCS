@@ -69,7 +69,7 @@
   background: var(--ui-surface-soft);
 }
 #viewModal.is-document-view .doc-modal-facts dl { display: contents; }
-#viewModal.is-document-view .doc-modal-facts dl > div {
+#viewModal.is-document-view .doc-modal-facts dl > :is(.doc-modal-metadata-item, .doc-modal-custody-item) {
   display: block;
   min-width: 0;
   padding: 0;
