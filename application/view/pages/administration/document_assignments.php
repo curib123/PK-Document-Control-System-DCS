@@ -18,7 +18,7 @@ if ($folder_value !== '')
 </nav>
 
   <div class="d-flex justify-content-end mb-3">
-    <button type="button" class="btn btn-primary js-edit" data-bs-toggle="modal" data-bs-target="#assignmentModal"
+    <button type="button" class="btn btn-primary js-edit" data-bs-toggle="modal" data-bs-target="#assignmentModal" id="newAssignment"
       data-target="#assignmentForm" data-title="Assign Document"
       data-record="<?= html_escape(json_encode(['recipient_id' => (int) $table['owner']])) ?>">Assign Document</button>
   </div>

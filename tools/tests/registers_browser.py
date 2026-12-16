@@ -207,6 +207,27 @@ def check_categories(page, base):
     print('PASS Master Data navigation, folder sorting, branch totals, view and breadcrumbs')
 
 
+def check_assignments(page, base):
+    open_page(page, base, 'admin/document-assignments')
+    page.locator('#tableFilter [name=q]').fill('Inspection')
+    expect(page.locator('tr[data-record-id]')).to_have_count(1)
+    page.locator('.table-filters [name=owner]').select_option(label='John Paul Curib')
+    page.wait_for_function("new URL(location.href).searchParams.get('owner') === '1'")
+    page.locator('#newAssignment').click()
+    expect(page.locator('#assignmentUser-search')).to_have_value('John Paul Curib')
+    expect(page.locator('#assignmentHardcopy option')).to_have_text([
+        'Choose hardcopy from this folder', 'Sample Inspection Record',
+    ])
+    page.locator('#assignmentModal .modal-footer [data-bs-dismiss]').click()
+    page.locator('[data-table-clear]').click()
+    expect(page.locator('[data-table-clear]')).to_be_hidden()
+    page.locator('#newAssignment').click()
+    expect(page.locator('#assignmentUser-search')).to_have_value('')
+    assert page.locator('#assignmentHardcopy option').count() > 2
+    page.locator('#assignmentModal .modal-footer [data-bs-dismiss]').click()
+    print('PASS Assignment choices and recipient follow live filters and Clear')
+
+
 def main():
     with demo_site() as (browser, base):
         extra_seed()
@@ -220,6 +241,7 @@ def main():
         check_editors(page, base)
         check_permissions(page, base)
         check_categories(page, base)
+        check_assignments(page, base)
         registers = [
             'my-requests', 'admin/users', 'admin/roles', 'documents/hardcopy', 'documents/softcopy',
             'documents/external', 'documents/scanned', 'admin/document-assignments', 'places/area',

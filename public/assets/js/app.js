@@ -598,7 +598,24 @@
     document.getElementById("permissionGroups").addEventListener("change", filterPermissions);
   }
 
+  var assignmentForm = document.getElementById("assignmentForm");
+  var assignmentOptions;
+  if (assignmentForm) {
+    document.addEventListener("pk:table-updated", function (event) {
+      var source = event.detail.source;
+      var documents = source.querySelector("#assignmentForm [data-document-domain] select");
+      var add = source.getElementById("newAssignment");
+      if (documents) assignmentOptions = Array.from(documents.options);
+      if (add) document.getElementById("newAssignment").dataset.record = add.dataset.record;
+    });
+  }
+
   function populateEditForm(target, record, title) {
+    // A late response must never replace a selection in an open editor.
+    if (target === assignmentForm && assignmentOptions) {
+      target.querySelector("[data-document-domain] select").replaceChildren(...assignmentOptions);
+      assignmentOptions = null;
+    }
     target.reset();
     // Hidden input values survive reset; a new record must clear the edited ID.
     target.querySelectorAll('input[type="hidden"][name="id"], input[type="hidden"][name="version"]').forEach(function (field) {

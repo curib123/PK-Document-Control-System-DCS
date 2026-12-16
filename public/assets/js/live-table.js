@@ -126,7 +126,7 @@
           link.href = destination.href;
         });
       message("");
-      document.dispatchEvent(new Event("pk:table-updated"));
+      document.dispatchEvent(new CustomEvent("pk:table-updated", { detail: { source: fragment } }));
     } catch (error) {
       if (ticket !== version) return;
       message(
