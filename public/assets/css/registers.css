@@ -154,6 +154,86 @@
   background: var(--ui-brand-700);
 }
 
+/* Put the hardcopy view switch, search and actions on the same toolbar. */
+.page-content:has(> .hardcopy-table) {
+  max-width: none;
+  padding: clamp(8px, 1.25vw, 15px);
+}
+.hardcopy-table .table-toolbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 12px 14px 8px;
+}
+.hardcopy-table .document-layout-switch {
+  width: auto;
+  padding: 2px;
+  gap: 2px;
+}
+.hardcopy-table .document-layout-choice {
+  justify-content: center;
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px 10px;
+  gap: 5px;
+}
+.hardcopy-table .document-layout-choice-icon {
+  width: 20px;
+  height: 20px;
+  flex-basis: 20px;
+}
+.hardcopy-table .document-layout-choice:not(.is-active, :hover),
+.hardcopy-table .document-layout-choice:not(.is-active, :hover) .document-layout-choice-icon {
+  color: var(--ui-ink-700);
+}
+.hardcopy-table .table-filters {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1.25fr 1fr;
+  align-items: end;
+  gap: 8px;
+  padding: 0 14px 12px;
+}
+.hardcopy-table .table-filters :is(select, label, input) {
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+}
+.hardcopy-table .table-filters .form-select { padding-right: 30px; }
+.hardcopy-table .table-date-filter > :is(select, input) { flex: 1 1 100%; }
+.hardcopy-table .table-filters [data-table-clear] {
+  grid-column: 5;
+  grid-row: 1;
+}
+@container register (660px <= width < 800px) {
+  .hardcopy-table .table-filters { grid-template-columns: 1fr 1.2fr 1.2fr 1.2fr; }
+  .hardcopy-table .table-filters .form-select { padding-inline: 8px 26px; font-size: 12px; }
+  .hardcopy-table .table-filters [data-date-custom] { grid-column: span 2; }
+}
+.table-create-short { display: none; }
+@container register (width < 660px) {
+  .hardcopy-table .record-register .table-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 10px 10px 8px;
+  }
+  .hardcopy-table .document-layout-switch,
+  .hardcopy-table .table-search:last-child { grid-column: 1 / -1; }
+  .hardcopy-table .document-layout-choice { flex: 1; }
+  .hardcopy-table .table-create-label { display: none; }
+  .hardcopy-table .table-create-short { display: inline; }
+  .hardcopy-table .record-register .table-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0 10px 10px;
+  }
+  .hardcopy-table .table-filters [data-table-clear] {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+@container register (width < 340px) {
+  .hardcopy-table .table-filters [type="date"] { padding-inline: 5px; }
+  .hardcopy-table .record-register .table thead tr { column-gap: 8px; padding-inline: 10px; }
+}
+
 /* The six compact hardcopy columns fit down to 660px. Keep the shared
    toolbar breakpoints and opt back into stacked rows below that width. */
 .hardcopy-table .record-register { container-name: register; }
@@ -187,6 +267,7 @@
   .hardcopy-table .table tr > :first-child { padding-left: 10px; }
   .hardcopy-table .table tr > :last-child { padding-right: 10px; }
   .hardcopy-table .table th[data-column="sequence_number"] { width: 90px; }
+  .hardcopy-table .table th:is([data-column="location_name"], [data-column="holder_name"]) { width: 15%; }
   .hardcopy-table .table th[data-column="status"] { width: 86px; }
   .hardcopy-table .table thead th.table-actions-column { width: 168px; }
   .hardcopy-table .table .badge-status { padding-inline: 7px; }

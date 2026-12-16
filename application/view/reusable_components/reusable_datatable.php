@@ -43,6 +43,9 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
 ?>
 <div class="workspace-card<?= empty($dt_custom_layout) ? ' record-register' : '' ?>" data-live-table>
     <div class="table-toolbar">
+        <?php if (!empty($dt_layout_switch)): ?>
+            <?php $this->load->view('reusable_components/document_layout_switcher', $dt_layout_switch); ?>
+        <?php endif; ?>
         <form id="tableFilter" class="table-search" method="get" action="<?= site_url($dt_path) ?>" autocomplete="off">
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
             <input class="form-control" name="q" aria-label="<?= html_escape($dt_search_label ?? 'Search records') ?>"
@@ -58,8 +61,14 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL) use ($dt_
         <?php if (!empty($dt_create)): ?>
             <button type="button" class="btn btn-primary text-nowrap<?= $dt_create_form === '' ? '' : ' js-edit' ?>" data-bs-toggle="modal"
                 data-bs-target="#editModal" <?= $dt_create_form === '' ? 'data-new-request' : 'data-target="' . html_escape($dt_create_form) . '" data-record="{}"' ?>
-                data-title="<?= html_escape($dt_create) ?>">
-                <i class="fa-solid fa-plus me-1"></i> <?= html_escape($dt_create) ?>
+                data-title="<?= html_escape($dt_create) ?>" aria-label="<?= html_escape($dt_create) ?>">
+                <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>
+                <?php if (!empty($dt_create_short)): ?>
+                    <span class="table-create-label"><?= html_escape($dt_create) ?></span>
+                    <span class="table-create-short" aria-hidden="true"><?= html_escape($dt_create_short) ?></span>
+                <?php else: ?>
+                    <?= html_escape($dt_create) ?>
+                <?php endif; ?>
             </button>
         <?php endif; ?>
     </div>

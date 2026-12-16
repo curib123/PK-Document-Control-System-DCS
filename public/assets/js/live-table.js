@@ -189,7 +189,8 @@
     )
       return;
     var link = event.target.closest("a[href]");
-    if (!link || link.target || link.hasAttribute("download")) return;
+    // The layout switch also changes the toolbar and the surrounding page.
+    if (!link || link.target || link.hasAttribute("download") || link.matches(".document-layout-choice")) return;
     var url = new URL(link.href, window.location.href);
     if (
       url.origin !== window.location.origin ||

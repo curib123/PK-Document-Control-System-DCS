@@ -213,9 +213,11 @@ $layoutLink = static function ($target) use ($cfg, $folder_params, $folder_value
     ]);
     return site_url('documents/' . $cfg['domain']) . '?' . http_build_query($params);
 };
+$dt_layout_switch = $hardcopyTable ? compact('activeLayout', 'layoutLink') : NULL;
+$dt_create_short = $hardcopyTable ? 'Add' : '';
 ?>
 
-
+<?php if (!$hardcopyTable): ?>
 <div class="document-layout-bar">
     <div class="document-layout-description">
         <strong><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Document Browser</strong>
@@ -223,6 +225,7 @@ $layoutLink = static function ($target) use ($cfg, $folder_params, $folder_value
     </div>
     <?php $this->load->view('reusable_components/document_layout_switcher', compact('activeLayout', 'layoutLink')); ?>
 </div>
+<?php endif; ?>
 <div class="document-register-listing<?= $hardcopyTable ? ' hardcopy-table' : '' ?>" data-doc-domain="<?= html_escape($cfg['domain']) ?>"
     data-layout="<?= html_escape($activeLayout) ?>">
     <?php $this->load->view('reusable_components/reusable_datatable', compact(
@@ -240,6 +243,8 @@ $layoutLink = static function ($target) use ($cfg, $folder_params, $folder_value
         'dt_date_filters',
         'dt_badges',
         'dt_create',
+        'dt_create_short',
+        'dt_layout_switch',
         'dt_columns',
         'dt_rows',
         'dt_extra_params',
