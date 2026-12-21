@@ -32,7 +32,6 @@ class Document_detail_model extends CI_Model
             ? $this->db->select('id')->get_where('roles', ['name' => 'Document Control Officer', 'active' => 1])->row_array()
             : NULL;
         $canUploadTemplates = $domain === 'softcopy' && $can('requests', 'view') &&
-            $can('softcopy', Request_policy::REVISION_TEMPLATE_ACTION) &&
             ($can('*', '*') || ($dcoRole && User_roles::matches($viewer, (int) $dcoRole['id'])));
         $documentRequestLink = "r.$requestColumn=d.id";
         if ($domain === 'hardcopy') {

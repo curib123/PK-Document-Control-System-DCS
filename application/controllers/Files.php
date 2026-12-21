@@ -471,7 +471,6 @@ class Files extends MY_Controller
     private function require_revision_template_uploader(): void
     {
         $this->require_permission('requests', 'view');
-        $this->require_permission('softcopy', Request_policy::REVISION_TEMPLATE_ACTION);
         if (!$this->can_upload_revision_template())
             show_error('Only the Document Control Officer or an administrator can upload the approved revision template.', 403);
     }
@@ -650,8 +649,7 @@ class Files extends MY_Controller
 
     public function download_revision_template_release($releaseId)
     {
-        $this->require_permission('requests', 'view');
-        $this->require_permission('softcopy', Request_policy::REVISION_TEMPLATE_ACTION);
+        $this->authenticate();
         $release = $this->File_model->revision_template_release((int) $releaseId, (int) $this->user['id']);
         if (!$release) {
             show_404();
