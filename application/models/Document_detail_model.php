@@ -75,6 +75,7 @@ class Document_detail_model extends CI_Model
         }
         $transfersByDoc = [];
         $borrowsByDoc = [];
+        $returnsByDoc = [];
         if ($domain === 'hardcopy' && $can('transfer', 'view') && $this->db->table_exists('hardcopy_borrows')) {
             $borrows = $this->db->query(
                 "SELECT bd.hardcopy_id,b.id AS borrow_id,b.borrower_name,bd.returned_by_name,b.borrowed_on,b.due_on,
@@ -101,6 +102,31 @@ class Document_detail_model extends CI_Model
                     'created_at' => $borrow['borrowed_on'],
                     'comments' => $details
                 ];
+            }
+        }
+        if ($domain === 'hardcopy' && $this->db->table_exists('hardcopy_borrows')) {
+            $returns = $this->db->query(
+                "SELECT bd.hardcopy_id,b.borrower_name,bd.returned_by_name,bd.returned_at,
+                    returned_location.name AS returned_location,
+                    CONCAT_WS(' ',confirmer.first_name,confirmer.last_name) AS return_confirmed_by
+                 FROM hardcopy_borrow_documents bd
+                 JOIN hardcopy_borrows b ON b.id=bd.borrow_id
+                 LEFT JOIN locations returned_location ON returned_location.id=bd.returned_location_id
+                 LEFT JOIN users confirmer ON confirmer.id=bd.return_confirmed_by
+                 WHERE bd.hardcopy_id IN ($placeholders) AND bd.returned_at IS NOT NULL
+                 ORDER BY bd.returned_at DESC,bd.id DESC",
+                $ids
+            )->result_array();
+            foreach ($returns as $return) {
+                $id = (int) $return['hardcopy_id'];
+                if (!isset($returnsByDoc[$id]))
+                    $returnsByDoc[$id] = [
+                        'Borrower' => $return['borrower_name'] ?? '',
+                        'Returned By' => $return['returned_by_name'] ?? '',
+                        'Returned On' => $return['returned_at'] ?? '',
+                        'Returned Location' => $return['returned_location'] ?? '',
+                        'Confirmed By' => $return['return_confirmed_by'] ?? ''
+                    ];
             }
         }
         if ($domain === 'hardcopy' && $can('transfer', 'view')) {
@@ -182,6 +208,12 @@ class Document_detail_model extends CI_Model
                         'Borrow Date' => $document['borrowed_on'] ?? '',
                         'Expected Return Date' => $document['due_on'] ?? ''
                     ]
+                ]] : []),
+                ...($domain === 'hardcopy' && !empty($returnsByDoc[$id]) ? [[
+                    'key' => 'return',
+                    'title' => 'Return Details',
+                    'description' => 'Most recent confirmed hardcopy return',
+                    'fields' => $returnsByDoc[$id]
                 ]] : []),
                 [
                     'key' => 'overview',
