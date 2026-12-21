@@ -71,7 +71,8 @@ try {
     $tables = array_column($db->query('SHOW TABLES')->fetch_all(MYSQLI_NUM), 0);
     check_baseline(count($tables) >= 40, 'baseline creates the full table set (' . count($tables) . ' tables)');
     foreach (['user_roles', 'scanned_documents', 'scanned_categories', 'scanned_category_allocations',
-        'softcopy_signatory_references', 'task_notification_receipts', 'login_attempts', 'organization_members'] as $required) {
+        'softcopy_signatory_references', 'task_notification_receipts', 'request_notification_receipts',
+        'login_attempts', 'organization_members'] as $required) {
         check_baseline(in_array($required, $tables, TRUE), 'baseline includes table ' . $required);
     }
     $admin = $db->query("SELECT COUNT(*) FROM roles WHERE name='Administrator' AND active=1")->fetch_row()[0];
