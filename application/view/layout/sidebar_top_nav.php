@@ -89,6 +89,7 @@ $brandLogo = !empty($brand['logo_image'])
                 </summary>
                 <div class="side-sublinks">
                     <?php foreach (System_information_service::SECTIONS as $slug => $sectionLabel):
+                        if ($slug === 'login') continue;
                         $sectionPath = 'system-information/' . $slug; ?>
                         <a class="side-link<?= $path === $sectionPath ? ' active' : '' ?>"
                             <?= $path === $sectionPath ? 'aria-current="page"' : '' ?>
