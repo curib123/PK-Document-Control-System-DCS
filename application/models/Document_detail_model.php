@@ -23,16 +23,32 @@ class Document_detail_model extends CI_Model
         $userId = (int) $viewer['id'];
         $roleId = (int) $viewer['role_id'];
         $requestColumn = $domain === 'softcopy' ? 'softcopy_id' : 'hardcopy_id';
+        $documentRequestLink = "r.$requestColumn=d.id";
+        if ($domain === 'hardcopy') {
+            $documentRequestLink = "(
+                r.hardcopy_id=d.id
+                OR (r.type='hardcopy_borrow' AND JSON_CONTAINS(r.payload, CAST(d.id AS CHAR), '$.hardcopy_ids'))
+                OR (r.type='hardcopy_return' AND EXISTS (
+                    SELECT 1 FROM hardcopy_borrow_documents history_bd
+                    JOIN hardcopy_borrows history_b ON history_b.id=history_bd.borrow_id
+                    WHERE history_bd.hardcopy_id=d.id
+                      AND (JSON_CONTAINS(r.payload, CAST(history_bd.id AS CHAR), '$.borrow_document_ids')
+                           OR JSON_UNQUOTE(JSON_EXTRACT(r.payload, '$.borrow_id'))=CAST(history_b.id AS CHAR))
+                ))
+            )";
+        }
+        $requestJoin = $domain === 'hardcopy' ? $documentRequestLink : "d.id=r.$requestColumn";
         $requestScope = $can('requests', 'view_all') ? '1=1' :
             '(r.requested_by=' . $userId . ' OR EXISTS (SELECT 1 FROM workflow_steps own_step WHERE own_step.request_id=r.id AND ' .
             '(own_step.assigned_user_id=' . $userId . " OR (JSON_UNQUOTE(JSON_EXTRACT(own_step.assignment,'$.type'))='role' AND " .
             "CAST(JSON_UNQUOTE(JSON_EXTRACT(own_step.assignment,'$.value')) AS UNSIGNED)=$roleId))))";
         $requests = $this->db->query("SELECT recent.* FROM (
-            SELECT r.id,r.$requestColumn AS document_id,r.reference,r.type,r.status,r.created_at,
+            SELECT r.id,d.id AS document_id,r.reference,r.type,r.status,r.created_at,
                 JSON_UNQUOTE(JSON_EXTRACT(r.payload,'$.subject')) AS subject,
-                ROW_NUMBER() OVER (PARTITION BY r.$requestColumn ORDER BY r.created_at DESC,r.id DESC) AS row_rank
-            FROM requests r JOIN $table d ON d.id=r.$requestColumn
+                ROW_NUMBER() OVER (PARTITION BY d.id ORDER BY r.created_at DESC,r.id DESC) AS row_rank
+            FROM requests r JOIN $table d ON $requestJoin
             WHERE d.id IN ($placeholders) AND ($scope) AND ($requestScope)
+              AND $documentRequestLink
             ) recent WHERE recent.row_rank<=25 ORDER BY recent.created_at DESC, recent.id DESC", $ids)->result_array();
         $requestIds = array_column($requests, 'id');
         $histories = [];
