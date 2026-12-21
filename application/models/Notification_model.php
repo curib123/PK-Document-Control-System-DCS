@@ -51,6 +51,26 @@ class Notification_model extends CI_Model
             if ($tab !== NULL)
                 $requests[$tab] += (int) $row['total'];
         }
+        if ($this->db->table_exists('request_notification_receipts')) {
+            $updates = $this->db->select('r.type,COUNT(*) AS total', FALSE)
+                ->from('requests r')
+                ->join(
+                    'request_notification_receipts seen',
+                    'seen.user_id=' . $userId . ' AND seen.request_id=r.id',
+                    'left',
+                    FALSE
+                )
+                ->where('r.requested_by', $userId)
+                ->where_in('r.status', ['submitted', 'approved', 'rejected', 'completed'])
+                ->group_start()->where('seen.request_id IS NULL', NULL, FALSE)
+                ->or_where('r.updated_at > seen.seen_updated_at')->group_end()
+                ->group_by('r.type')->get()->result_array();
+            foreach ($updates as $row) {
+                $tab = $this->tabForType($row['type']);
+                if ($tab !== NULL)
+                    $requests[$tab] += (int) $row['total'];
+            }
+        }
 
         $this->load->model('Request_model');
         foreach ($this->Request_model->approval_counts($user) as $type => $count) {
@@ -69,6 +89,27 @@ class Notification_model extends CI_Model
             'requests_total' => array_sum($requests),
             'tasks_total' => array_sum($tasks)
         ];
+    }
+
+    /** Mark only the request rows actually shown to their owner as seen. */
+    public function mark_request_updates_seen(array $user, array $rows): void
+    {
+        if (!$rows || !$this->db->table_exists('request_notification_receipts'))
+            return;
+        $eligible = ['submitted', 'approved', 'rejected', 'completed'];
+        foreach ($rows as $row) {
+            $id = (int) ($row['id'] ?? 0);
+            $status = (string) ($row['status'] ?? '');
+            $updatedAt = (string) ($row['updated_at'] ?? '');
+            if ($id < 1 || !in_array($status, $eligible, TRUE) || $updatedAt === '')
+                continue;
+            $this->db->query(
+                'INSERT INTO request_notification_receipts (user_id,request_id,seen_updated_at)
+                 SELECT ?,r.id,? FROM requests r WHERE r.id=? AND r.requested_by=?
+                 ON DUPLICATE KEY UPDATE seen_updated_at=GREATEST(seen_updated_at,VALUES(seen_updated_at))',
+                [(int) $user['id'], $updatedAt, $id, (int) $user['id']]
+            );
+        }
     }
 
     /**

@@ -151,7 +151,7 @@ $brandLogo = !empty($brand['logo_image'])
                 <div class="side-heading">Document Requests</div>
 
                 <?php foreach ([
-                    'requests' => ['My Requests', 'fa-paper-plane', 'draft or returned requests'],
+                    'requests' => ['My Requests', 'fa-paper-plane', 'requests needing attention or unread updates'],
                     'tasks' => ['My Tasks', 'fa-list-check', 'pending tasks']
                 ] as $section => [$sectionLabel, $sectionIcon, $countLabel]): ?>
                     <?php

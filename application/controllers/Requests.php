@@ -65,6 +65,10 @@ class Requests extends MY_Controller
         $requestTypes = $task ? [] : $this->allowed_request_types();
         $requestIds = array_column(array_filter($rows, static fn($row) => empty($row['handoff'])), 'id');
         $tableOnly = $this->input->get_request_header('X-PK-Table') === '1';
+        if (!$task && !$tableOnly) {
+            $this->load->model('Notification_model');
+            $this->Notification_model->mark_request_updates_seen($this->user, $rows);
+        }
         $data = [
             'task' => $task,
             'path' => $path,
