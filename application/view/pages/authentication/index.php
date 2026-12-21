@@ -45,8 +45,23 @@ $backgroundUrl = !empty($branding['background_image'])
 
         <section class="login-cover" aria-labelledby="loginWelcomeHeading">
             <div class="login-intro">
+                <span class="login-kicker">Your document workspace</span>
                 <h1 id="loginWelcomeHeading" class="login-welcome"><?= html_escape($branding['system_name']) ?></h1>
                 <p><?= nl2br(html_escape($branding['system_description'])) ?></p>
+                <ul class="login-highlights" aria-label="What you can do">
+                    <li class="login-highlight">
+                        <span class="login-highlight-icon"><i class="fa-solid fa-folder-tree" aria-hidden="true"></i></span>
+                        <span><strong>Documents together</strong><small>Browse scanned, softcopy, hardcopy and external records in one workspace.</small></span>
+                    </li>
+                    <li class="login-highlight">
+                        <span class="login-highlight-icon"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></span>
+                        <span><strong>Requests with clear status</strong><small>Submit changes and follow each request through review.</small></span>
+                    </li>
+                    <li class="login-highlight">
+                        <span class="login-highlight-icon"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></span>
+                        <span><strong>Activity you can trace</strong><small>Review document changes and important actions in the activity history.</small></span>
+                    </li>
+                </ul>
             </div>
         </section>
 
