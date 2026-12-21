@@ -72,6 +72,14 @@ $dt_register_class = !empty($dt_custom_layout) ? '' : ' record-register' . ($dt_
                 <?php endif; ?>
             </button>
         <?php endif; ?>
+        <?php foreach (($dt_toolbar_actions ?? []) as $toolbarAction): ?>
+            <a class="btn btn-<?= html_escape($toolbarAction['intent'] ?? 'light') ?> text-nowrap"
+                href="<?= html_escape(site_url($toolbarAction['url'])) ?>"
+                aria-label="<?= html_escape($toolbarAction['label']) ?>" title="<?= html_escape($toolbarAction['label']) ?>">
+                <i class="<?= html_escape($toolbarAction['icon'] ?? 'fa-solid fa-arrow-up-right-from-square') ?>" aria-hidden="true"></i>
+                <span><?= html_escape($toolbarAction['label']) ?></span>
+            </a>
+        <?php endforeach; ?>
         <?php if (!empty($dt_folder_browser)): ?>
             <?php $this->load->view('reusable_components/document_layout_switcher', [
                 'activeLayout' => $dt_layout,

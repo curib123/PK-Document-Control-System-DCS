@@ -52,6 +52,17 @@ $dt_columns = ['title' => 'Title', 'category' => 'Category / Folder', 'created_a
 $dt_path = 'documents/scanned'; $dt_q = $table['q']; $dt_filter = $table['status']; $dt_page = $table['page'];
 $dt_limit = $table['limit']; $dt_total = $total; $dt_sort = $table['sort']; $dt_dir = strtolower($table['dir']);
 $dt_sortable = ['title', 'created_at', 'updated_at', 'retention_end_date']; $dt_create = '';
+$dt_toolbar_actions = [];
+if (isset($permissions['*']) || (!empty($permissions['requests']['add']) && ($can('request') || !empty($permissions['scanned_categories']['request'])))) {
+    $dt_toolbar_actions[] = [
+        'label' => 'Upload / Request Category', 'icon' => 'fa-solid fa-cloud-arrow-up', 'intent' => 'primary',
+        'url' => 'my-requests?request_category=scanned&action=scanned_create'
+    ];
+}
+$dt_toolbar_actions[] = [
+    'label' => 'My Scanned Requests', 'icon' => 'fa-solid fa-inbox', 'intent' => 'light',
+    'url' => 'my-requests?request_category=scanned'
+];
 $dt_filters = ['status' => ['active' => 'Active', 'deleted' => 'Deleted after approval', 'disposed' => 'Disposed'], 'category' => ['' => 'All Approved Folders'] + $paths];
 $dt_filter_defaults = ['status' => 'active'];
 $dt_filter_values = ['status' => $table['status'], 'category' => $selected_category];
@@ -60,25 +71,8 @@ $activeLayout = $table['layout'] === 'folder' ? 'folder' : 'table';
 $dt_extra_params = ['folder' => $folder_browser['folder'], 'layout' => $activeLayout];
 ?>
 
-<div class="scan-tools" role="group" aria-label="Scanned document actions">
-    <?php if (isset($permissions['*']) || (!empty($permissions['requests']['add']) && ($can('request') || !empty($permissions['scanned_categories']['request'])))): ?>
-      <a class="btn btn-primary" href="<?= site_url('my-requests?request_category=scanned&action=scanned_create') ?>"
-        aria-label="Upload / Request Category" title="Upload / Request Category">
-        <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
-        <span>Upload<span class="d-none d-md-inline"> / Request Category</span></span>
-      </a>
-    <?php endif; ?>
-    <a class="btn btn-light" href="<?= site_url('my-requests?request_category=scanned') ?>"
-       aria-label="My Scanned Requests"><i class="fa-solid fa-inbox" aria-hidden="true"></i>
-       <span>My <span class="d-none d-md-inline">Scanned </span>Requests</span></a>
-    <button class="btn btn-light" type="button" data-scan-alarm-enable aria-label="Enable reminder sound"
-      title="Enable reminder sound"><i class="fa-solid fa-volume-high" aria-hidden="true"></i>
-      <span class="d-none d-md-inline" data-sound-label>Enable reminder sound</span>
-      <span class="d-md-none" data-sound-short>Sound</span>
-    </button>
-</div>
 <div class="document-register-listing" data-doc-domain="scanned" data-layout="<?= html_escape($activeLayout) ?>">
 <?php $this->load->view('reusable_components/reusable_datatable', compact('dt_path', 'dt_q', 'dt_filter', 'dt_page',
     'dt_limit', 'dt_total', 'dt_sort', 'dt_dir', 'dt_sortable', 'dt_filters', 'dt_filter_values', 'dt_create', 'dt_columns', 'dt_rows',
-    'dt_filter_defaults', 'dt_extra_params', 'dt_folder_browser', 'dt_folder_domain')); ?>
+    'dt_filter_defaults', 'dt_extra_params', 'dt_folder_browser', 'dt_folder_domain', 'dt_toolbar_actions')); ?>
 </div>
