@@ -1161,7 +1161,7 @@ class Request_service
 
     private $final_storage = [];
 
-    private function approve_revision_template(array $request, array $graph, array $user, ?string $templateExpiry): array
+    private function approve_revision_template(array $request, array $graph, array $user): array
     {
         $roleId = Request_policy::revision_template_dco_role($this->ci->db, $graph);
         if (!User_roles::matches($user, $roleId))
@@ -1171,49 +1171,7 @@ class Request_service
         ])->row_array();
         if (!$document || $document['status'] !== 'active')
             throw new DomainException('The requested softcopy document is no longer active.');
-        require_once APPPATH . 'services/request/request_policy.php';
-        $expiresAt = Request_policy::validate_revision_template_expiry((string) $templateExpiry);
-        $document = $this->ci->db->select('current_revision_id')
-            ->get_where('softcopy_documents', ['id' => (int) $request['softcopy_id']])->row_array();
-        $revisionId = (int) ($document['current_revision_id'] ?? 0);
-        if ($revisionId < 1)
-            throw new DomainException('The softcopy has no current approved revision to use as an editable template.');
-        $revisionFile = $this->ci->db->query(
-            "SELECT f.id,f.extension FROM softcopy_revisions rev
-             JOIN files f ON f.id=rev.file_id AND f.status='approved'
-             WHERE rev.id=? AND rev.document_id=? LIMIT 1",
-            [$revisionId, (int) $request['softcopy_id']]
-        )->row_array();
-        $release = $this->ci->db->query(
-            "SELECT r.id,r.file_id FROM revision_template_releases r
-             JOIN files f ON f.id=r.file_id AND f.status='approved' AND f.purpose='revision_template'
-             WHERE r.document_id=? AND r.revision_id=? AND r.requester_id=? AND r.request_id=?
-             AND r.downloaded_at IS NULL FOR UPDATE",
-            [(int) $request['softcopy_id'], $revisionId, (int) $request['requested_by'], (int) $request['id']]
-        )->row_array();
-        if (!$release && $revisionFile && in_array(strtolower((string) $revisionFile['extension']), ['docx', 'xlsx', 'txt'], TRUE)) {
-            if (!$this->ci->db->insert('revision_template_releases', [
-                'document_id' => (int) $request['softcopy_id'],
-                'revision_id' => $revisionId,
-                'requester_id' => (int) $request['requested_by'],
-                'request_id' => (int) $request['id'],
-                'file_id' => (int) $revisionFile['id'],
-                'uploaded_by' => (int) $user['id'],
-                'expires_at' => $expiresAt
-            ]))
-                throw new DomainException('Unable to release the existing editable softcopy as the revision template.');
-            $release = ['id' => (int) $this->ci->db->insert_id(), 'file_id' => (int) $revisionFile['id']];
-        }
-        if (!$release)
-            throw new DomainException('Upload an editable template for this approved softcopy before approving the request.');
-        $this->ci->db->where('id', (int) $release['id'])->update('revision_template_releases', [
-            'expires_at' => $expiresAt
-        ]);
-        return [
-            'template_requested' => TRUE,
-            'template_file_id' => (int) $release['file_id'],
-            'template_expires_on' => $expiresAt
-        ];
+        return ['template_requested' => TRUE];
     }
 
     public function decide($tab, $id, $user, $decision, $comment, $finalUpload = NULL, $templateExpiry = NULL)
@@ -1222,7 +1180,6 @@ class Request_service
             throw new DomainException('Invalid decision.');
         $cleanupDocumentId = 0;
         $cleanupFileId = 0;
-        $cleanupTemplateFileId = 0;
         $lockedFiles = [];
         $discardedFinalId = 0;
         $this->final_storage = [];
@@ -1293,7 +1250,7 @@ class Request_service
                     $this->ci->db->where('id', $id)->update('requests', ['current_node' => $next['node_key']]);
                 } else {
                     $result = $template
-                        ? $this->approve_revision_template($r, $graph, $user, $templateExpiry)
+                        ? $this->approve_revision_template($r, $graph, $user)
                         : $this->applyApproved($r, (int) $user['id']);
                     if ($r['type'] === 'hardcopy_borrow') {
                         $this->history(
@@ -1366,18 +1323,6 @@ class Request_service
                 $r['status'] = 'rejected';
                 $discardedFinalId = $this->discard_final_file($r);
                 $cleanupFileId = (new File_service())->retire_request_attachment($r, (int) $user['id'], trim($comment));
-                if ($r['type'] === Request_policy::REVISION_TEMPLATE) {
-                    $templateRelease = $this->ci->db->get_where('revision_template_releases', [
-                        'request_id' => (int) $r['id']
-                    ])->row_array();
-                    if ($templateRelease) {
-                        $this->ci->db->delete('revision_template_releases', ['id' => (int) $templateRelease['id']]);
-                        $this->ci->db->where('id', (int) $templateRelease['file_id'])
-                            ->where('status', 'approved')->set('version', 'version + 1', FALSE)
-                            ->update('files', ['status' => 'superseded']);
-                        $cleanupTemplateFileId = (int) $templateRelease['file_id'];
-                    }
-                }
             }
             if ($this->ci->db->trans_status() === FALSE)
                 throw new DomainException('Approval decision failed.');
@@ -1398,8 +1343,6 @@ class Request_service
         }
         if ($cleanupFileId)
             (new File_service())->cleanup_retired(0, $cleanupFileId, ['deleted', 'rejected'], str_starts_with($r['type'], 'external_') ? 'external' : 'softcopy');
-        if ($cleanupTemplateFileId)
-            $fileService->cleanup_retired(0, $cleanupTemplateFileId, ['superseded'], 'softcopy');
         if ($discardedFinalId)
             $fileService->cleanup_retired(0, $discardedFinalId, ['deleted'], 'softcopy');
         return $lockedFiles;

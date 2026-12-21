@@ -78,7 +78,6 @@
     var decision = action.getAttribute("data-decision");
     var isDisposal = action.getAttribute("data-disposal") === "yes";
     var needsFinal = action.getAttribute("data-final-upload") === "yes";
-    var needsTemplateExpiry = action.getAttribute("data-template-expiry") === "yes";
     var needsPassword = action.getAttribute("data-password-confirm") === "yes";
     var skipRemarks = action.getAttribute("data-skip-remarks") === "yes";
     var needsRemark = action.getAttribute("data-remark-required") === "yes";
@@ -86,7 +85,6 @@
       needsRemark ||
       isDisposal ||
       needsFinal ||
-      needsTemplateExpiry ||
       needsPassword ||
       (!skipRemarks && ["returned", "rejected"].includes(decision));
     var title = action.getAttribute("data-title") || "Confirm Action";
@@ -126,19 +124,6 @@
         dl.hidden = !url;
         dl.setAttribute("href", url || "#");
       }
-    }
-    var templateExpiryBox = document.getElementById("actionTemplateExpiryFields");
-    var templateExpiry = document.getElementById("actionTemplateExpiry");
-    if (templateExpiryBox && templateExpiry) {
-      templateExpiryBox.hidden = !needsTemplateExpiry;
-      templateExpiry.disabled = !needsTemplateExpiry;
-      templateExpiry.required = needsTemplateExpiry;
-      templateExpiry.value = "";
-      var localValue = function (date) {
-        return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-      };
-      templateExpiry.min = localValue(new Date(Date.now() + 60000));
-      templateExpiry.max = localValue(new Date(Date.now() + 86400000));
     }
     form.enctype = needsFinal ? "multipart/form-data" : "";
     if (!needsFinal) form.removeAttribute("enctype");

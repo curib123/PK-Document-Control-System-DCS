@@ -420,14 +420,6 @@ class Files extends MY_Controller
     {
         $this->require_permission('requests', 'view');
         $this->require_permission('softcopy', Request_policy::REVISION_TEMPLATE_ACTION);
-        $release = $this->db->get_where('revision_template_releases', [
-            'request_id' => (int) $requestId,
-            'requester_id' => (int) $this->user['id']
-        ])->row_array();
-        if ($release) {
-            redirect('files/revision-template/release/' . (int) $release['id']);
-            return;
-        }
         $file = $this->File_model->revision_template((int) $requestId, (int) $this->user['id']);
         if (!$file) {
             show_404();
@@ -479,6 +471,7 @@ class Files extends MY_Controller
     private function require_revision_template_uploader(): void
     {
         $this->require_permission('requests', 'view');
+        $this->require_permission('softcopy', Request_policy::REVISION_TEMPLATE_ACTION);
         if (!$this->can_upload_revision_template())
             show_error('Only the Document Control Officer or an administrator can upload the approved revision template.', 403);
     }
@@ -503,9 +496,9 @@ class Files extends MY_Controller
             $storage = NULL;
             $this->db->trans_begin();
             try {
-                $expiresOn = (string) ($result['template_expires_on'] ?? '');
-                if (Request_policy::revision_template_expired($expiresOn))
-                    throw new DomainException('The requester download window expired before the template was uploaded. Approve a new template request with a fresh expiry.');
+                $expiresOn = Request_policy::validate_revision_template_expiry(
+                    (string) $this->input->post('template_expires_on')
+                );
                 $files = new File_service();
                 $fileId = $files->stage_revision_template(
                     (int) $request['softcopy_id'],
@@ -555,8 +548,7 @@ class Files extends MY_Controller
             'upload_url' => site_url('files/revision-template/upload/' . $requestId),
             'cancel_url' => site_url('documents/softcopy?layout=table'),
             'expiry_min' => date('Y-m-d\\TH:i', time() + 60),
-            'expiry_max' => date('Y-m-d\\TH:i', time() + 86400),
-            'modal_mode' => $this->input->get_request_header('X-PK-Table') === '1'
+            'expiry_max' => date('Y-m-d\\TH:i', time() + 86400)
         ]);
     }
 
@@ -580,8 +572,8 @@ class Files extends MY_Controller
             'softcopy_id' => $documentId,
             'type' => Request_policy::REVISION_TEMPLATE
         ])->order_by('id', 'DESC')->limit(1)->get()->row_array();
-        if ($templateRequest && in_array($templateRequest['status'], ['draft', 'returned'], TRUE)) {
-            show_error('Wait until the requester submits the template request before uploading its file.', 409);
+        if ($templateRequest && in_array($templateRequest['status'], ['draft', 'submitted', 'returned'], TRUE)) {
+            show_error('Wait for the requester\'s template request to be approved before uploading its file.', 409);
             return;
         }
         if ($templateRequest && $templateRequest['status'] === 'approved') {
@@ -609,11 +601,9 @@ class Files extends MY_Controller
             $storage = NULL;
             $this->db->trans_begin();
             try {
-                $templateResult = $templateRequest && $templateRequest['status'] === 'approved'
-                    ? (json_decode((string) $templateRequest['result'], TRUE) ?: []) : [];
-                $expiresAt = (string) ($templateResult['template_expires_on'] ?? date('Y-m-d H:i:s', time() + 86400));
-                if (Request_policy::revision_template_expired($expiresAt))
-                    throw new DomainException('The requester download window expired before the template was uploaded. Approve a new template request with a fresh expiry.');
+                $expiresAt = Request_policy::validate_revision_template_expiry(
+                    (string) $this->input->post('template_expires_on')
+                );
                 $files = new File_service();
                 $fileId = $files->stage_revision_template(
                     $documentId,
@@ -626,7 +616,7 @@ class Files extends MY_Controller
                     'document_id' => $documentId,
                     'revision_id' => (int) $document['current_revision_id'],
                     'requester_id' => (int) ($templateRequest['requested_by'] ?? $document['created_by']),
-                    'request_id' => $templateRequest && in_array($templateRequest['status'], ['submitted', 'approved'], TRUE)
+                    'request_id' => $templateRequest && $templateRequest['status'] === 'approved'
                         ? (int) $templateRequest['id'] : NULL,
                     'file_id' => $fileId,
                     'uploaded_by' => (int) $this->user['id'],
@@ -654,14 +644,14 @@ class Files extends MY_Controller
             'upload_url' => site_url('files/revision-template/upload-document/' . $documentId),
             'cancel_url' => site_url('documents/softcopy?layout=table'),
             'expiry_min' => date('Y-m-d\\TH:i', time() + 60),
-            'expiry_max' => date('Y-m-d\\TH:i', time() + 86400),
-            'modal_mode' => $this->input->get_request_header('X-PK-Table') === '1'
+            'expiry_max' => date('Y-m-d\\TH:i', time() + 86400)
         ]);
     }
 
     public function download_revision_template_release($releaseId)
     {
-        $this->authenticate();
+        $this->require_permission('requests', 'view');
+        $this->require_permission('softcopy', Request_policy::REVISION_TEMPLATE_ACTION);
         $release = $this->File_model->revision_template_release((int) $releaseId, (int) $this->user['id']);
         if (!$release) {
             show_404();

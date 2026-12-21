@@ -32,6 +32,7 @@ class Document_detail_model extends CI_Model
             ? $this->db->select('id')->get_where('roles', ['name' => 'Document Control Officer', 'active' => 1])->row_array()
             : NULL;
         $canUploadTemplates = $domain === 'softcopy' && $can('requests', 'view') &&
+            $can('softcopy', Request_policy::REVISION_TEMPLATE_ACTION) &&
             ($can('*', '*') || ($dcoRole && User_roles::matches($viewer, (int) $dcoRole['id'])));
         $documentRequestLink = "r.$requestColumn=d.id";
         if ($domain === 'hardcopy') {
@@ -102,27 +103,19 @@ class Document_detail_model extends CI_Model
                 if ($revisionId < 1 || $document['status'] !== 'active')
                     continue;
                 $release = $releasesByRevision[$revisionId] ?? NULL;
-                $pendingTemplateRequest = ($latestTemplateByDoc[$documentId]['status'] ?? '') === 'submitted';
-                if ($release && !$pendingTemplateRequest && (int) $release['requester_id'] === $userId && empty($release['downloaded_at']) &&
+                if ($release && (int) $release['requester_id'] === $userId && empty($release['downloaded_at']) &&
                     $release['expires_at'] > date('Y-m-d H:i:s'))
                     $templateDownloadByDoc[$documentId] = (int) $release['id'];
                 if (!$canUploadTemplates || $release)
                     continue;
                 $templateRequest = $latestTemplateByDoc[$documentId] ?? NULL;
-                if ($templateRequest && in_array($templateRequest['status'], ['draft', 'returned'], TRUE))
+                if ($templateRequest && in_array($templateRequest['status'], ['draft', 'submitted', 'returned'], TRUE))
                     continue;
-                if ($templateRequest && $templateRequest['status'] === 'submitted') {
-                    $templateUploadByDoc[$documentId] = [
-                        'url' => 'files/revision-template/upload-document/' . $documentId,
-                        'reference' => $templateRequest['reference']
-                    ];
-                    continue;
-                }
                 if ($templateRequest && $templateRequest['status'] === 'approved') {
                     $result = json_decode((string) ($templateRequest['result'] ?? ''), TRUE) ?: [];
                     if (empty($result['template_file_id'])) {
                         $templateUploadByDoc[$documentId] = [
-                            'url' => 'files/revision-template/upload/' . (int) $templateRequest['id'],
+                            'url' => site_url('files/revision-template/upload/' . (int) $templateRequest['id']),
                             'reference' => $templateRequest['reference']
                         ];
                         continue;
@@ -132,7 +125,7 @@ class Document_detail_model extends CI_Model
                         continue;
                 }
                 $templateUploadByDoc[$documentId] = [
-                    'url' => 'files/revision-template/upload-document/' . $documentId,
+                    'url' => site_url('files/revision-template/upload-document/' . $documentId),
                     'reference' => $templateRequest['reference'] ?? ''
                 ];
             }
@@ -399,7 +392,7 @@ class Document_detail_model extends CI_Model
                 'template_upload_url' => $templateUploadByDoc[$id]['url'] ?? '',
                 'template_upload_reference' => $templateUploadByDoc[$id]['reference'] ?? '',
                 'template_download_url' => isset($templateDownloadByDoc[$id])
-                    ? 'files/revision-template/release/' . $templateDownloadByDoc[$id] : '',
+                    ? site_url('files/revision-template/release/' . $templateDownloadByDoc[$id]) : '',
                 'header' => [
                     'title' => (string) ($document['title'] ?? ''),
                     'status' => !empty($document['is_borrowed']) ? 'Borrowed' : (string) ($document['status'] ?? '')

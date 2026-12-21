@@ -432,7 +432,6 @@ foreach ($rows as $row) {
             : 'fa-solid fa-arrow-rotate-left'),
         'show_text' => TRUE,
         'final_upload' => $needsFinalFile && $decision === 'approved',
-        'template_expiry' => $isTemplate && $decision === 'approved',
         'final_source_url' => $needsFinalFile && $decision === 'approved' && ($finalSourceId ?? 0)
           ? site_url('files/review/' . (int) $row['id'] . '?file_id=' . (int) $finalSourceId . '&download=1') : ''
       ];

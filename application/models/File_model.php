@@ -134,19 +134,15 @@ class File_model extends CI_Model
         return $this->db->select('f.*,r.id AS release_id,r.document_id,r.revision_id,r.expires_at,r.downloaded_at')
             ->from('revision_template_releases r')
             ->join('softcopy_documents d', 'd.id=r.document_id AND d.current_revision_id=r.revision_id')
-            ->join('softcopy_revisions rev', 'rev.id=r.revision_id')
             ->join('files f', 'f.id=r.file_id AND f.document_id=r.document_id')
-            ->join('requests q', 'q.id=r.request_id', 'left')
             ->where([
                 'r.id' => $releaseId,
                 'r.requester_id' => $requesterId,
                 'd.status' => 'active',
                 'f.domain' => 'softcopy',
+                'f.purpose' => 'revision_template',
                 'f.status' => 'approved'
-            ])->group_start()->where('f.purpose', 'revision_template')->or_group_start()
-                ->where('rev.file_id=f.id', NULL, FALSE)->where_in('f.extension', ['docx', 'xlsx', 'txt'])->group_end()->group_end()
-            ->group_start()->where('q.id IS NULL', NULL, FALSE)->or_where_in('q.status', ['approved', 'completed'])->group_end()
-            ->get()->row_array() ?: NULL;
+            ])->get()->row_array() ?: NULL;
     }
 
     public function claim_revision_template_release(int $releaseId, int $requesterId, string $downloadedAt): bool
@@ -154,14 +150,10 @@ class File_model extends CI_Model
         $this->db->query(
             "UPDATE revision_template_releases r
              JOIN softcopy_documents d ON d.id=r.document_id AND d.current_revision_id=r.revision_id
-             JOIN softcopy_revisions rev ON rev.id=r.revision_id
-             JOIN files f ON f.id=r.file_id AND f.status='approved'
-             LEFT JOIN requests q ON q.id=r.request_id
+             JOIN files f ON f.id=r.file_id AND f.status='approved' AND f.purpose='revision_template'
              SET r.downloaded_at=?
              WHERE r.id=? AND r.requester_id=? AND r.downloaded_at IS NULL AND r.expires_at>=?
-               AND d.status='active' AND (f.purpose='revision_template' OR
-                   (rev.file_id=f.id AND f.extension IN ('docx','xlsx','txt')))
-               AND (q.id IS NULL OR q.status IN ('approved','completed'))",
+               AND d.status='active'",
             [$downloadedAt, $releaseId, $requesterId, $downloadedAt]
         );
         return $this->db->affected_rows() === 1;
