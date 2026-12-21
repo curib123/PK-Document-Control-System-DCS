@@ -1,7 +1,5 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
-require_once APPPATH . 'services/request/request_policy.php';
-require_once APPPATH . 'services/security/user_roles.php';
 
 /** Bounded, page-batched related records; never load another document's history. */
 class Document_detail_model extends CI_Model
@@ -25,15 +23,6 @@ class Document_detail_model extends CI_Model
         $userId = (int) $viewer['id'];
         $roleId = (int) $viewer['role_id'];
         $requestColumn = $domain === 'softcopy' ? 'softcopy_id' : 'hardcopy_id';
-        $templateUploadByDoc = [];
-        $latestTemplateByDoc = [];
-        $templateDownloadByDoc = [];
-        $dcoRole = $domain === 'softcopy'
-            ? $this->db->select('id')->get_where('roles', ['name' => 'Document Control Officer', 'active' => 1])->row_array()
-            : NULL;
-        $canUploadTemplates = $domain === 'softcopy' && $can('requests', 'view') &&
-            $can('softcopy', Request_policy::REVISION_TEMPLATE_ACTION) &&
-            ($can('*', '*') || ($dcoRole && User_roles::matches($viewer, (int) $dcoRole['id'])));
         $documentRequestLink = "r.$requestColumn=d.id";
         if ($domain === 'hardcopy') {
             $documentRequestLink = "(
@@ -54,7 +43,7 @@ class Document_detail_model extends CI_Model
             '(own_step.assigned_user_id=' . $userId . " OR (JSON_UNQUOTE(JSON_EXTRACT(own_step.assignment,'$.type'))='role' AND " .
             "CAST(JSON_UNQUOTE(JSON_EXTRACT(own_step.assignment,'$.value')) AS UNSIGNED)=$roleId))))";
         $requests = $this->db->query("SELECT recent.* FROM (
-            SELECT r.id,d.id AS document_id,r.reference,r.type,r.status,r.result,r.created_at,
+            SELECT r.id,d.id AS document_id,r.reference,r.type,r.status,r.created_at,
                 JSON_UNQUOTE(JSON_EXTRACT(r.payload,'$.subject')) AS subject,
                 ROW_NUMBER() OVER (PARTITION BY d.id ORDER BY r.created_at DESC,r.id DESC) AS row_rank
             FROM requests r JOIN $table d ON $requestJoin
@@ -79,55 +68,9 @@ class Document_detail_model extends CI_Model
         foreach ($requests as $request) {
             $requestsByDoc[$request['document_id']][$request['reference']] =
                 ucwords(str_replace('_', ' ', $request['type'])) . ' · ' . ucfirst($request['status']) . ' · ' . ($request['subject'] ?? '');
-            $documentId = (int) $request['document_id'];
-            if ($request['type'] === Request_policy::REVISION_TEMPLATE && !isset($latestTemplateByDoc[$documentId]))
-                $latestTemplateByDoc[$documentId] = $request;
             foreach ($histories[$request['id']] ?? [] as $event) {
                 $event['request_reference'] = $request['reference'];
                 $approvalsByDoc[$request['document_id']][] = $event;
-            }
-        }
-        $currentRevisionIds = $domain === 'softcopy'
-            ? array_values(array_unique(array_filter(array_map('intval', array_column($rows, 'current_revision_id'))))) : [];
-        $releasesByRevision = [];
-        if ($currentRevisionIds && $this->db->table_exists('revision_template_releases')) {
-            foreach ($this->db->select('r.id,r.document_id,r.revision_id,r.requester_id,r.expires_at,r.downloaded_at,f.original_name')
-                ->from('revision_template_releases r')->join('files f', 'f.id=r.file_id AND f.status="approved"')
-                ->where_in('r.revision_id', $currentRevisionIds)->get()->result_array() as $release)
-                $releasesByRevision[(int) $release['revision_id']] = $release;
-        }
-        if ($domain === 'softcopy') {
-            foreach ($rows as $document) {
-                $documentId = (int) $document['id'];
-                $revisionId = (int) ($document['current_revision_id'] ?? 0);
-                if ($revisionId < 1 || $document['status'] !== 'active')
-                    continue;
-                $release = $releasesByRevision[$revisionId] ?? NULL;
-                if ($release && (int) $release['requester_id'] === $userId && empty($release['downloaded_at']) &&
-                    $release['expires_at'] > date('Y-m-d H:i:s'))
-                    $templateDownloadByDoc[$documentId] = (int) $release['id'];
-                if (!$canUploadTemplates || $release)
-                    continue;
-                $templateRequest = $latestTemplateByDoc[$documentId] ?? NULL;
-                if ($templateRequest && in_array($templateRequest['status'], ['draft', 'submitted', 'returned'], TRUE))
-                    continue;
-                if ($templateRequest && $templateRequest['status'] === 'approved') {
-                    $result = json_decode((string) ($templateRequest['result'] ?? ''), TRUE) ?: [];
-                    if (empty($result['template_file_id'])) {
-                        $templateUploadByDoc[$documentId] = [
-                            'url' => site_url('files/revision-template/upload/' . (int) $templateRequest['id']),
-                            'reference' => $templateRequest['reference']
-                        ];
-                        continue;
-                    }
-                    $previousTemplate = $this->db->get_where('files', ['id' => (int) $result['template_file_id']])->row_array();
-                    if ($previousTemplate && $previousTemplate['created_at'] >= ($document['current_revision_approved_at'] ?? ''))
-                        continue;
-                }
-                $templateUploadByDoc[$documentId] = [
-                    'url' => site_url('files/revision-template/upload-document/' . $documentId),
-                    'reference' => $templateRequest['reference'] ?? ''
-                ];
             }
         }
         $transfersByDoc = [];
@@ -230,16 +173,6 @@ class Document_detail_model extends CI_Model
         foreach ($rows as $document) {
             $id = (int) $document['id'];
             $sections = [
-                ...($domain === 'hardcopy' && !empty($document['is_borrowed']) ? [[
-                    'key' => 'borrow',
-                    'title' => 'Borrow Details',
-                    'description' => 'Current external custody and return schedule',
-                    'fields' => [
-                        'External Borrower' => $document['borrower_name'] ?? '',
-                        'Borrow Date' => $document['borrowed_on'] ?? '',
-                        'Expected Return Date' => $document['due_on'] ?? ''
-                    ]
-                ]] : []),
                 [
                     'key' => 'overview',
                     'title' => 'Overview',
@@ -264,6 +197,10 @@ class Document_detail_model extends CI_Model
                         'Location' => $document['location_name'] ?? '',
                         'Sequence' => $document['sequence_number'] ?? '',
                         'Current Holder' => $document['holder_name'] ?? '',
+                        'Document Status' => !empty($document['is_borrowed']) ? 'Borrowed' : ucfirst((string) $document['status']),
+                        'External Borrower' => $document['borrower_name'] ?? '',
+                        'Borrow Date' => $document['borrowed_on'] ?? '',
+                        'Expected Return Date' => $document['due_on'] ?? '',
                         'Days until disposal' => Retention_countdown::label(
                             $document['retention_enabled'] ?? 0,
                             $document['retention_end_date'] ?? NULL
@@ -389,10 +326,6 @@ class Document_detail_model extends CI_Model
             $output[$id] = [
                 'kind' => 'document',
                 'domain' => $domain,
-                'template_upload_url' => $templateUploadByDoc[$id]['url'] ?? '',
-                'template_upload_reference' => $templateUploadByDoc[$id]['reference'] ?? '',
-                'template_download_url' => isset($templateDownloadByDoc[$id])
-                    ? site_url('files/revision-template/release/' . $templateDownloadByDoc[$id]) : '',
                 'header' => [
                     'title' => (string) ($document['title'] ?? ''),
                     'status' => !empty($document['is_borrowed']) ? 'Borrowed' : (string) ($document['status'] ?? '')

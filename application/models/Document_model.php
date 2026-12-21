@@ -163,7 +163,7 @@ class Document_model extends CI_Model
         if ($domain === 'softcopy') {
             $this->db->join('categories c', 'c.id=d.category_id', 'left')
                 ->select('c.name AS category_name')->join('softcopy_revisions cr', 'cr.id=d.current_revision_id', 'left')
-                ->select('cr.revision_number,cr.new_revision_level,cr.new_effective_date,cr.page_number,cr.date_received,cr.date_released,cr.approved_at AS current_revision_approved_at');
+                ->select('cr.revision_number,cr.new_revision_level,cr.new_effective_date,cr.page_number,cr.date_received,cr.date_released');
         } else {
             $this->db->join('areas a', 'a.id=d.area_id', 'left')->select('a.name AS area_name')
                 ->join('specifics s', 's.id=d.specific_id', 'left')->select('s.name AS specific_name')

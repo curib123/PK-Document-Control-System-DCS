@@ -125,8 +125,7 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
 
 <?php
 $isWorkflowBuilder = ($content_view ?? '') === 'pages/workflow_builder/index';
-$isMasterData = str_starts_with((string) ($content_view ?? ''), 'pages/places/');
-$showRecordViewer = !$isWorkflowBuilder && !$isMasterData && !in_array($content_view ?? '', [
+$showRecordViewer = !$isWorkflowBuilder && !in_array($content_view ?? '', [
     'pages/administration/document_assignments',
     'pages/user/index'
 ], TRUE);
@@ -171,7 +170,15 @@ $showRecordViewer = !$isWorkflowBuilder && !$isMasterData && !in_array($content_
                             accept=".pdf,.docx,.xlsx,.txt,.png,.jpg,.jpeg" aria-describedby="actionFinalFileHelp">
                         <small class="form-text" id="actionFinalFileHelp">
                             <span data-final-document-copy>Upload your edited version of the locked file. It becomes the final controlled document and the proposed file is removed.</span>
+                            <span data-template-copy hidden>Word (.docx), Excel (.xlsx), or text (.txt), up to 15 MB. The requester can download it after approval.</span>
                         </small>
+                        <div class="mt-3" id="actionTemplateExpiryFields" hidden>
+                            <label for="actionTemplateExpiry" class="form-label">Download expiry (within 24 hours) <span class="text-danger">(required)</span></label>
+                            <input class="form-control" type="datetime-local" id="actionTemplateExpiry" name="template_expires_on"
+                                min="<?= date('Y-m-d\\TH:i', time() + 60) ?>" max="<?= date('Y-m-d\\TH:i', time() + 86400) ?>"
+                                aria-describedby="actionTemplateExpiryHelp" disabled>
+                            <small class="form-text" id="actionTemplateExpiryHelp">Set an expiry time within the next 24 hours. The requester can download the template once before it expires.</small>
+                        </div>
                     </div>
                     <div class="row g-3 mt-2" id="actionDisposalFields" hidden>
                         <?php $this->load->view('pages/request/disposal_fields', ['disposal_field_prefix' => 'directDisposal']); ?>
