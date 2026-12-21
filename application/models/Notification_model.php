@@ -10,7 +10,7 @@ require_once APPPATH . 'services/request/request_policy.php';
 class Notification_model extends CI_Model
 {
     private $tabs = [
-        'softcopy' => ['softcopy_create', 'softcopy_revise', 'softcopy_cancel', Request_policy::REVISION_TEMPLATE],
+        'softcopy' => ['softcopy_create', 'softcopy_revise', Request_policy::REVISION_TEMPLATE],
         'external' => ['external_create', 'external_revise'],
         'scanned' => ['scanned_create', 'scanned_update', 'scanned_delete', 'scanned_category_create'],
         'hardcopy' => ['hardcopy_create', 'hardcopy_update'],

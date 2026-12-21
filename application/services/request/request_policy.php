@@ -8,7 +8,6 @@ final class Request_policy
     public const ACTION_LABELS = [
         'softcopy_create' => 'Create Softcopy Document',
         'softcopy_revise' => 'Revise Softcopy Document',
-        'softcopy_cancel' => 'Cancel Softcopy Document',
         self::REVISION_TEMPLATE => self::REVISION_TEMPLATE_LABEL,
         'external_create' => 'Create External Document',
         'external_revise' => 'Revise External Document',
@@ -39,7 +38,6 @@ final class Request_policy
         $modules = [
             'softcopy_create' => 'softcopy',
             'softcopy_revise' => 'softcopy',
-            'softcopy_cancel' => 'softcopy',
             self::REVISION_TEMPLATE => 'softcopy',
             'scanned_create' => 'scanned_documents',
             'scanned_update' => 'scanned_documents',

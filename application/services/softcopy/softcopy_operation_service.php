@@ -17,8 +17,8 @@ class Softcopy_operation_service
 
     public function validate_type($type)
     {
-        if (!in_array($type, ['softcopy_create', 'softcopy_revise', 'softcopy_cancel'], TRUE)) {
-            throw new DomainException('Choose Create, Revise or Cancel Softcopy.');
+        if (!in_array($type, ['softcopy_create', 'softcopy_revise'], TRUE)) {
+            throw new DomainException('Choose Create or Revise Softcopy.');
         }
     }
 
@@ -355,23 +355,7 @@ class Softcopy_operation_service
             return ['document_id' => (int) $softcopyId, 'revision_id' => $revisionId, 'file_id' => $revisionFileId];
         }
 
-        if ($type === 'softcopy_cancel')
-            $this->assert_document_unlocked((int) $softcopyId);
-        $db->where('id', $softcopyId)->update('softcopy_documents', [
-            'previous_status' => $doc['status'],
-            'status' => 'cancelled'
-        ]);
-        require_once APPPATH . 'services/files/file_service.php';
-        (new File_service())->retire_document((int) $softcopyId);
-        $this->audit(
-            $softcopyId,
-            $doc['status'],
-            'cancelled',
-            $requestId === NULL ? 'direct_cancel' : 'cancelled',
-            $actorId,
-            $reason
-        );
-        return ['document_id' => (int) $softcopyId];
+        throw new DomainException('Unsupported softcopy operation.');
     }
 
     /** Optional Signatories References entered with the create/revise action. */

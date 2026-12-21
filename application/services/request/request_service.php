@@ -174,9 +174,6 @@ class Request_service
     {
         $allowed = $this->ci->Request_model->types($tab);
         $type = trim((string) ($post['type'] ?? $allowed[0]));
-        if ($tab === 'softcopy' && $type === 'softcopy_cancel') {
-            throw new DomainException('Softcopy cancellation requests are no longer available.');
-        }
         if (!in_array($type, $allowed, TRUE))
             throw new DomainException(
                 'This request type is not valid for the selected tab. Please select the correct tab and try again.'
@@ -343,7 +340,7 @@ class Request_service
                 throw new DomainException('The selected document is unavailable or you don’t have permission to access it.');
         }
         if (
-            in_array($type, ['softcopy_revise', 'softcopy_cancel'], TRUE) &&
+            $type === 'softcopy_revise' &&
             !$softcopyId
         )
             throw new DomainException('Select a softcopy document.');
@@ -898,17 +895,6 @@ class Request_service
                 $hard
             );
         }
-        if ($type === 'softcopy_cancel') {
-            require_once APPPATH . 'services/softcopy/softcopy_operation_service.php';
-            return (new Softcopy_operation_service())->apply(
-                $type,
-                $payload,
-                $soft,
-                $actor,
-                $owner,
-                $id
-            );
-        }
         if ($type === 'assignment' || $type === 'access') {
             require_once APPPATH . 'services/documents/document_access_service.php';
             return (new Document_access_service())->apply(
@@ -1281,7 +1267,7 @@ class Request_service
                             $result
                         );
                     }
-                    if (in_array($r['type'], ['softcopy_revise', 'softcopy_cancel'], TRUE))
+                    if ($r['type'] === 'softcopy_revise')
                         $cleanupDocumentId = (int) $r['softcopy_id'];
                     $status = $r['type'] === 'transfer' || $template ? 'approved' : 'completed';
                     $this->ci->db->where('id', $id)->update('requests', [
