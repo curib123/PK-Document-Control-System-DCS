@@ -6,11 +6,11 @@ $palette = $appearance['color_theme'] === 'default'
 $csrfName = $this->security->get_csrf_token_name();
 $csrfValue = $this->security->get_csrf_hash();
 ?>
-<section class="theme-builder workspace-card" aria-labelledby="themeBuilderTitle">
+<section class="theme-builder<?= !empty($embedded) ? ' theme-builder-embedded' : ' workspace-card' ?>" aria-labelledby="themeBuilderTitle">
     <header class="theme-builder-header">
         <div>
-            <span class="theme-builder-kicker">System appearance</span>
-            <h1 id="themeBuilderTitle">Theme Builder</h1>
+            <?php if (empty($embedded)): ?><span class="theme-builder-kicker">System appearance</span><?php endif; ?>
+            <h1 id="themeBuilderTitle"<?= !empty($embedded) ? ' class="visually-hidden"' : '' ?>>Theme Builder</h1>
             <p>Choose a brand color for buttons, links, highlights, and document headers throughout the system.</p>
         </div>
         <?php if ($appearance['color_theme'] === 'custom'): ?>

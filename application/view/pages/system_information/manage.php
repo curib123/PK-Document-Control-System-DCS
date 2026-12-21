@@ -68,9 +68,34 @@ $csrfValue = $this->security->get_csrf_hash();
             </ul>
         <?php endif; ?>
     <?php endforeach; ?>
+    <article class="info-row">
+        <span class="info-icon"><i class="fa-solid fa-palette" aria-hidden="true"></i></span>
+        <div class="info-description">
+            <h2>Appearance &amp; Theme</h2>
+            <p><?= $appearance['color_theme'] === 'custom' ? 'Custom color theme' : 'Default Ruby Luxe color theme' ?>
+                &middot; <?= html_escape($appearance['brand_color']) ?></p>
+        </div>
+        <div class="info-controls">
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#themeBuilderModal">
+                <i class="fa-solid fa-palette me-1" aria-hidden="true"></i> Customize theme
+            </button>
+        </div>
+    </article>
 </section>
 
-<?php $this->load->view('pages/appearance/index', ['appearance'=>$appearance]); ?>
+<div class="modal fade" id="themeBuilderModal" tabindex="-1" aria-labelledby="themeBuilderModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-6" id="themeBuilderModalTitle">Customize color theme</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <?php $this->load->view('pages/appearance/index', ['appearance'=>$appearance, 'embedded'=>TRUE]); ?>
+            </div>
+        </div>
+    </div>
+</div>
 
 <?php foreach ($labels as $key=>$label):
     $pdf = !isset($fields[$key]);

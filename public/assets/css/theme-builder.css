@@ -4,6 +4,15 @@
   padding: clamp(20px, 3vw, 34px);
 }
 
+.theme-builder-embedded {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .theme-builder-header,
 .theme-preview-heading {
   display: flex;
