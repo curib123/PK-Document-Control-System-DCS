@@ -168,8 +168,8 @@
 .fallback-backdrop.show {
   background: var(--ui-ink-950);
   opacity: 0.45;
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 .modal-dialog .modal-content {
   border: 1px solid var(--ui-line) !important;
