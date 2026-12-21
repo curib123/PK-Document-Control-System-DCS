@@ -303,12 +303,6 @@ $dt_folder_domain = $cfg['domain'];
                                     details are not touched, and the previous list is kept in the audit history.</small>
                             </div>
                             <?php $this->load->view('pages/request/signatory_fields'); ?>
-                            <div class="col-12">
-                                <label class="form-label" for="signatoryRemarks">Reason
-                                    <span class="optional-label">(optional)</span></label>
-                                <textarea class="form-control" id="signatoryRemarks" name="remarks" rows="2"
-                                    maxlength="255" autocomplete="off"></textarea>
-                            </div>
                         </div>
                     </div>
                     <input type="hidden" name="return_query" value="">
