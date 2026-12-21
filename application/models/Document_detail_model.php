@@ -173,6 +173,16 @@ class Document_detail_model extends CI_Model
         foreach ($rows as $document) {
             $id = (int) $document['id'];
             $sections = [
+                ...($domain === 'hardcopy' && !empty($document['is_borrowed']) ? [[
+                    'key' => 'borrow',
+                    'title' => 'Borrow Details',
+                    'description' => 'Current external custody and return schedule',
+                    'fields' => [
+                        'External Borrower' => $document['borrower_name'] ?? '',
+                        'Borrow Date' => $document['borrowed_on'] ?? '',
+                        'Expected Return Date' => $document['due_on'] ?? ''
+                    ]
+                ]] : []),
                 [
                     'key' => 'overview',
                     'title' => 'Overview',
@@ -197,10 +207,6 @@ class Document_detail_model extends CI_Model
                         'Location' => $document['location_name'] ?? '',
                         'Sequence' => $document['sequence_number'] ?? '',
                         'Current Holder' => $document['holder_name'] ?? '',
-                        'Document Status' => !empty($document['is_borrowed']) ? 'Borrowed' : ucfirst((string) $document['status']),
-                        'External Borrower' => $document['borrower_name'] ?? '',
-                        'Borrow Date' => $document['borrowed_on'] ?? '',
-                        'Expected Return Date' => $document['due_on'] ?? '',
                         'Days until disposal' => Retention_countdown::label(
                             $document['retention_enabled'] ?? 0,
                             $document['retention_end_date'] ?? NULL
