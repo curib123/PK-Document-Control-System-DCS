@@ -65,22 +65,29 @@ a {
 
 .brand {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 11px;
+  justify-content: center;
+  gap: 9px;
   color: var(--ui-white);
-  min-height: 64px;
-  padding: 10px 14px;
+  min-height: 0;
+  padding: 18px 14px 16px;
   border-bottom: 1px solid color-mix(in srgb, var(--ui-white) 8%, transparent);
 }
 
 .brand img {
-  width: 58px;
-  height: 34px;
+  width: 68px;
+  height: 68px;
   flex: none;
-  padding: 3px 4px;
-  border-radius: var(--ui-control-radius);
+  padding: 7px;
+  border-radius: 50%;
   object-fit: contain;
   background: var(--ui-white);
+}
+
+.brand > span {
+  width: 100%;
+  text-align: center;
 }
 
 .brand strong {
