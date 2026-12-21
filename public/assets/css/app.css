@@ -2021,6 +2021,11 @@ a {
   font-weight: 700;
 }
 
+.searchable-option.is-selected-document {
+  color: var(--bs-danger, #dc3545);
+  background: color-mix(in srgb, var(--bs-danger, #dc3545) 9%, transparent);
+}
+
 .searchable-message {
   margin: 0;
   padding: 10px 12px;

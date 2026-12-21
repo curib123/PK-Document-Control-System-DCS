@@ -1956,6 +1956,8 @@
               "aria-selected",
               String(select.multiple ? option.selected : select.value === option.value),
             );
+            if (select.multiple && option.selected)
+              row.classList.add("is-selected-document");
             row.textContent = (select.multiple && option.selected ? "✓ " : "") + option.textContent.trim();
             row.addEventListener("pointerdown", function (event) {
               event.preventDefault();
