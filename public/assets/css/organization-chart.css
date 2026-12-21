@@ -131,7 +131,7 @@
 .org-tile {
   position: relative;
   width: 244px;
-  height: 116px;
+  height: 174px;
   z-index: 1;
   border-radius: 14px;
   background: var(--surface);
@@ -144,11 +144,12 @@
 .org-profile {
   width: 100%;
   height: 100%;
-  padding: 10px 12px 14px;
+  padding: 12px 12px 20px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  text-align: left;
+  gap: 6px;
+  text-align: center;
   border: 0;
   border-radius: inherit;
   color: inherit;
@@ -159,8 +160,8 @@
   display: inline-grid;
   place-items: center;
   position: relative;
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   overflow: hidden;
   flex: none;
@@ -170,7 +171,7 @@
   font-weight: 600;
 }
 .org-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.org-identity { min-width: 0; }
+.org-identity { width: 100%; min-width: 0; }
 .org-identity strong {
   font-size: 14px;
   line-height: 1.35;
@@ -180,15 +181,17 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
+  text-align: center;
 }
 .org-job, .org-dept { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.org-job { margin: 3px 0 7px; color: var(--ui-ink-700); font-size: 12px; }
+.org-job { margin: 2px 0 5px; color: var(--ui-ink-700); font-size: 12px; }
 .org-dept {
   font-size: 11px;
   font-weight: 500;
   padding: 3px 8px;
   max-width: 100%;
   width: fit-content;
+  margin-inline: auto;
   border-radius: 6px;
   color: var(--ui-blue-700);
   background: var(--ui-blue-100);
@@ -252,7 +255,7 @@ body:has(.org-chart.is-full) { overflow: hidden; }
   color: var(--ui-ink-400);
   cursor: grab;
 }
-.org-profile:has(.org-grip) { padding-right: 22px; }
+.org-profile:has(.org-grip) { padding-right: 12px; }
 .org-profile:hover .org-grip { color: var(--ui-brand-700); }
 .org-stage.is-dragging, .org-stage.is-dragging * { cursor: grabbing; }
 .org-tile.is-moving { opacity: .5; border-style: dashed; }
@@ -343,9 +346,9 @@ body:has(.org-dialog[open]) { overflow: hidden; }
   .org-tools, .org-search { max-width: none; width: 100%; }
   .org-tools button { min-width: 28px; }
   .org-stage { height: clamp(360px, 54dvh, 580px); }
-  .org-tile { width: 206px; }
-  .org-profile { padding-inline: 9px; gap: 8px; }
-  .org-profile .org-avatar { width: 39px; height: 39px; font-size: 14px; }
+  .org-tile { width: 206px; height: 170px; }
+  .org-profile { padding-inline: 9px; gap: 6px; }
+  .org-profile .org-avatar { width: 50px; height: 50px; font-size: 15px; }
   .org-form-fields { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .org-dialog { padding: 16px; }
   .org-dialog-actions { gap: 6px; }
