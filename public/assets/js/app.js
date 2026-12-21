@@ -1820,6 +1820,30 @@
 
   // Accessible progressive enhancement for all data-searchable dropdowns.
   // The original select stays form-associated and remains the source of truth.
+  function updateBorrowReturnSchedule() {
+    var schedule = document.getElementById("borrowReturnSchedule");
+    var dateField = document.getElementById("borrowReturnDateField");
+    var durationField = document.getElementById("borrowReturnDurationField");
+    var dueDate = document.getElementById("borrowDueOn");
+    var duration = document.getElementById("borrowDuration");
+    if (!schedule || !dateField || !durationField || !dueDate || !duration) return;
+    dateField.hidden = schedule.value !== "date";
+    durationField.hidden = schedule.value !== "duration";
+    if (schedule.value !== "date") dueDate.value = "";
+    if (schedule.value !== "duration") duration.value = "";
+  }
+  document.getElementById("borrowReturnSchedule")?.addEventListener(
+    "change",
+    updateBorrowReturnSchedule,
+  );
+  document.getElementById("borrowReturnSchedule")?.form?.addEventListener(
+    "reset",
+    function () {
+      setTimeout(updateBorrowReturnSchedule, 0);
+    },
+  );
+  updateBorrowReturnSchedule();
+
   var searchableSelects = [];
 
   function syncSearchableControls(root) {

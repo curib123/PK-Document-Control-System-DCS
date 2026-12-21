@@ -31,13 +31,21 @@
     value="<?= date('Y-m-d') ?>">
 </div>
 <div class="col-md-6">
-  <label class="form-label" for="borrowDueOn">Expected Return Date <span class="optional-label">(optional)</span></label>
+  <label class="form-label" for="borrowReturnSchedule">Return Schedule <span class="optional-label">(optional)</span></label>
+  <select class="form-select" id="borrowReturnSchedule" name="return_schedule" autocomplete="off">
+    <option value="none">No expected return date</option>
+    <option value="date">Set an expected return date</option>
+    <option value="duration">Set a duration in days</option>
+  </select>
+</div>
+<div class="col-md-6" id="borrowReturnDateField" hidden>
+  <label class="form-label" for="borrowDueOn">Expected Return Date</label>
   <input class="form-control" type="date" id="borrowDueOn" name="due_on">
 </div>
-<div class="col-md-6">
-  <label class="form-label" for="borrowDuration">Duration in Days <span class="optional-label">(optional)</span></label>
+<div class="col-md-6" id="borrowReturnDurationField" hidden>
+  <label class="form-label" for="borrowDuration">Duration in Days</label>
   <input class="form-control" type="number" id="borrowDuration" name="duration_days" min="1" max="36500"
-    inputmode="numeric" placeholder="Optional if return date is unknown">
+    inputmode="numeric" placeholder="Enter the number of days">
 </div>
 <div class="col-12">
   <label class="form-label" for="borrowHardcopies">Hardcopy Documents</label>
