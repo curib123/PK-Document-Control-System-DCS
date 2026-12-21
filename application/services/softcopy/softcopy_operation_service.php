@@ -345,9 +345,10 @@ class Softcopy_operation_service
             if ($final)
                 $this->approve_final($final, $actorId, (int) $softcopyId);
             // Preserve historical rows/revision links, but only this approved
-            // replacement remains controlled. Physical cleanup runs after commit.
+            // replacement remains controlled. Editable templates from the
+            // previous revision are retired too; physical cleanup runs after commit.
             $db->where('domain', 'softcopy')->where('document_id', (int) $softcopyId)
-                ->where('status', 'approved')->where('id !=', $revisionFileId)->where('purpose !=', 'revision_template')
+                ->where('status', 'approved')->where('id !=', $revisionFileId)
                 ->set('version', 'version + 1', FALSE)->update('files', ['status' => 'superseded']);
             if ($requestId === NULL) {
                 $this->audit($softcopyId, 'active', 'active', 'direct_revise', $actorId, $reason);
