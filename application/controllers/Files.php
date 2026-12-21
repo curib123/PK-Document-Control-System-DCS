@@ -420,6 +420,14 @@ class Files extends MY_Controller
     {
         $this->require_permission('requests', 'view');
         $this->require_permission('softcopy', Request_policy::REVISION_TEMPLATE_ACTION);
+        $release = $this->db->get_where('revision_template_releases', [
+            'request_id' => (int) $requestId,
+            'requester_id' => (int) $this->user['id']
+        ])->row_array();
+        if ($release) {
+            redirect('files/revision-template/release/' . (int) $release['id']);
+            return;
+        }
         $file = $this->File_model->revision_template((int) $requestId, (int) $this->user['id']);
         if (!$file) {
             show_404();
@@ -572,8 +580,8 @@ class Files extends MY_Controller
             'softcopy_id' => $documentId,
             'type' => Request_policy::REVISION_TEMPLATE
         ])->order_by('id', 'DESC')->limit(1)->get()->row_array();
-        if ($templateRequest && in_array($templateRequest['status'], ['draft', 'submitted', 'returned'], TRUE)) {
-            show_error('Wait for the requester\'s template request to be approved before uploading its file.', 409);
+        if ($templateRequest && in_array($templateRequest['status'], ['draft', 'returned'], TRUE)) {
+            show_error('Wait until the requester submits the template request before uploading its file.', 409);
             return;
         }
         if ($templateRequest && $templateRequest['status'] === 'approved') {
@@ -618,7 +626,7 @@ class Files extends MY_Controller
                     'document_id' => $documentId,
                     'revision_id' => (int) $document['current_revision_id'],
                     'requester_id' => (int) ($templateRequest['requested_by'] ?? $document['created_by']),
-                    'request_id' => $templateRequest && $templateRequest['status'] === 'approved'
+                    'request_id' => $templateRequest && in_array($templateRequest['status'], ['submitted', 'approved'], TRUE)
                         ? (int) $templateRequest['id'] : NULL,
                     'file_id' => $fileId,
                     'uploaded_by' => (int) $this->user['id'],

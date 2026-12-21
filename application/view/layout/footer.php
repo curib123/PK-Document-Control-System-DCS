@@ -177,6 +177,7 @@ $showRecordViewer = !$isWorkflowBuilder && !$isMasterData && !in_array($content_
                         <label for="actionTemplateExpiry" class="form-label">Requester download expiry <span class="text-danger">(required)</span></label>
                         <input class="form-control" type="datetime-local" id="actionTemplateExpiry" name="template_expires_on" disabled>
                         <div class="form-text">Choose a Philippine time within the next 24 hours. The requester can download the template once before this time.</div>
+                        <div class="form-text">A current editable template must be uploaded for this softcopy, or its current approved file must already be editable, before you approve.</div>
                     </div>
                     <div class="row g-3 mt-2" id="actionDisposalFields" hidden>
                         <?php $this->load->view('pages/request/disposal_fields', ['disposal_field_prefix' => 'directDisposal']); ?>

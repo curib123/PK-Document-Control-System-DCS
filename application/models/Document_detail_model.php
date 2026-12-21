@@ -102,14 +102,22 @@ class Document_detail_model extends CI_Model
                 if ($revisionId < 1 || $document['status'] !== 'active')
                     continue;
                 $release = $releasesByRevision[$revisionId] ?? NULL;
-                if ($release && (int) $release['requester_id'] === $userId && empty($release['downloaded_at']) &&
+                $pendingTemplateRequest = ($latestTemplateByDoc[$documentId]['status'] ?? '') === 'submitted';
+                if ($release && !$pendingTemplateRequest && (int) $release['requester_id'] === $userId && empty($release['downloaded_at']) &&
                     $release['expires_at'] > date('Y-m-d H:i:s'))
                     $templateDownloadByDoc[$documentId] = (int) $release['id'];
                 if (!$canUploadTemplates || $release)
                     continue;
                 $templateRequest = $latestTemplateByDoc[$documentId] ?? NULL;
-                if ($templateRequest && in_array($templateRequest['status'], ['draft', 'submitted', 'returned'], TRUE))
+                if ($templateRequest && in_array($templateRequest['status'], ['draft', 'returned'], TRUE))
                     continue;
+                if ($templateRequest && $templateRequest['status'] === 'submitted') {
+                    $templateUploadByDoc[$documentId] = [
+                        'url' => 'files/revision-template/upload-document/' . $documentId,
+                        'reference' => $templateRequest['reference']
+                    ];
+                    continue;
+                }
                 if ($templateRequest && $templateRequest['status'] === 'approved') {
                     $result = json_decode((string) ($templateRequest['result'] ?? ''), TRUE) ?: [];
                     if (empty($result['template_file_id'])) {
