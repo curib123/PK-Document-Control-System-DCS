@@ -13,7 +13,13 @@ final class System_information_service
         'login' => [
             'system_name' => ['System name', 160, 'text'],
             'system_subtitle' => ['System subtitle', 200, 'text'],
-            'system_description' => ['System description', 1200, 'textarea']
+            'system_description' => ['System description', 1200, 'textarea'],
+            'feature_documents_title' => ['Documents feature title', 100, 'text'],
+            'feature_documents_description' => ['Documents feature description', 300, 'textarea'],
+            'feature_requests_title' => ['Requests feature title', 100, 'text'],
+            'feature_requests_description' => ['Requests feature description', 300, 'textarea'],
+            'feature_activity_title' => ['Activity feature title', 100, 'text'],
+            'feature_activity_description' => ['Activity feature description', 300, 'textarea']
         ],
         'contact' => [
             'contact_name' => ['Contact person or office', 150, 'text'],
@@ -32,7 +38,13 @@ final class System_information_service
     private const LOGIN_DEFAULTS = [
         'system_name' => 'PK Document Control',
         'system_subtitle' => 'PK Document Control System',
-        'system_description' => 'Find records, track requests and review documents.'
+        'system_description' => 'Find records, track requests and review documents.',
+        'feature_documents_title' => 'Documents together',
+        'feature_documents_description' => 'Browse scanned, softcopy, hardcopy and external records in one workspace.',
+        'feature_requests_title' => 'Requests with clear status',
+        'feature_requests_description' => 'Submit changes and follow each request through review.',
+        'feature_activity_title' => 'Activity you can trace',
+        'feature_activity_description' => 'Review document changes and important actions in the activity history.'
     ];
     private $db;
     private File_service $files;

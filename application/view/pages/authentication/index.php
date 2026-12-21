@@ -2,7 +2,13 @@
 $branding = $branding + [
     'system_name'=>'PK Document Control',
     'system_subtitle'=>'PK Document Control System',
-    'system_description'=>'Find records, track requests and review documents.'
+    'system_description'=>'Find records, track requests and review documents.',
+    'feature_documents_title'=>'Documents together',
+    'feature_documents_description'=>'Browse scanned, softcopy, hardcopy and external records in one workspace.',
+    'feature_requests_title'=>'Requests with clear status',
+    'feature_requests_description'=>'Submit changes and follow each request through review.',
+    'feature_activity_title'=>'Activity you can trace',
+    'feature_activity_description'=>'Review document changes and important actions in the activity history.'
 ];
 $logoUrl = !empty($branding['logo_image'])
     ? base_url('assets/images/system-branding/' . html_escape($branding['logo_image']))
@@ -49,18 +55,16 @@ $backgroundUrl = !empty($branding['background_image'])
                 <h1 id="loginWelcomeHeading" class="login-welcome"><?= html_escape($branding['system_name']) ?></h1>
                 <p><?= nl2br(html_escape($branding['system_description'])) ?></p>
                 <ul class="login-highlights" aria-label="What you can do">
-                    <li class="login-highlight">
-                        <span class="login-highlight-icon"><i class="fa-solid fa-folder-tree" aria-hidden="true"></i></span>
-                        <span><strong>Documents together</strong><small>Browse scanned, softcopy, hardcopy and external records in one workspace.</small></span>
-                    </li>
-                    <li class="login-highlight">
-                        <span class="login-highlight-icon"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></span>
-                        <span><strong>Requests with clear status</strong><small>Submit changes and follow each request through review.</small></span>
-                    </li>
-                    <li class="login-highlight">
-                        <span class="login-highlight-icon"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></span>
-                        <span><strong>Activity you can trace</strong><small>Review document changes and important actions in the activity history.</small></span>
-                    </li>
+                    <?php foreach ([
+                        ['fa-folder-tree', 'feature_documents_title', 'feature_documents_description'],
+                        ['fa-diagram-project', 'feature_requests_title', 'feature_requests_description'],
+                        ['fa-clock-rotate-left', 'feature_activity_title', 'feature_activity_description']
+                    ] as [$icon, $heading, $description]): ?>
+                        <li class="login-highlight">
+                            <span class="login-highlight-icon"><i class="fa-solid <?= $icon ?>" aria-hidden="true"></i></span>
+                            <span><strong><?= html_escape($branding[$heading]) ?></strong><small><?= nl2br(html_escape($branding[$description])) ?></small></span>
+                        </li>
+                    <?php endforeach; ?>
                 </ul>
             </div>
         </section>
