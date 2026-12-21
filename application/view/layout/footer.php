@@ -125,10 +125,11 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
 
 <?php
 $isWorkflowBuilder = ($content_view ?? '') === 'pages/workflow_builder/index';
+$isMasterData = str_starts_with((string) ($content_view ?? ''), 'pages/places/');
 $showRecordViewer = !$isWorkflowBuilder && !in_array($content_view ?? '', [
     'pages/administration/document_assignments',
     'pages/user/index'
-], TRUE);
+], TRUE) && !$isMasterData;
 ?>
 <?php if (!$isWorkflowBuilder): ?>
 <div class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" id="actionModal" tabindex="-1"

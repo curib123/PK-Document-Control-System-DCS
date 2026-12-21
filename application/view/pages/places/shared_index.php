@@ -64,9 +64,7 @@ foreach ($rows as $row) {
         $record['specific_ids'] = array_values(array_filter(array_map('intval', explode(',', (string) ($row['specific_ids'] ?? '')))));
     }
     if ($cfg['slug'] === 'scanned-categories') $record['user_ids'] = $row['user_ids'];
-    // Area, Specific and Asset are simple reference records: use Edit, not View Details.
-    $buttons = in_array($cfg['slug'], ['area', 'specific', 'asset'], TRUE)
-        ? [] : [['type' => 'view']];
+    $buttons = [];
     if ($can('edit') || ($cfg['slug'] === 'scanned-categories' && $can('allocate')))
         $buttons[] = ['type' => 'edit', 'title' => $cfg['slug'] === 'scanned-categories' ? 'Edit Category and Allocations' : 'Edit ' . $itemLabel,
             'label' => $cfg['slug'] === 'scanned-categories' ? 'Edit / Allocate' : 'Edit'];
