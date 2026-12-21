@@ -468,14 +468,17 @@ class Files extends MY_Controller
         return $role && User_roles::matches($this->user, (int) $role['id']);
     }
 
-    public function upload_revision_template($requestId)
+    private function require_revision_template_uploader(): void
     {
         $this->require_permission('requests', 'view');
         $this->require_permission('softcopy', Request_policy::REVISION_TEMPLATE_ACTION);
-        if (!$this->can_upload_revision_template()) {
+        if (!$this->can_upload_revision_template())
             show_error('Only the Document Control Officer or an administrator can upload the approved revision template.', 403);
-            return;
-        }
+    }
+
+    public function upload_revision_template($requestId)
+    {
+        $this->require_revision_template_uploader();
         $requestId = (int) $requestId;
         $request = $this->revision_template_upload_request($requestId);
         if (!$request || $request['document_status'] !== 'active') {
@@ -542,8 +545,135 @@ class Files extends MY_Controller
 
         $this->render('Upload Editable Revision Template', 'pages/documents/revision_template_upload', [
             'request' => $request,
+            'upload_url' => site_url('files/revision-template/upload/' . $requestId),
+            'cancel_url' => site_url('documents/softcopy?layout=table'),
             'expiry_min' => date('Y-m-d\\TH:i', time() + 60),
             'expiry_max' => date('Y-m-d\\TH:i', time() + 86400)
+        ]);
+    }
+
+    public function upload_revision_template_document($documentId)
+    {
+        $this->require_revision_template_uploader();
+        $documentId = (int) $documentId;
+        $document = $this->db->query(
+            "SELECT d.id,d.title,d.created_by,d.status,d.current_revision_id,r.approved_at,r.file_id
+             FROM softcopy_documents d
+             JOIN softcopy_revisions r ON r.id=d.current_revision_id AND r.document_id=d.id
+             JOIN files f ON f.id=r.file_id AND f.status='approved' AND f.domain='softcopy'
+             WHERE d.id=? LIMIT 1",
+            [$documentId]
+        )->row_array();
+        if (!$document || $document['status'] !== 'active') {
+            show_404();
+            return;
+        }
+        $templateRequest = $this->db->from('requests')->where([
+            'softcopy_id' => $documentId,
+            'type' => Request_policy::REVISION_TEMPLATE
+        ])->order_by('id', 'DESC')->limit(1)->get()->row_array();
+        if ($templateRequest && in_array($templateRequest['status'], ['draft', 'submitted', 'returned'], TRUE)) {
+            show_error('Wait for the requester\'s template request to be approved before uploading its file.', 409);
+            return;
+        }
+        if ($templateRequest && $templateRequest['status'] === 'approved') {
+            $templateResult = json_decode((string) $templateRequest['result'], TRUE) ?: [];
+            if (empty($templateResult['template_file_id'])) {
+                redirect('files/revision-template/upload/' . (int) $templateRequest['id']);
+                return;
+            }
+            $oldFile = $this->db->get_where('files', ['id' => (int) $templateResult['template_file_id']])->row_array();
+            if ($oldFile && $oldFile['created_at'] >= $document['approved_at']) {
+                show_error('An editable template is already available for this approved revision.', 409);
+                return;
+            }
+        }
+        if ($this->db->get_where('revision_template_releases', [
+            'revision_id' => (int) $document['current_revision_id']
+        ])->row_array()) {
+            show_error('An editable template has already been uploaded for this approved revision.', 409);
+            return;
+        }
+
+        $reference = $templateRequest['reference'] ?? ('DOC-' . $documentId);
+        if ($this->input->method(TRUE) === 'POST') {
+            $this->confirmed();
+            $storage = NULL;
+            $this->db->trans_begin();
+            try {
+                $expiresAt = Request_policy::validate_revision_template_expiry(
+                    (string) $this->input->post('template_expires_on')
+                );
+                $files = new File_service();
+                $fileId = $files->stage_revision_template(
+                    $documentId,
+                    (int) $this->user['id'],
+                    $_FILES['template_file'] ?? NULL,
+                    date('Y-m-d H:i:s')
+                );
+                $storage = $files->last_storage;
+                $this->db->insert('revision_template_releases', [
+                    'document_id' => $documentId,
+                    'revision_id' => (int) $document['current_revision_id'],
+                    'requester_id' => (int) ($templateRequest['requested_by'] ?? $document['created_by']),
+                    'request_id' => $templateRequest && $templateRequest['status'] === 'approved'
+                        ? (int) $templateRequest['id'] : NULL,
+                    'file_id' => $fileId,
+                    'uploaded_by' => (int) $this->user['id'],
+                    'expires_at' => $expiresAt
+                ]);
+                if ($this->db->trans_status() === FALSE || !$this->db->trans_commit())
+                    throw new DomainException('The editable revision template could not be saved.');
+                $this->notice('Editable revision template uploaded for the approved softcopy. The requester can download it once before expiry.');
+                redirect('documents/softcopy?layout=table');
+                return;
+            } catch (Throwable $error) {
+                $this->db->trans_rollback();
+                if ($storage !== NULL)
+                    (new File_service())->discard_storage($storage);
+                $this->error_notice($error);
+            }
+        }
+        $this->render('Upload Editable Revision Template', 'pages/documents/revision_template_upload', [
+            'request' => [
+                'id' => $documentId,
+                'reference' => $reference,
+                'document_title' => $document['title'],
+                'payload' => json_encode(['subject' => 'Approved softcopy revision'])
+            ],
+            'upload_url' => site_url('files/revision-template/upload-document/' . $documentId),
+            'cancel_url' => site_url('documents/softcopy?layout=table'),
+            'expiry_min' => date('Y-m-d\\TH:i', time() + 60),
+            'expiry_max' => date('Y-m-d\\TH:i', time() + 86400)
+        ]);
+    }
+
+    public function download_revision_template_release($releaseId)
+    {
+        $this->require_permission('requests', 'view');
+        $this->require_permission('softcopy', Request_policy::REVISION_TEMPLATE_ACTION);
+        $release = $this->File_model->revision_template_release((int) $releaseId, (int) $this->user['id']);
+        if (!$release) {
+            show_404();
+            return;
+        }
+        $now = date('Y-m-d H:i:s');
+        if ($release['expires_at'] <= $now) {
+            show_error('This revision template download has expired.', 410);
+            return;
+        }
+        $path = PK_ROOT . '/storage/documents/' . (string) $release['storage_name'];
+        if (!preg_match('/^[a-f0-9]{64}$/', (string) $release['storage_name']) || !is_file($path) || is_link($path)) {
+            show_404();
+            return;
+        }
+        if (!$this->File_model->claim_revision_template_release((int) $releaseId, (int) $this->user['id'], $now)) {
+            show_error('This revision template has already been downloaded or its expiry has passed.', 410);
+            return;
+        }
+        $this->send_original_download($release, 'files/revision-template-release', [
+            'release_id' => (int) $releaseId,
+            'document_id' => (int) $release['document_id']
         ]);
     }
 

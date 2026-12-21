@@ -99,6 +99,7 @@ class File_model extends CI_Model
                 JSON_UNQUOTE(JSON_EXTRACT(r.result, '$.template_downloaded_at')) AS template_downloaded_at", FALSE)
             ->from('requests r')
             ->join('softcopy_documents d', 'd.id=r.softcopy_id')
+            ->join('softcopy_revisions current_revision', 'current_revision.id=d.current_revision_id AND current_revision.document_id=d.id')
             ->join('files f', "f.id=CAST(JSON_UNQUOTE(JSON_EXTRACT(r.result, '$.template_file_id')) AS UNSIGNED)
                 AND f.document_id=d.id", 'inner', FALSE)
             ->where([
@@ -106,7 +107,7 @@ class File_model extends CI_Model
                 'r.type' => Request_policy::REVISION_TEMPLATE, 'r.status' => 'approved',
                 'd.status' => 'active', 'f.domain' => 'softcopy', 'f.purpose' => 'revision_template',
                 'f.status' => 'approved'
-            ])->get()->row_array() ?: NULL;
+            ])->where('f.created_at >= current_revision.approved_at', NULL, FALSE)->get()->row_array() ?: NULL;
     }
 
     /** Atomically reserve the requester's single template download before sending it. */
@@ -124,6 +125,36 @@ class File_model extends CI_Model
                     ELSE JSON_UNQUOTE(JSON_EXTRACT(result, '$.template_expires_on'))
                    END >= ?",
             [$downloadedAt, $requestId, $requesterId, Request_policy::REVISION_TEMPLATE, $downloadedAt]
+        );
+        return $this->db->affected_rows() === 1;
+    }
+
+    public function revision_template_release(int $releaseId, int $requesterId): ?array
+    {
+        return $this->db->select('f.*,r.id AS release_id,r.document_id,r.revision_id,r.expires_at,r.downloaded_at')
+            ->from('revision_template_releases r')
+            ->join('softcopy_documents d', 'd.id=r.document_id AND d.current_revision_id=r.revision_id')
+            ->join('files f', 'f.id=r.file_id AND f.document_id=r.document_id')
+            ->where([
+                'r.id' => $releaseId,
+                'r.requester_id' => $requesterId,
+                'd.status' => 'active',
+                'f.domain' => 'softcopy',
+                'f.purpose' => 'revision_template',
+                'f.status' => 'approved'
+            ])->get()->row_array() ?: NULL;
+    }
+
+    public function claim_revision_template_release(int $releaseId, int $requesterId, string $downloadedAt): bool
+    {
+        $this->db->query(
+            "UPDATE revision_template_releases r
+             JOIN softcopy_documents d ON d.id=r.document_id AND d.current_revision_id=r.revision_id
+             JOIN files f ON f.id=r.file_id AND f.status='approved' AND f.purpose='revision_template'
+             SET r.downloaded_at=?
+             WHERE r.id=? AND r.requester_id=? AND r.downloaded_at IS NULL AND r.expires_at>=?
+               AND d.status='active'",
+            [$downloadedAt, $releaseId, $requesterId, $downloadedAt]
         );
         return $this->db->affected_rows() === 1;
     }

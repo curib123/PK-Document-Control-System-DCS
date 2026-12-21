@@ -58,6 +58,7 @@ class Request_model extends CI_Model
         if ($withDetails || $q !== '') {
             $this->db->join('users u', 'u.id=r.requested_by')
                 ->join('softcopy_documents sd', 'sd.id=r.softcopy_id', 'left')
+                ->join('softcopy_revisions cr', 'cr.id=sd.current_revision_id', 'left')
                 ->join('hardcopy_documents hd', 'hd.id=r.hardcopy_id', 'left')
                 ->join(
                     'external_documents ed',
@@ -190,7 +191,10 @@ class Request_model extends CI_Model
             'r.*,CONCAT_WS(" ",u.first_name,u.last_name) AS requester_name,' .
             'COALESCE(sd.title,hd.title,ed.title) AS source_title,' .
             'COALESCE(sd.document_number,hd.sequence_number,ed.document_number,ed.title) AS source_reference,' .
-            'ed.document_number AS external_source_number,sd.status AS softcopy_status',
+            'ed.document_number AS external_source_number,sd.status AS softcopy_status,' .
+            'cr.approved_at AS softcopy_revision_approved_at,' .
+            '(SELECT template_file.created_at FROM files template_file WHERE template_file.id=' .
+            "CAST(JSON_UNQUOTE(JSON_EXTRACT(r.result, '$.template_file_id')) AS UNSIGNED)) AS template_uploaded_at",
             FALSE
         );
         if ($task)

@@ -1,6 +1,6 @@
 -- PK DCS database baseline: schema plus seed data.
 --
--- Complete as of every migration in database/migrations, through 20261221_request_notification_receipts.sql.
+-- Complete as of every migration in database/migrations, through 20261221_revision_template_releases.sql.
 -- Import into an EMPTY utf8mb4 database (MariaDB 10.4+ or MySQL); there are no
 -- DROP statements, so importing into a populated database fails instead of
 -- overwriting it. Do NOT run the migrations after importing this file: they are
@@ -333,11 +333,15 @@ CREATE TABLE `hardcopy_borrow_documents` (
   `borrowed_location_id` bigint(20) unsigned DEFAULT NULL,
   `returned_at` datetime DEFAULT NULL,
   `returned_location_id` bigint(20) unsigned DEFAULT NULL,
+  `returned_by_name` varchar(190) DEFAULT NULL,
+  `return_confirmed_by` bigint(20) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `hardcopy_borrow_document_unique` (`borrow_id`,`hardcopy_id`),
   KEY `hardcopy_borrow_document_hardcopy` (`hardcopy_id`),
+  KEY `hardcopy_borrow_return_confirmer` (`return_confirmed_by`),
   CONSTRAINT `hardcopy_borrow_document_borrow_fk` FOREIGN KEY (`borrow_id`) REFERENCES `hardcopy_borrows` (`id`),
-  CONSTRAINT `hardcopy_borrow_document_hardcopy_fk` FOREIGN KEY (`hardcopy_id`) REFERENCES `hardcopy_documents` (`id`)
+  CONSTRAINT `hardcopy_borrow_document_hardcopy_fk` FOREIGN KEY (`hardcopy_id`) REFERENCES `hardcopy_documents` (`id`),
+  CONSTRAINT `hardcopy_borrow_return_confirmer_fk` FOREIGN KEY (`return_confirmed_by`) REFERENCES `users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -591,6 +595,37 @@ CREATE TABLE `revision_artifacts` (
 
 /*!40000 ALTER TABLE `revision_artifacts` DISABLE KEYS */;
 /*!40000 ALTER TABLE `revision_artifacts` ENABLE KEYS */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `revision_template_releases` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `document_id` bigint(20) unsigned NOT NULL,
+  `revision_id` bigint(20) unsigned NOT NULL,
+  `requester_id` bigint(20) unsigned NOT NULL,
+  `request_id` bigint(20) unsigned DEFAULT NULL,
+  `file_id` bigint(20) unsigned NOT NULL,
+  `uploaded_by` bigint(20) unsigned NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `downloaded_at` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `revision_template_release_revision` (`revision_id`),
+  UNIQUE KEY `revision_template_release_file` (`file_id`),
+  KEY `revision_template_release_requester` (`requester_id`,`downloaded_at`,`expires_at`),
+  KEY `revision_template_release_document_fk` (`document_id`),
+  KEY `revision_template_release_request_fk` (`request_id`),
+  KEY `revision_template_release_uploader_fk` (`uploaded_by`),
+  CONSTRAINT `revision_template_release_document_fk` FOREIGN KEY (`document_id`) REFERENCES `softcopy_documents` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `revision_template_release_file_fk` FOREIGN KEY (`file_id`) REFERENCES `files` (`id`),
+  CONSTRAINT `revision_template_release_request_fk` FOREIGN KEY (`request_id`) REFERENCES `requests` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `revision_template_release_requester_fk` FOREIGN KEY (`requester_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `revision_template_release_revision_fk` FOREIGN KEY (`revision_id`) REFERENCES `softcopy_revisions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `revision_template_release_uploader_fk` FOREIGN KEY (`uploaded_by`) REFERENCES `users` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+/*!40000 ALTER TABLE `revision_template_releases` DISABLE KEYS */;
+/*!40000 ALTER TABLE `revision_template_releases` ENABLE KEYS */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `role_permissions` (

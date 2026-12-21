@@ -19,7 +19,7 @@ $csrfValue = $this->security->get_csrf_hash();
                 <?php endif; ?>
             </div>
             <form method="post" enctype="multipart/form-data"
-                action="<?= site_url('files/revision-template/upload/' . (int) $request['id']) ?>"
+                action="<?= html_escape($upload_url) ?>"
                 data-confirm="Upload this editable revision template for the requester?">
                 <input type="hidden" name="confirmed" value="no">
                 <input type="hidden" name="<?= html_escape($csrfName) ?>" value="<?= html_escape($csrfValue) ?>">
@@ -36,7 +36,7 @@ $csrfValue = $this->security->get_csrf_hash();
                     <div class="form-text">Choose a time within the next 24 hours, Philippine time.</div>
                 </div>
                 <div class="d-flex justify-content-end gap-2">
-                    <a class="btn btn-light" href="<?= site_url('documents/softcopy?layout=table') ?>">Cancel</a>
+                    <a class="btn btn-light" href="<?= html_escape($cancel_url) ?>">Cancel</a>
                     <button class="btn btn-primary" type="submit">
                         <i class="fa-solid fa-upload me-1" aria-hidden="true"></i> Upload Template
                     </button>

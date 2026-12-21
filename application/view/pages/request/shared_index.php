@@ -66,15 +66,24 @@ foreach ($rows as $row) {
   $templateDownloadedAt = NULL;
   $templateExpired = FALSE;
   $templatePendingUpload = FALSE;
+  $templatePendingMessage = 'Approved; waiting for Document Control to upload the editable template.';
   if ($isTemplate && !$task && $row['status'] === 'approved' && $row['softcopy_status'] === 'active' &&
       (isset($permissions['*']) || !empty($permissions['softcopy'][Request_policy::REVISION_TEMPLATE_ACTION]))) {
     $result = json_decode((string) $row['result'], TRUE);
     if (!empty($result['template_file_id'])) {
-      $templateExpiresOn = $result['template_expires_on'] ?? NULL;
-      $templateDownloadedAt = $result['template_downloaded_at'] ?? NULL;
-      $templateExpired = Request_policy::revision_template_expired($templateExpiresOn);
-      if (!$templateExpired && !$templateDownloadedAt)
-        $templateDownload = 'files/revision-template/' . (int) $row['id'];
+      $fileMatchesCurrentRevision = !empty($row['template_uploaded_at']) &&
+        !empty($row['softcopy_revision_approved_at']) &&
+        $row['template_uploaded_at'] >= $row['softcopy_revision_approved_at'];
+      if ($fileMatchesCurrentRevision) {
+        $templateExpiresOn = $result['template_expires_on'] ?? NULL;
+        $templateDownloadedAt = $result['template_downloaded_at'] ?? NULL;
+        $templateExpired = Request_policy::revision_template_expired($templateExpiresOn);
+        if (!$templateExpired && !$templateDownloadedAt)
+          $templateDownload = 'files/revision-template/' . (int) $row['id'];
+      } else {
+        $templatePendingUpload = TRUE;
+        $templatePendingMessage = 'A newer softcopy revision was approved. Ask Document Control for an updated editable template.';
+      }
     } elseif (!empty($result['template_requested']))
       $templatePendingUpload = TRUE;
   }
@@ -222,7 +231,7 @@ foreach ($rows as $row) {
         'fields' => $templateDownload ? ['Editable revision template' => ''] :
           ($templateDownloadedAt ? ['Download status' => 'Downloaded once on ' .
             (new DateTimeImmutable($templateDownloadedAt, new DateTimeZone('Asia/Manila')))->format('M j, Y g:i A') . ' (Philippine time).'] :
-            ($templatePendingUpload ? ['Template status' => 'Approved; waiting for Document Control to upload the editable template.'] : [])),
+            ($templatePendingUpload ? ['Template status' => $templatePendingMessage] : [])),
         'links' => $templateDownload ? [['url' => site_url($templateDownload)]] : [],
         'empty' => $templateExpired ? ($templateExpiresOn
           ? 'The download expired after ' . (new DateTimeImmutable($templateExpiresOn, new DateTimeZone('Asia/Manila')))->format('M j, Y g:i A') . ' (Philippine time).'
