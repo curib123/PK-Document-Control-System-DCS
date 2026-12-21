@@ -68,6 +68,8 @@ final class Theme_service
         $variables[] = '--bs-primary-rgb:' . implode(',', $rgb);
         $variables[] = '--bs-danger-rgb:' . implode(',', array_map('hexdec', str_split(substr($palette[700], 1), 2)));
         $variables[] = '--ui-on-accent:' . ($dark ? '#241B22' : '#FFFFFF');
+        $variables[] = '--ui-login-brand-text:' . $palette[200];
+        $variables[] = '--ui-login-brand-muted:' . $palette[100];
         return implode(';', $variables);
     }
 

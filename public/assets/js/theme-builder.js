@@ -49,6 +49,8 @@
     paletteCss.push("--bs-primary-rgb:" + channels.join(","));
     paletteCss.push("--bs-danger-rgb:" + dangerRgb.join(","));
     paletteCss.push("--ui-on-accent:" + (luminance > 0.179 ? "#241B22" : "#FFFFFF"));
+    paletteCss.push("--ui-login-brand-text:" + palette[200]);
+    paletteCss.push("--ui-login-brand-muted:" + palette[100]);
     var preview = document.getElementById("theme-builder-live-preview");
     if (!preview) {
       preview = document.createElement("style");

@@ -908,7 +908,7 @@ a {
 }
 
 .login-kicker {
-  color: var(--ui-white);
+  color: var(--ui-login-brand-text, var(--ui-white));
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 1.6px;
@@ -918,7 +918,7 @@ a {
 .login-cover h1 {
   max-width: 15ch;
   margin: 12px 0 14px;
-  color: var(--ui-white);
+  color: var(--ui-login-brand-text, var(--ui-white));
   font-size: clamp(2rem, 4.1vw, 3.5rem);
   font-weight: 650;
   line-height: 1.12;
@@ -927,7 +927,7 @@ a {
 
 .login-cover p {
   margin: 0;
-  color: var(--ui-white);
+  color: var(--ui-login-brand-muted, var(--ui-white));
   font-size: 14px;
   line-height: 1.6;
 }
@@ -962,7 +962,7 @@ a {
   place-items: center;
   border-radius: 11px;
   background: color-mix(in srgb, var(--ui-white) 16%, transparent);
-  color: var(--ui-white);
+  color: var(--ui-login-brand-text, var(--ui-white));
   font-size: 15px;
 }
 
@@ -973,14 +973,14 @@ a {
 }
 
 .login-highlight strong {
-  color: var(--ui-white);
+  color: var(--ui-login-brand-text, var(--ui-white));
   font-size: 13px;
   font-weight: 650;
 }
 
 .login-highlight small {
   margin-top: 2px;
-  color: color-mix(in srgb, var(--ui-white) 82%, transparent);
+  color: color-mix(in srgb, var(--ui-login-brand-muted, var(--ui-white)) 90%, transparent);
   font-size: 11px;
   line-height: 1.45;
 }
