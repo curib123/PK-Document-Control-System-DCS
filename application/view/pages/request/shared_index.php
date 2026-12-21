@@ -181,8 +181,9 @@ foreach ($rows as $row) {
     ['key' => 'overview', 'title' => 'Request & Ownership', 'fields' => $requestOverview],
     [
       'key' => $documentDomain === 'hardcopy' ? 'storage' : 'revision',
-      'title' => $documentDomain === 'hardcopy' ? 'Proposed Storage & Custody' :
-        ($documentDomain === 'external' ? 'Proposed External Document' : 'Proposed Classification & Revision'),
+      'title' => $row['type'] === 'hardcopy_borrow' ? 'External Borrow Details' :
+        ($documentDomain === 'hardcopy' ? 'Proposed Storage & Custody' :
+        ($documentDomain === 'external' ? 'Proposed External Document' : 'Proposed Classification & Revision')),
       'fields' => $detail,
       'empty' => 'No additional proposed metadata recorded.'
     ],
