@@ -102,6 +102,7 @@
                 data-remark-required="<?= !empty($button['remark_required']) ? 'yes' : 'no' ?>"
                 data-disposal="<?= !empty($button['disposal']) ? 'yes' : 'no' ?>"
                 data-final-upload="<?= !empty($button['final_upload']) ? 'yes' : 'no' ?>"
+                data-template-expiry="<?= !empty($button['template_expiry']) ? 'yes' : 'no' ?>"
                 data-title="<?= html_escape(!empty($button['final_upload']) ? 'Upload Final Document' : $label) ?>"
                 data-password-confirm="<?= !empty($button['password_confirm']) ? 'yes' : 'no' ?>"
                 data-final-url="<?= html_escape($button['final_source_url'] ?? '') ?>"

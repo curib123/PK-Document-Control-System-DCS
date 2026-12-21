@@ -1161,7 +1161,7 @@ class Request_service
 
     private $final_storage = [];
 
-    private function approve_revision_template(array $request, array $graph, array $user): array
+    private function approve_revision_template(array $request, array $graph, array $user, ?string $templateExpiry): array
     {
         $roleId = Request_policy::revision_template_dco_role($this->ci->db, $graph);
         if (!User_roles::matches($user, $roleId))
@@ -1171,7 +1171,9 @@ class Request_service
         ])->row_array();
         if (!$document || $document['status'] !== 'active')
             throw new DomainException('The requested softcopy document is no longer active.');
-        return ['template_requested' => TRUE];
+        require_once APPPATH . 'services/request/request_policy.php';
+        $expiresAt = Request_policy::validate_revision_template_expiry((string) $templateExpiry);
+        return ['template_requested' => TRUE, 'template_expires_on' => $expiresAt];
     }
 
     public function decide($tab, $id, $user, $decision, $comment, $finalUpload = NULL, $templateExpiry = NULL)
@@ -1250,7 +1252,7 @@ class Request_service
                     $this->ci->db->where('id', $id)->update('requests', ['current_node' => $next['node_key']]);
                 } else {
                     $result = $template
-                        ? $this->approve_revision_template($r, $graph, $user)
+                        ? $this->approve_revision_template($r, $graph, $user, $templateExpiry)
                         : $this->applyApproved($r, (int) $user['id']);
                     if ($r['type'] === 'hardcopy_borrow') {
                         $this->history(

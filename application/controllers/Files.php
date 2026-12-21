@@ -495,9 +495,9 @@ class Files extends MY_Controller
             $storage = NULL;
             $this->db->trans_begin();
             try {
-                $expiresOn = Request_policy::validate_revision_template_expiry(
-                    (string) $this->input->post('template_expires_on')
-                );
+                $expiresOn = (string) ($result['template_expires_on'] ?? '');
+                if (Request_policy::revision_template_expired($expiresOn))
+                    throw new DomainException('The requester download window expired before the template was uploaded. Approve a new template request with a fresh expiry.');
                 $files = new File_service();
                 $fileId = $files->stage_revision_template(
                     (int) $request['softcopy_id'],
@@ -601,9 +601,11 @@ class Files extends MY_Controller
             $storage = NULL;
             $this->db->trans_begin();
             try {
-                $expiresAt = Request_policy::validate_revision_template_expiry(
-                    (string) $this->input->post('template_expires_on')
-                );
+                $templateResult = $templateRequest && $templateRequest['status'] === 'approved'
+                    ? (json_decode((string) $templateRequest['result'], TRUE) ?: []) : [];
+                $expiresAt = (string) ($templateResult['template_expires_on'] ?? date('Y-m-d H:i:s', time() + 86400));
+                if (Request_policy::revision_template_expired($expiresAt))
+                    throw new DomainException('The requester download window expired before the template was uploaded. Approve a new template request with a fresh expiry.');
                 $files = new File_service();
                 $fileId = $files->stage_revision_template(
                     $documentId,

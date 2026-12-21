@@ -9,7 +9,7 @@ $csrfValue = $this->security->get_csrf_hash();
             <p class="text-uppercase text-secondary small fw-semibold mb-2">Request <?= html_escape($request['reference']) ?></p>
             <h1 class="h3 mb-2">Upload Editable Revision Template</h1>
             <p class="text-secondary mb-4">
-                The requester will be able to download this file once, within 24 hours of the expiry time you set.
+                The requester can download this file once before the expiry set when the request was approved.
             </p>
             <div class="rounded border bg-light p-3 mb-4">
                 <strong><?= html_escape($request['document_title']) ?></strong>
@@ -28,12 +28,6 @@ $csrfValue = $this->security->get_csrf_hash();
                     <input class="form-control" type="file" id="revisionTemplateFile" name="template_file"
                         accept=".docx,.xlsx,.txt" required>
                     <div class="form-text">Word (.docx), Excel (.xlsx), or text (.txt), up to 15 MB.</div>
-                </div>
-                <div class="mb-4">
-                    <label class="form-label" for="revisionTemplateExpiry">Download expiry <span class="text-danger">(required)</span></label>
-                    <input class="form-control" type="datetime-local" id="revisionTemplateExpiry" name="template_expires_on"
-                        min="<?= html_escape($expiry_min) ?>" max="<?= html_escape($expiry_max) ?>" required>
-                    <div class="form-text">Choose a time within the next 24 hours, Philippine time.</div>
                 </div>
                 <div class="d-flex justify-content-end gap-2">
                     <a class="btn btn-light" href="<?= html_escape($cancel_url) ?>">Cancel</a>

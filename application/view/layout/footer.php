@@ -173,6 +173,11 @@ $showRecordViewer = !$isWorkflowBuilder && !$isMasterData && !in_array($content_
                             <span data-final-document-copy>Upload your edited version of the locked file. It becomes the final controlled document and the proposed file is removed.</span>
                         </small>
                     </div>
+                    <div class="mt-3" id="actionTemplateExpiryFields" hidden>
+                        <label for="actionTemplateExpiry" class="form-label">Requester download expiry <span class="text-danger">(required)</span></label>
+                        <input class="form-control" type="datetime-local" id="actionTemplateExpiry" name="template_expires_on" disabled>
+                        <div class="form-text">Choose a Philippine time within the next 24 hours. The requester can download the template once before this time.</div>
+                    </div>
                     <div class="row g-3 mt-2" id="actionDisposalFields" hidden>
                         <?php $this->load->view('pages/request/disposal_fields', ['disposal_field_prefix' => 'directDisposal']); ?>
                     </div>
