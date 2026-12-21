@@ -155,6 +155,15 @@ class MY_Controller extends CI_Controller
         $data['title'] = $title;
         $data['user'] = $this->user;
         $data['permissions'] = $this->Permission_model->for_user($this->user);
+        if (!array_key_exists('login_branding', $data) &&
+            $this->input->get_request_header('X-PK-Table') !== '1') {
+            require_once APPPATH . 'services/administration/system_information_service.php';
+            try {
+                $data['login_branding'] = (new System_information_service())->sections('login')['login']['content'] ?? [];
+            } catch (Throwable $error) {
+                $data['login_branding'] = [];
+            }
+        }
         $this->load->model('Notification_model');
         $data['navigation_counts'] = $this->Notification_model->for_user($this->user);
         $data['content_view'] = $view;

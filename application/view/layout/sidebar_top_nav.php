@@ -41,6 +41,13 @@ foreach ([
 
 $navParts = explode(' · ', $title);
 $navPage = end($navParts);
+$brand = ($login_branding ?? []) + [
+    'system_name'=>'PK Document Control',
+    'system_subtitle'=>'Record Workspace'
+];
+$brandLogo = !empty($brand['logo_image'])
+    ? base_url('assets/images/system-branding/' . html_escape($brand['logo_image']))
+    : base_url('assets/images/peanut-kisses.png');
 
 ?>
 
@@ -50,13 +57,13 @@ $navPage = end($navParts);
 
         <a href="<?= site_url('dashboard') ?>" class="brand">
             <img
-                src="<?= base_url('assets/images/peanut-kisses.png') ?>"
-                alt="Peanut Kisses"
+                src="<?= html_escape($brandLogo) ?>"
+                alt="<?= html_escape($brand['system_name']) ?> logo"
             >
 
             <span>
-                <strong>PK Document Control</strong>
-                <small>Record Workspace</small>
+                <strong><?= html_escape($brand['system_name']) ?></strong>
+                <small><?= html_escape($brand['system_subtitle']) ?></small>
             </span>
         </a>
 
