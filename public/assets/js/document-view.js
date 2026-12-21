@@ -1003,7 +1003,12 @@
         body.insertRow().append(label, node("td", "activity-old", field.old), node("td", "activity-new", field.new));
       });
     });
-    panel.append(table);
+    var tableWrap = node("div", "activity-changes-wrap");
+    tableWrap.setAttribute("role", "region");
+    tableWrap.setAttribute("aria-label", "Changed fields table");
+    tableWrap.tabIndex = 0;
+    tableWrap.append(table);
+    panel.append(tableWrap);
   }
 
   function activityReference(reference) {

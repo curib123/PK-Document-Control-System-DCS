@@ -271,6 +271,17 @@
 .activity-change-heading span, .activity-pager span { font-size: .77rem; color: var(--ui-ink-700); }
 .activity-change-heading input { width: 235px; margin-left: auto; }
 #viewModal .activity-changes { border-collapse: separate; border-spacing: 0; }
+#viewModal .activity-changes-wrap {
+  max-height: min(58vh, 620px);
+  overflow: auto;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+#viewModal .activity-changes th,
+#viewModal .activity-changes td { border-right: 1px solid var(--ui-line); }
+#viewModal .activity-changes :is(th, td):last-child { border-right: 0; }
+#viewModal .activity-changes tbody tr:last-child > * { border-bottom: 0; }
 #viewModal .activity-changes thead th {
   position: sticky;
   top: 0;
