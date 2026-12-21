@@ -23,7 +23,7 @@ $backgroundUrl = !empty($branding['background_image'])
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#131b2e">
+    <meta name="theme-color" content="<?= html_escape($appearance_theme['brand_color'] ?? '#C9224D') ?>">
 
     <title>Sign In · <?= html_escape($branding['system_name']) ?></title>
 
@@ -36,6 +36,7 @@ $backgroundUrl = !empty($branding['background_image'])
     <link rel="stylesheet" href="<?= base_url('assets/css/vendor/poppins.css') ?>">
 
     <link rel="stylesheet" href="<?= base_url('assets/css/colors.css?v=' . filemtime(FCPATH . 'assets/css/colors.css')) ?>">
+    <?php $this->load->view('reusable_components/theme_palette', ['appearance_theme'=>$appearance_theme ?? []]); ?>
     <link rel="stylesheet" href="<?= base_url('assets/css/app.css?v=' . filemtime(FCPATH . 'assets/css/app.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/motion.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/unified-ux.css?v=' . filemtime(FCPATH . 'assets/css/unified-ux.css')) ?>">

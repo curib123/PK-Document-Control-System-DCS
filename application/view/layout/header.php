@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#cb2035">
+    <meta name="theme-color" content="<?= html_escape($appearance_theme['brand_color'] ?? '#C9224D') ?>">
     <title><?= html_escape($title) ?> · PK Document Control</title>
     <script src="<?= base_url('assets/js/theme.js') ?>"></script>
     <link rel="icon" href="<?= base_url('assets/images/peanut-kisses.png') ?>">
@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/vendor/fontawesome.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/vendor/poppins.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/colors.css?v=' . filemtime(FCPATH . 'assets/css/colors.css')) ?>">
+    <?php $this->load->view('reusable_components/theme_palette', ['appearance_theme'=>$appearance_theme ?? []]); ?>
     <link rel="stylesheet" href="<?= base_url('assets/css/app.css?v=' . filemtime(FCPATH . 'assets/css/app.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/document-view.css?v=' . filemtime(FCPATH . 'assets/css/document-view.css')) ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/unified-ux.css?v=' . filemtime(FCPATH . 'assets/css/unified-ux.css')) ?>">
@@ -31,6 +32,9 @@
     <link rel="stylesheet" href="<?= base_url('assets/css/registers.css?v=' . filemtime(FCPATH . 'assets/css/registers.css')) ?>">
     <?php if (($content_view ?? '') === 'pages/administration/audit'): ?>
         <link rel="stylesheet" href="<?= base_url('assets/css/activity.css?v=' . filemtime(FCPATH . 'assets/css/activity.css')) ?>">
+    <?php endif; ?>
+    <?php if (($content_view ?? '') === 'pages/appearance/index'): ?>
+        <link rel="stylesheet" href="<?= base_url('assets/css/theme-builder.css?v=' . filemtime(FCPATH . 'assets/css/theme-builder.css')) ?>">
     <?php endif; ?>
     <?php if (($content_view ?? '') === 'pages/workflow_builder/index'): ?>
         <link rel="stylesheet" href="<?= base_url('assets/css/workflow-builder.css?v=' . filemtime(FCPATH . 'assets/css/workflow-builder.css')) ?>">

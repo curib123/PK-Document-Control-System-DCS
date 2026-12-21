@@ -251,6 +251,14 @@ $brandLogo = !empty($brand['logo_image'])
                         <i class="fa-solid fa-sliders" aria-hidden="true"></i>
                         Manage System Information
                     </a>
+                    <a
+                        class="side-link<?= $active('admin/theme') ?>"
+                        <?= $active('admin/theme') ? 'aria-current="page"' : '' ?>
+                        href="<?= site_url('admin/theme') ?>"
+                    >
+                        <i class="fa-solid fa-palette" aria-hidden="true"></i>
+                        Theme Builder
+                    </a>
                 <?php endif; ?>
 
                 <?php if ($visible('audit')): ?>

@@ -164,6 +164,15 @@ class MY_Controller extends CI_Controller
                 $data['login_branding'] = [];
             }
         }
+        if (!array_key_exists('appearance_theme', $data) &&
+            $this->input->get_request_header('X-PK-Table') !== '1') {
+            require_once APPPATH . 'services/administration/theme_service.php';
+            try {
+                $data['appearance_theme'] = (new Theme_service())->current();
+            } catch (Throwable $error) {
+                $data['appearance_theme'] = ['color_theme'=>'default'];
+            }
+        }
         $this->load->model('Notification_model');
         $data['navigation_counts'] = $this->Notification_model->for_user($this->user);
         $data['content_view'] = $view;

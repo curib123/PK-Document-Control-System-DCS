@@ -29,9 +29,13 @@ class Auth extends MY_Controller
             $contacts = [];
             $branding = [];
         }
+        require_once APPPATH . 'services/administration/theme_service.php';
+        try { $appearanceTheme = (new Theme_service())->current(); }
+        catch (Throwable $error) { $appearanceTheme = ['color_theme'=>'default']; }
         $this->output->set_header('Cache-Control: no-store, private');
         $this->load->view('pages/authentication/index', [
-            'logout_expired'=>$expired, 'contacts'=>$contacts, 'branding'=>$branding
+            'logout_expired'=>$expired, 'contacts'=>$contacts, 'branding'=>$branding,
+            'appearance_theme'=>$appearanceTheme
         ]);
     }
 
