@@ -75,6 +75,7 @@ class Document_detail_model extends CI_Model
         }
         $transfersByDoc = [];
         $borrowsByDoc = [];
+        $latestBorrowByDoc = [];
         $returnsByDoc = [];
         if ($domain === 'hardcopy' && $can('transfer', 'view') && $this->db->table_exists('hardcopy_borrows')) {
             $borrows = $this->db->query(
@@ -113,12 +114,20 @@ class Document_detail_model extends CI_Model
                  JOIN hardcopy_borrows b ON b.id=bd.borrow_id
                  LEFT JOIN locations returned_location ON returned_location.id=bd.returned_location_id
                  LEFT JOIN users confirmer ON confirmer.id=bd.return_confirmed_by
-                 WHERE bd.hardcopy_id IN ($placeholders) AND bd.returned_at IS NOT NULL
-                 ORDER BY bd.returned_at DESC,bd.id DESC",
+                 WHERE bd.hardcopy_id IN ($placeholders)
+                 ORDER BY bd.id DESC",
                 $ids
             )->result_array();
             foreach ($returns as $return) {
                 $id = (int) $return['hardcopy_id'];
+                if (!isset($latestBorrowByDoc[$id]))
+                    $latestBorrowByDoc[$id] = [
+                        'borrower_name' => $return['borrower_name'] ?? '',
+                        'borrowed_on' => $return['borrowed_on'] ?? '',
+                        'due_on' => $return['due_on'] ?? ''
+                    ];
+                if ($return['returned_at'] === NULL)
+                    continue;
                 if (!isset($returnsByDoc[$id]))
                     $returnsByDoc[$id] = [
                         'Borrower' => $return['borrower_name'] ?? '',
@@ -199,21 +208,32 @@ class Document_detail_model extends CI_Model
         foreach ($rows as $document) {
             $id = (int) $document['id'];
             $sections = [
-                ...($domain === 'hardcopy' && !empty($document['is_borrowed']) ? [[
+                ...($domain === 'hardcopy' ? [[
                     'key' => 'borrow',
                     'title' => 'Borrow Details',
-                    'description' => 'Current external custody and return schedule',
+                    'description' => !empty($document['is_borrowed'])
+                        ? 'Current external custody and return schedule' : 'Latest recorded external borrow',
                     'fields' => [
-                        'External Borrower' => $document['borrower_name'] ?? '',
-                        'Borrow Date' => $document['borrowed_on'] ?? '',
-                        'Expected Return Date' => $document['due_on'] ?? ''
+                        'External Borrower' => !empty($document['is_borrowed'])
+                            ? ($document['borrower_name'] ?? '') : ($latestBorrowByDoc[$id]['borrower_name'] ?? 'Not borrowed'),
+                        'Borrow Date' => !empty($document['is_borrowed'])
+                            ? ($document['borrowed_on'] ?? '') : ($latestBorrowByDoc[$id]['borrowed_on'] ?? 'Not borrowed'),
+                        'Expected Return Date' => !empty($document['is_borrowed'])
+                            ? ($document['due_on'] ?? '') : ($latestBorrowByDoc[$id]['due_on'] ?? 'Not specified'),
+                        'Borrow Status' => !empty($document['is_borrowed']) ? 'Borrowed' :
+                            (!empty($latestBorrowByDoc[$id]) ? 'Returned' : 'Not borrowed')
                     ]
                 ]] : []),
-                ...($domain === 'hardcopy' && !empty($returnsByDoc[$id]) ? [[
+                ...($domain === 'hardcopy' ? [[
                     'key' => 'return',
                     'title' => 'Return Details',
                     'description' => 'Most recent confirmed hardcopy return',
-                    'fields' => $returnsByDoc[$id]
+                    'fields' => $returnsByDoc[$id] ?? [
+                        'Returned By' => 'Not returned',
+                        'Returned On' => 'Not returned',
+                        'Returned Location' => 'Not returned',
+                        'Confirmed By' => 'Not returned'
+                    ]
                 ]] : []),
                 [
                     'key' => 'overview',
