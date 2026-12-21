@@ -145,7 +145,7 @@ class File_model extends CI_Model
                 'f.status' => 'approved'
             ])->group_start()->where('f.purpose', 'revision_template')->or_group_start()
                 ->where('rev.file_id=f.id', NULL, FALSE)->where_in('f.extension', ['docx', 'xlsx', 'txt'])->group_end()->group_end()
-            ->group_start()->where('q.id IS NULL', NULL, FALSE)->or_where('q.status', 'approved')->group_end()
+            ->group_start()->where('q.id IS NULL', NULL, FALSE)->or_where_in('q.status', ['approved', 'completed'])->group_end()
             ->get()->row_array() ?: NULL;
     }
 
@@ -161,7 +161,7 @@ class File_model extends CI_Model
              WHERE r.id=? AND r.requester_id=? AND r.downloaded_at IS NULL AND r.expires_at>=?
                AND d.status='active' AND (f.purpose='revision_template' OR
                    (rev.file_id=f.id AND f.extension IN ('docx','xlsx','txt')))
-               AND (q.id IS NULL OR q.status='approved')",
+               AND (q.id IS NULL OR q.status IN ('approved','completed'))",
             [$downloadedAt, $releaseId, $requesterId, $downloadedAt]
         );
         return $this->db->affected_rows() === 1;
