@@ -813,7 +813,7 @@ class Request_service
         }
     }
 
-    private function history($id, $stepId, $action, $user, $comment)
+    private function history($id, $stepId, $action, $user, $comment, $afterState = NULL)
     {
         $this->ci->db->insert('workflow_history', [
             'request_id' => $id,
@@ -822,6 +822,7 @@ class Request_service
             'user_id' => $user['id'],
             'user_name' => $user['name'],
             'position_title' => $user['position_title'] ?: '',
+            'after_state' => $afterState === NULL ? NULL : json_encode($afterState, JSON_UNESCAPED_UNICODE),
             'comments' => $comment
         ]);
     }
@@ -1258,6 +1259,28 @@ class Request_service
                     $result = $template
                         ? $this->approve_revision_template($r, $graph, $user, $finalUpload, $fileService, $approvedAt, $templateExpiry)
                         : $this->applyApproved($r, (int) $user['id']);
+                    if ($r['type'] === 'hardcopy_borrow') {
+                        $this->history(
+                            $id,
+                            (int) $step['id'],
+                            'borrow_recorded',
+                            $user,
+                            'Approved external borrow for ' . trim((string) ($payload['borrower_name'] ?? 'the recorded borrower')) .
+                                ' (' . (int) ($result['hardcopy_count'] ?? 0) . ' hardcopy documents).',
+                            $result
+                        );
+                    } elseif ($r['type'] === 'hardcopy_return') {
+                        $this->history(
+                            $id,
+                            (int) $step['id'],
+                            'return_confirmed',
+                            $user,
+                            'Confirmed physical return for ' . (int) ($result['hardcopy_count'] ?? 0) .
+                                ' hardcopy documents; return recorded for ' .
+                                trim((string) ($result['returned_by_name'] ?? $payload['returner_name'] ?? 'the recorded returner')) . '.',
+                            $result
+                        );
+                    }
                     if (in_array($r['type'], ['softcopy_revise', 'softcopy_cancel'], TRUE))
                         $cleanupDocumentId = (int) $r['softcopy_id'];
                     $status = $r['type'] === 'transfer' || $template ? 'approved' : 'completed';

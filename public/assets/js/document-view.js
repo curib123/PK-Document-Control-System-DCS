@@ -746,8 +746,12 @@
         "for_transfer",
         "in_transit",
         "accepted",
+        "borrow_recorded",
+        "return_confirmed",
       ].includes(action)
-        ? action
+        ? (action === "borrow_recorded" || action === "return_confirmed"
+          ? "approved"
+          : action)
         : "neutral";
       var item = node("li", "doc-workflow-decision");
       item.setAttribute("data-decision-status", status);
