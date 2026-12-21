@@ -333,11 +333,15 @@ CREATE TABLE `hardcopy_borrow_documents` (
   `borrowed_location_id` bigint(20) unsigned DEFAULT NULL,
   `returned_at` datetime DEFAULT NULL,
   `returned_location_id` bigint(20) unsigned DEFAULT NULL,
+  `returned_by_name` varchar(190) DEFAULT NULL,
+  `return_confirmed_by` bigint(20) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `hardcopy_borrow_document_unique` (`borrow_id`,`hardcopy_id`),
   KEY `hardcopy_borrow_document_hardcopy` (`hardcopy_id`),
+  KEY `hardcopy_borrow_return_confirmer` (`return_confirmed_by`),
   CONSTRAINT `hardcopy_borrow_document_borrow_fk` FOREIGN KEY (`borrow_id`) REFERENCES `hardcopy_borrows` (`id`),
-  CONSTRAINT `hardcopy_borrow_document_hardcopy_fk` FOREIGN KEY (`hardcopy_id`) REFERENCES `hardcopy_documents` (`id`)
+  CONSTRAINT `hardcopy_borrow_document_hardcopy_fk` FOREIGN KEY (`hardcopy_id`) REFERENCES `hardcopy_documents` (`id`),
+  CONSTRAINT `hardcopy_borrow_return_confirmer_fk` FOREIGN KEY (`return_confirmed_by`) REFERENCES `users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
