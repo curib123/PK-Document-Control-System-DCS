@@ -80,10 +80,7 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
                 <p class="text-secondary" id="retentionNotificationMessage">Review expired retention periods. A daily alarm from 4:00 PM Philippine time reminds you to upload scanned documents as a backup.</p>
                 <ol class="task-notification-list" id="retentionNotificationList"></ol>
             </div>
-            <div class="modal-footer border-0">
-                <button class="btn btn-light" type="button" data-scan-alarm-enable>Enable reminder sound</button>
-                <button class="btn btn-primary" type="button" data-bs-dismiss="modal">Got it</button>
-            </div>
+           
         </div>
     </div>
 </div>
