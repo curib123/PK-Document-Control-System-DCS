@@ -128,6 +128,7 @@ $isWorkflowBuilder = ($content_view ?? '') === 'pages/workflow_builder/index';
 $isMasterData = str_starts_with((string) ($content_view ?? ''), 'pages/places/');
 $showRecordViewer = !$isWorkflowBuilder && !in_array($content_view ?? '', [
     'pages/administration/document_assignments',
+    'pages/roles_and_permission/index',
     'pages/user/index'
 ], TRUE) && !$isMasterData;
 ?>

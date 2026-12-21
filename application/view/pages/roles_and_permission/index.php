@@ -7,7 +7,7 @@ foreach ($rows as $r) {
   $perms = $grants[$r['id']] ?? [];
   $reserved = strcasecmp($r['name'], 'Administrator') === 0;
   $unused = empty($r['user_count']) && empty($r['workflow_count']) && empty($r['request_count']);
-  $buttons = [['type' => 'view']];
+  $buttons = [];
   if (!$reserved && $canRole('edit'))
     $buttons[] = ['type' => 'edit', 'title' => 'Edit Role'];
   if (!$reserved && $unused && $r['active'] && $canRole('edit'))
