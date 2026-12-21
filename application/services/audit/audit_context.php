@@ -24,14 +24,14 @@ class Audit_context
         'archive_date','previous_status','new_revision_level','new_effective_date','effective_date','date_received','date_released','page_number',
         'first_name','middle_name','last_name','require_password_change','domain','original_name','extension','mime_type','size','fingerprint',
         'allocated_by','allocated_at','approved_by','approved_at','rejected_by','rejected_at','rejection_reason','uploaded_by','created_by','source_request_id',
-        'returned_by','returned_location_id','borrower_name','borrowed_on','due_on','returned_at','borrowed_area_id','borrowed_specific_id','borrowed_asset_id','borrowed_location_id',
+        'returned_by','returned_by_name','returned_location_id','borrower_name','borrowed_on','due_on','returned_at','borrowed_area_id','borrowed_specific_id','borrowed_asset_id','borrowed_location_id',
         'granted_by','granted_at','revoked_by','disposal_action','disposed_by','disposed_at'];
     public const PROPOSAL = ['subject','remarks','title','description','document_number','external_document_number',
         'generated_document_number','generated_series_number','category_id','external_category_id','scanned_category_id',
         'parent_id','subsidiary_id','recipient_id','destination_location_id','destination_area_id','destination_asset_id',
         'destination_specific_id','effective_date','page_number','expires_at','revision_level','retention_start_date',
         'retention_end_date','disposal_reason','disposal_other','date_received','date_released','creation_reason',
-        'borrower_name','borrow_subsidiary','borrowed_on','due_on','duration_days','borrow_id'];
+        'borrower_name','borrow_subsidiary','borrowed_on','due_on','duration_days','borrow_id','returner_name'];
 
     public function __construct($db, string $route, array $post)
     {

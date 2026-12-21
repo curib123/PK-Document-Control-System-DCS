@@ -401,6 +401,7 @@ class Request_model extends CI_Model
             if ($row['type'] === 'hardcopy_return') {
                 $borrowId = (int) ($payload['borrow_id'] ?? 0);
                 $items = $returnDetails[$borrowId] ?? [];
+                if (!empty($payload['returner_name'])) $details['Returned By'] = $payload['returner_name'];
                 if ($items) {
                     $details['Borrower'] = $items[0]['borrower_name'];
                     $details['Borrow Date'] = $items[0]['borrowed_on'];

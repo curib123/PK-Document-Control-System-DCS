@@ -15,6 +15,16 @@
   <div class="form-text">The assigned Step 1 approver confirms that every listed hardcopy is physically back at its recorded location.</div>
 </div>
 <div class="col-md-6">
+  <label class="form-label" for="returnerName">Who Returned the Hardcopy?</label>
+  <input class="form-control" id="returnerName" name="returner_name" list="returnerHistory" maxlength="190"
+    required autocomplete="off" placeholder="Select a recorded borrower or type a name">
+  <datalist id="returnerHistory">
+    <?php foreach ($returner_history as $returner): ?>
+      <option value="<?= html_escape($returner['borrower_name']) ?>"></option>
+    <?php endforeach; ?>
+  </datalist>
+</div>
+<div class="col-md-6">
   <label class="form-label" for="returnSubject">Request Subject</label>
   <input class="form-control" id="returnSubject" name="subject" maxlength="255" required
     value="Confirm physical return of borrowed hardcopy" autocomplete="off">

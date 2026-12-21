@@ -41,8 +41,8 @@
 </div>
 <div class="col-12">
   <label class="form-label" for="borrowHardcopies">Hardcopy Documents</label>
-  <select class="form-select" id="borrowHardcopies" name="hardcopy_ids[]" multiple required
-    size="6" autocomplete="off">
+  <select class="form-select" id="borrowHardcopies" name="hardcopy_ids[]" data-searchable multiple required
+    data-search-placeholder="Search hardcopy documents..." autocomplete="off">
     <?php foreach ($borrow_hardcopy_options as $item): ?>
       <option value="<?= (int) $item['id'] ?>">
         <?= html_escape($item['title'] . (!empty($item['sequence_number']) ? ' · ' . $item['sequence_number'] : '')) ?>

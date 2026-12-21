@@ -1,6 +1,7 @@
 ALTER TABLE `hardcopy_borrows`
   ADD COLUMN `returned_at` datetime DEFAULT NULL AFTER `approved_by`,
   ADD COLUMN `returned_by` bigint(20) UNSIGNED DEFAULT NULL AFTER `returned_at`,
+  ADD COLUMN `returned_by_name` varchar(190) DEFAULT NULL AFTER `returned_by`,
   ADD CONSTRAINT `hardcopy_borrows_returned_by_fk` FOREIGN KEY (`returned_by`) REFERENCES `users` (`id`);
 
 ALTER TABLE `hardcopy_borrow_documents`

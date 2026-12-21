@@ -63,7 +63,7 @@ foreach ($allowed_request_types as $type) {
                 'external' => compact('external_options', 'external_category_options', 'subsidiary_options'),
                 'hardcopy-transfer' => compact('transfer_sources', 'transfer_options'),
                 'hardcopy-borrow' => compact('borrow_hardcopy_options', 'borrower_history', 'borrow_subsidiary_options'),
-                'hardcopy-return' => compact('return_borrow_options'),
+                'hardcopy-return' => compact('return_borrow_options', 'returner_history'),
                 'hardcopy-disposal' => compact('disposal_hardcopy_options', 'external_options'),
                 'access-grant' => compact('formTypes', 'actionLabels', 'catalog_softcopy_options',
                   'catalog_hardcopy_options', 'category_options', 'location_options', 'user')

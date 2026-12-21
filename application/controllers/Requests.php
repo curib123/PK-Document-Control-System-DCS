@@ -173,6 +173,8 @@ class Requests extends MY_Controller
         if (in_array('hardcopy_return', $types, TRUE)) {
             require_once APPPATH . 'services/transfer/hardcopy_return_service.php';
             $data['return_borrow_options'] = (new Hardcopy_return_service())->options($this->user);
+            $data['returner_history'] = $this->db->distinct()->select('borrower_name')
+                ->from('hardcopy_borrows')->order_by('borrower_name')->get()->result_array();
         }
         if (array_intersect($types, ['access', 'assignment'])) {
             $data['catalog_softcopy_options'] = $this->Document_model->options('softcopy', $this->user, TRUE);

@@ -70,11 +70,14 @@ final class Hardcopy_return_service
     }
 
     /** Complete the approved confirmation and restore every hardcopy to its saved place. */
-    public function complete(int $requestId, int $borrowId, int $actorId): array
+    public function complete(int $requestId, int $borrowId, string $returnerName, int $actorId): array
     {
         $borrow = $this->ci->db->query(
             'SELECT * FROM hardcopy_borrows WHERE id=? FOR UPDATE', [$borrowId]
         )->row_array();
+        $returnerName = trim($returnerName);
+        if ($returnerName === '' || mb_strlen($returnerName) > 190)
+            throw new DomainException('Enter the name of the person who returned the hardcopy.');
         if (!$borrow || $borrow['status'] !== 'borrowed')
             throw new DomainException('This borrow was already returned or is no longer available.');
         $items = $this->ci->db->query(
@@ -103,13 +106,15 @@ final class Hardcopy_return_service
         $this->ci->db->where('id', $borrowId)->where('status', 'borrowed')->update('hardcopy_borrows', [
             'status' => 'returned',
             'returned_at' => $returnedAt,
-            'returned_by' => $actorId
+            'returned_by' => $actorId,
+            'returned_by_name' => $returnerName
         ]);
         return [
             'borrow_id' => $borrowId,
             'return_request_id' => $requestId,
             'returned_at' => $returnedAt,
             'returned_by' => $actorId,
+            'returned_by_name' => $returnerName,
             'hardcopy_count' => count($items),
             'returned_location_ids' => array_values(array_unique(array_map('intval', array_column($items, 'borrowed_location_id'))))
         ];

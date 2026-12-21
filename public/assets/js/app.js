@@ -1828,9 +1828,24 @@
       var select = control.select,
         input = control.input;
       var option = select.options[select.selectedIndex];
-      input.value = select.value && option ? option.textContent.trim() : "";
+      var selected = Array.from(select.selectedOptions || []);
+      var multiSearchOpen =
+        select.multiple &&
+        document.activeElement === input &&
+        input.getAttribute("aria-expanded") === "true";
+      if (!multiSearchOpen) {
+        input.value = select.multiple
+          ? selected.length
+            ? selected.length + (selected.length === 1 ? " document selected" : " documents selected")
+            : ""
+          : select.value && option
+            ? option.textContent.trim()
+            : "";
+      }
       input.placeholder =
-        select.options[0]?.textContent.trim() || "Search and select...";
+        select.dataset.searchPlaceholder ||
+        (select.multiple ? "Search and select documents..." : select.options[0]?.textContent.trim()) ||
+        "Search and select...";
       input.disabled = select.disabled;
       input.required = select.required;
       input.setAttribute("aria-invalid", "false");
@@ -1866,6 +1881,7 @@
         list.className = "searchable-options";
         list.id = input.id + "-list";
         list.setAttribute("role", "listbox");
+        if (select.multiple) list.setAttribute("aria-multiselectable", "true");
         list.hidden = true;
         input.setAttribute("aria-controls", list.id);
 
@@ -1901,6 +1917,17 @@
         }
 
         function choose(value) {
+          if (select.multiple) {
+            var selectedOption = Array.from(select.options).find(function (option) {
+              return option.value === value;
+            });
+            if (!selectedOption) return;
+            selectedOption.selected = !selectedOption.selected;
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+            render(input.value);
+            input.focus();
+            return;
+          }
           select.value = value;
           select.dispatchEvent(new Event("change", { bubbles: true }));
           close();
@@ -1927,9 +1954,9 @@
             row.setAttribute("role", "option");
             row.setAttribute(
               "aria-selected",
-              String(select.value === option.value),
+              String(select.multiple ? option.selected : select.value === option.value),
             );
-            row.textContent = option.textContent.trim();
+            row.textContent = (select.multiple && option.selected ? "✓ " : "") + option.textContent.trim();
             row.addEventListener("pointerdown", function (event) {
               event.preventDefault();
             });
@@ -1973,6 +2000,7 @@
           list.hidden = false;
           positionList();
           input.setAttribute("aria-expanded", "true");
+          if (select.multiple) input.value = "";
           render("");
         }
 
@@ -1982,7 +2010,13 @@
           input.removeAttribute("aria-activedescendant");
           active = -1;
           var chosen = select.options[select.selectedIndex];
-          input.value = select.value && chosen ? chosen.textContent.trim() : "";
+          input.value = select.multiple
+            ? select.selectedOptions.length
+              ? select.selectedOptions.length + (select.selectedOptions.length === 1 ? " document selected" : " documents selected")
+              : ""
+            : select.value && chosen
+              ? chosen.textContent.trim()
+              : "";
         }
 
         input.addEventListener("focus", open);

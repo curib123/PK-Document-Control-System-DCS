@@ -61,7 +61,7 @@ class Document_detail_model extends CI_Model
         $borrowsByDoc = [];
         if ($domain === 'hardcopy' && $can('transfer', 'view') && $this->db->table_exists('hardcopy_borrows')) {
             $borrows = $this->db->query(
-                "SELECT bd.hardcopy_id,b.id AS borrow_id,b.borrower_name,b.borrowed_on,b.due_on,b.status,
+                "SELECT bd.hardcopy_id,b.id AS borrow_id,b.borrower_name,b.returned_by_name,b.borrowed_on,b.due_on,b.status,
                     b.returned_at,returned_location.name AS returned_location
                  FROM hardcopy_borrow_documents bd
                  JOIN hardcopy_borrows b ON b.id=bd.borrow_id
@@ -75,6 +75,7 @@ class Document_detail_model extends CI_Model
                 if (!empty($borrow['due_on'])) $details .= ' · expected return ' . $borrow['due_on'];
                 if ($borrow['status'] === 'returned')
                     $details .= ' · returned ' . $borrow['returned_at'] .
+                        (!empty($borrow['returned_by_name']) ? ' by ' . $borrow['returned_by_name'] : '') .
                         (!empty($borrow['returned_location']) ? ' to ' . $borrow['returned_location'] : '');
                 $borrowsByDoc[(int) $borrow['hardcopy_id']][] = [
                     'step_label' => $borrow['borrower_name'],
