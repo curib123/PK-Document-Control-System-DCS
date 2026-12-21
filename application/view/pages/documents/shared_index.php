@@ -92,44 +92,6 @@ foreach ($rows as $r) {
             ];
         }
 
-        if ($activeLayout === 'folder' && !empty($file_histories[$r['id']]) && !empty($file_access[$r['id']])) {
-            $historyEntries = [];
-            foreach ($file_histories[$r['id']] ?? [] as $item) {
-                $historyEntries[] = [
-                    'name' => $item['original_name'],
-                    'detail' => $item['first_name'] . ' ' . $item['last_name'] . ' — ' . $item['created_at'] .
-                        ' · ' . (!empty($item['is_current']) ? 'Current' : 'Superseded') .
-                        ' · ' . (($item['stage'] ?? '') === 'final' ? 'Final (Document Control)'
-                            : (($item['stage'] ?? '') === 'locked' ? 'Locked proposed file' : 'Proposed')) .
-                        (!empty($item['locked_at']) ? ' · Locked ' . $item['locked_at'] . ' by ' .
-                            trim(($item['locked_first_name'] ?? '') . ' ' . ($item['locked_last_name'] ?? '')) : ''),
-                    'url' => !empty($item['is_current']) && $canFile('download')
-                        ? site_url((!empty($item['locked_at']) && !$canBypassLock
-                            ? 'files/preview/' . $item['id']
-                            : 'files/download/' . $item['id']))
-                        : '',
-                    'url_label' => !empty($item['locked_at']) && !$canBypassLock ? 'Preview' : 'Download'
-                ];
-            }
-            if ($canFile('history'))
-                $buttons[] = ['type' => 'history', 'files' => $historyEntries];
-            if (!empty($latest_files[$r['id']])) {
-                $latest = $latest_files[$r['id']];
-                // Locked files are read-only: preview them from View Details. The
-                // original download remains with Download Locked Files roles.
-                $latestLocked = !empty($latest['locked_at']) && !$canBypassLock;
-                if (!$latestLocked) {
-                    if ($canFile('download')) {
-                        $isOffice = in_array(strtolower(pathinfo((string) $latest['original_name'], PATHINFO_EXTENSION)), ['docx', 'xlsx'], TRUE);
-                        $buttons[] = ['type' => 'download', 'url' => 'files/download/' . $latest['id'],
-                            'label' => $isOffice ? 'Download Original' : 'Download'];
-                        if ($isOffice)
-                            $buttons[] = ['type' => 'download', 'url' => 'files/download-pdf/' . $latest['id'],
-                                'label' => 'Download PDF', 'icon' => 'fa-solid fa-file-pdf'];
-                    }
-                }
-            }
-        }
     }
     if ($can && !empty($r['can_write']) && $r['status'] === 'active' && !$isBorrowed &&
         (isset($permissions['*']) || !empty($permissions['disposal']['direct'])))
