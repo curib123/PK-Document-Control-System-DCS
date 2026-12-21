@@ -13,17 +13,17 @@ $csrfValue = $this->security->get_csrf_hash();
             <h1 id="themeBuilderTitle"<?= !empty($embedded) ? ' class="visually-hidden"' : '' ?>>Theme Builder</h1>
             <p>Choose a brand color for buttons, links, highlights, and document headers throughout the system.</p>
         </div>
-        <?php if ($appearance['color_theme'] === 'custom'): ?>
-            <form method="post" action="<?= site_url('admin/theme/save') ?>" data-confirm="Restore the original Ruby Luxe color theme?">
-                <input type="hidden" name="<?= $csrfName ?>" value="<?= $csrfValue ?>">
-                <input type="hidden" name="confirmed" value="no">
-                <input type="hidden" name="version" value="<?= (int) $appearance['version'] ?>">
-                <button class="btn btn-light theme-reset" type="submit" name="reset_color_theme" value="1"
-                    aria-label="Reset to default color theme" title="Reset to default color theme">
-                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
-                </button>
-            </form>
-        <?php endif; ?>
+        <form method="post" action="<?= site_url('admin/theme/save') ?>" data-confirm="Restore the original Ruby Luxe color theme?">
+            <input type="hidden" name="<?= $csrfName ?>" value="<?= $csrfValue ?>">
+            <input type="hidden" name="confirmed" value="no">
+            <input type="hidden" name="version" value="<?= (int) $appearance['version'] ?>">
+            <button class="btn btn-light theme-reset" type="submit" name="reset_color_theme" value="1"
+                aria-label="Reset to default color theme"
+                title="<?= $appearance['color_theme'] === 'custom' ? 'Reset to default color theme' : 'Default color theme is already active' ?>"
+                <?= $appearance['color_theme'] === 'default' ? 'disabled' : '' ?>>
+                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+            </button>
+        </form>
     </header>
 
     <form class="theme-builder-form" method="post" action="<?= site_url('admin/theme/save') ?>"
