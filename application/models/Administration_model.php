@@ -101,7 +101,9 @@ class Administration_model extends CI_Model
     }
     public function workflows($q, $status, $page, $limit, $state = [])
     {
-        $filter = in_array($status, ['0', '1'], TRUE) ? ['w.active' => (int) $status] : [];
+        $filter = ['w.request_type !=' => 'softcopy_cancel'];
+        if (in_array($status, ['0', '1'], TRUE))
+            $filter['w.active'] = (int) $status;
         if (!empty($state['workflow_id']))
             $filter['w.id'] = (int) $state['workflow_id'];
         if (!empty($state['type']))
