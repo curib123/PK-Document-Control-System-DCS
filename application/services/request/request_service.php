@@ -28,6 +28,17 @@ class Request_service
             throw new DomainException(
                 'You don’t have permission to perform this action on the selected document.'
             );
+        if ($type === 'hardcopy_borrow') {
+            $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($payload['hardcopy_ids'] ?? [])))));
+            if (!$ids)
+                throw new DomainException('Select at least one hardcopy document.');
+            foreach ($ids as $id) {
+                $document = $this->ci->Document_model->visible('hardcopy', $id, $user);
+                if (!$document || $document['status'] !== 'active')
+                    throw new DomainException('One or more selected hardcopies are unavailable or outside your authorized scope.');
+            }
+            return;
+        }
         if (in_array($type, ['softcopy_create', 'hardcopy_create', 'external_create'], TRUE))
             return;
         if ($type === 'external_revise') {
@@ -223,6 +234,40 @@ class Request_service
             'retention_end_date' => trim((string) ($post['retention_end_date'] ?? '')),
             'creation_reason' => trim((string) ($post['creation_reason'] ?? ''))
         ];
+        if ($type === 'hardcopy_borrow') {
+            $borrower = trim((string) ($post['borrower_name'] ?? ''));
+            $subsidiary = trim((string) ($post['borrow_subsidiary'] ?? ''));
+            $borrowedOn = trim((string) ($post['borrowed_on'] ?? ''));
+            $dueOn = trim((string) ($post['due_on'] ?? ''));
+            $duration = trim((string) ($post['duration_days'] ?? ''));
+            $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($post['hardcopy_ids'] ?? [])))));
+            $validDate = static function ($value): bool {
+                return preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $value) &&
+                    ($date = DateTimeImmutable::createFromFormat('!Y-m-d', $value)) && $date->format('Y-m-d') === $value;
+            };
+            if ($borrower === '' || mb_strlen($borrower) > 190 || !$ids)
+                throw new DomainException('Enter the external borrower name and select at least one hardcopy document.');
+            if (mb_strlen($subsidiary) > 190)
+                throw new DomainException('The subsidiary name is too long.');
+            if ($subsidiary !== '' && !$this->ci->db->get_where('subsidiaries', ['name' => $subsidiary])->row_array())
+                throw new DomainException('Select a subsidiary recorded in External Documents.');
+            if (!$validDate($borrowedOn))
+                throw new DomainException('Choose a valid borrow date.');
+            if ($dueOn !== '' && (!$validDate($dueOn) || $dueOn < $borrowedOn))
+                throw new DomainException('Expected return date must be valid and on or after the borrow date.');
+            if ($duration !== '' && (!ctype_digit($duration) || (int) $duration < 1 || (int) $duration > 36500))
+                throw new DomainException('Duration must be a whole number of days from 1 to 36500.');
+            if ($dueOn !== '' && $duration !== '')
+                throw new DomainException('Enter either an expected return date or a duration, not both.');
+            if ($duration !== '')
+                $dueOn = (new DateTimeImmutable($borrowedOn))->modify('+' . (int) $duration . ' days')->format('Y-m-d');
+            $payload['borrower_name'] = $borrower;
+            $payload['borrow_subsidiary'] = $subsidiary;
+            $payload['borrowed_on'] = $borrowedOn;
+            $payload['due_on'] = $dueOn;
+            $payload['duration_days'] = $duration === '' ? 0 : (int) $duration;
+            $payload['hardcopy_ids'] = $ids;
+        }
         if (str_starts_with($type, 'scanned_')) {
             require_once APPPATH . 'services/documents/scanned_document_service.php';
             $payload = (new Scanned_document_service())->prepare($type, $post, $user, $attachment, $this->stagedPaths);
@@ -879,6 +924,10 @@ class Request_service
                 'recipient_status' => 'pending'
             ]);
             return ['transfer_id' => $this->ci->db->insert_id()];
+        }
+        if ($type === 'hardcopy_borrow') {
+            require_once APPPATH . 'services/transfer/hardcopy_borrow_service.php';
+            return (new Hardcopy_borrow_service())->approve($id, $payload, (int) $actor);
         }
         if ($type === 'disposal') {
             $documentDomain = $payload['document_domain'] ?? 'hardcopy';

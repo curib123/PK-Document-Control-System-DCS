@@ -15,6 +15,7 @@ class Notification_model extends CI_Model
         'scanned' => ['scanned_create', 'scanned_update', 'scanned_delete', 'scanned_category_create'],
         'hardcopy' => ['hardcopy_create', 'hardcopy_update'],
         'hardcopy-transfer' => ['transfer'],
+        'hardcopy-borrow' => ['hardcopy_borrow'],
         'hardcopy-disposal' => ['disposal'],
         'access-grant' => ['access'],
         'document-assign' => ['assignment']

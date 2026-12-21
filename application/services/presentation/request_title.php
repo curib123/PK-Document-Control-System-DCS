@@ -7,6 +7,10 @@ final class Request_title
     public static function resolve(string $type, array $payload, string $sourceTitle, int $requestId): string
     {
         $proposed = trim((string) ($payload['title'] ?? ''));
+        if ($type === 'hardcopy_borrow') {
+            $borrower = trim((string) ($payload['borrower_name'] ?? ''));
+            return $borrower !== '' ? 'Hardcopy borrow for ' . $borrower : 'Hardcopy Borrow Request #' . $requestId;
+        }
         $existing = trim($sourceTitle);
         $proposesTitle = in_array(
             $type, ['softcopy_create', 'softcopy_revise', 'external_create', 'external_revise', 'hardcopy_create', 'hardcopy_update'], TRUE

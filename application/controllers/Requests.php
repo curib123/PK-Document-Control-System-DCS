@@ -38,6 +38,7 @@ class Requests extends MY_Controller
             'scanned' => 'Scanned Documents',
             'hardcopy' => 'Hardcopy Documents',
             'hardcopy-transfer' => 'Hardcopy Transfers',
+            'hardcopy-borrow' => 'Hardcopy Borrow Requests',
             'hardcopy-disposal' => 'Disposal',
             'access-grant' => 'Document Access',
             'document-assign' => 'Document Assignment'
@@ -107,6 +108,7 @@ class Requests extends MY_Controller
             'external_create' => 'external_documents',
             'external_revise' => 'external_documents',
             'transfer' => 'transfer',
+            'hardcopy_borrow' => 'transfer',
             'disposal' => 'disposal',
             'assignment' => 'assignment',
             'access' => 'access'
@@ -157,6 +159,14 @@ class Requests extends MY_Controller
                 'locations' => $this->Document_model->hardcopy_locations(),
                 'users' => $this->Document_model->active_users()
             ];
+        }
+        if (in_array('hardcopy_borrow', $types, TRUE)) {
+            $data['borrow_hardcopy_options'] = $this->Document_model->options('hardcopy', $this->user);
+            $data['borrower_history'] = $this->db->table_exists('hardcopy_borrows')
+                ? $this->db->distinct()->select('borrower_name')->from('hardcopy_borrows')
+                    ->order_by('borrower_name')->get()->result_array() : [];
+            require_once APPPATH . 'services/documents/external_document_service.php';
+            $data['borrow_subsidiary_options'] = (new External_document_service())->subsidiary_names();
         }
         if (array_intersect($types, ['access', 'assignment'])) {
             $data['catalog_softcopy_options'] = $this->Document_model->options('softcopy', $this->user, TRUE);
@@ -281,7 +291,10 @@ class Requests extends MY_Controller
                     'file_extension' => $file['extension']
                 ], $file['approver_id']);
             }
-            $this->notice('Approval decision recorded.');
+            $this->notice('Approval decision recorded.', 'success', [
+                'decision' => (string) $this->input->post('decision'),
+                'remark' => trim((string) $this->input->post('remark'))
+            ]);
         } catch (Throwable $e) {
             $this->error_notice($e);
         }

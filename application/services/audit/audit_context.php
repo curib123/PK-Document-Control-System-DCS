@@ -29,7 +29,8 @@ class Audit_context
         'generated_document_number','generated_series_number','category_id','external_category_id','scanned_category_id',
         'parent_id','subsidiary_id','recipient_id','destination_location_id','destination_area_id','destination_asset_id',
         'destination_specific_id','effective_date','page_number','expires_at','revision_level','retention_start_date',
-        'retention_end_date','disposal_reason','disposal_other','date_received','date_released','creation_reason'];
+        'retention_end_date','disposal_reason','disposal_other','date_received','date_released','creation_reason',
+        'borrower_name','borrow_subsidiary','borrowed_on','due_on','duration_days'];
 
     public function __construct($db, string $route, array $post)
     {
@@ -103,6 +104,11 @@ class Audit_context
                     $payload = json_decode((string)($row['payload'] ?? ''), TRUE);
                     if (!is_array($payload)) continue;
                     $proposal = array_filter(array_intersect_key($payload, array_flip(self::PROPOSAL)), 'is_scalar');
+                    if (($row['type'] ?? '') === 'hardcopy_borrow') {
+                        $proposal['hardcopy_ids'] = array_values(array_unique(array_filter(array_map(
+                            'intval', (array) ($payload['hardcopy_ids'] ?? [])
+                        ))));
+                    }
                     if ($proposal) $out['request_details:' . $row['id']] = $proposal;
                     foreach (['scanned_document_id'=>'scanned_documents','external_document_id'=>'external_documents'] as $key=>$target)
                         if (!empty($payload[$key])) $this->add($target,(int)$payload[$key]);

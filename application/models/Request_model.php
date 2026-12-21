@@ -10,6 +10,7 @@ class Request_model extends CI_Model
         'scanned' => ['scanned_create', 'scanned_update', 'scanned_delete', 'scanned_category_create'],
         'hardcopy' => ['hardcopy_create', 'hardcopy_update'],
         'hardcopy-transfer' => ['transfer'],
+        'hardcopy-borrow' => ['hardcopy_borrow'],
         'hardcopy-disposal' => ['disposal'],
         'access-grant' => ['access'],
         'document-assign' => ['assignment']
@@ -274,8 +275,17 @@ class Request_model extends CI_Model
         ];
         $payloads = [];
         $lookups = [];
+        $hardcopyBorrowIds = [];
         foreach ($rows as $row)
+        {
             $payloads[$row['id']] = json_decode($row['payload'], TRUE) ?: [];
+            if ($row['type'] === 'hardcopy_borrow')
+                $hardcopyBorrowIds = array_merge($hardcopyBorrowIds, (array) ($payloads[$row['id']]['hardcopy_ids'] ?? []));
+        }
+        $borrowDocuments = $hardcopyBorrowIds
+            ? array_column($this->db->select('id,title,sequence_number')->from('hardcopy_documents')
+                ->where_in('id', array_unique(array_map('intval', $hardcopyBorrowIds)))->get()->result_array(), NULL, 'id')
+            : [];
         foreach ($references as $table => [$label, $fields]) {
             $ids = [];
             foreach ($payloads as $payload)
@@ -356,11 +366,25 @@ class Request_model extends CI_Model
                     $payload['retention_end_date'] ?? NULL
                 );
             }
-            foreach ($references as $table => [$unused, $fields])
+            foreach ($references as $table => [$unused, $fields]) {
                 foreach ($fields as $field => $label) {
                     if (!empty($payload[$field]))
                         $details[$label] = $lookups[$table][(int) $payload[$field]] ?? 'Previously selected record is unavailable';
                 }
+            }
+            if ($row['type'] === 'hardcopy_borrow') {
+                foreach (['borrower_name' => 'Borrower', 'borrow_subsidiary' => 'Subsidiary',
+                    'borrowed_on' => 'Borrow Date', 'due_on' => 'Expected Return Date'] as $field => $label)
+                    if (!empty($payload[$field])) $details[$label] = $payload[$field];
+                if (!empty($payload['duration_days'])) $details['Duration'] = (int) $payload['duration_days'] . ' days';
+                $titles = [];
+                foreach ((array) ($payload['hardcopy_ids'] ?? []) as $documentId) {
+                    $document = $borrowDocuments[(int) $documentId] ?? NULL;
+                    if ($document)
+                        $titles[] = $document['title'] . (!empty($document['sequence_number']) ? ' · ' . $document['sequence_number'] : '');
+                }
+                $details['Hardcopy Documents'] = $titles ? implode('; ', $titles) : 'Selected documents unavailable';
+            }
             if ($row['type'] === 'disposal' && isset($disposals[$row['id']]))
                 $details = array_merge($details, Disposal_details::recorded($disposals[$row['id']]));
             $row['detail_labels'] = $details;
