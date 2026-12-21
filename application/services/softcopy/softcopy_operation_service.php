@@ -335,20 +335,42 @@ class Softcopy_operation_service
                 'title' => $title ?: $doc['title'],
                 'series_number' => $series !== '' ? $series : NULL
             ]);
+            $proposal = $db->get_where('files', ['id' => $fileId])->row_array();
+            $defaultTemplate = $final && $requestId !== NULL && $proposal &&
+                in_array(strtolower((string) ($proposal['extension'] ?? '')), ['docx', 'xlsx', 'txt'], TRUE);
+            $defaultTemplateId = $defaultTemplate ? $fileId : 0;
             $db->where('id', $fileId)->update('files', [
-                'status' => $final ? 'superseded' : 'approved',
-                'stage' => $final ? 'locked' : 'final',
+                'status' => $defaultTemplate ? 'approved' : ($final ? 'superseded' : 'approved'),
+                'stage' => $final && !$defaultTemplate ? 'locked' : 'final',
+                'purpose' => $defaultTemplate ? 'revision_template' : 'revision',
                 'approved_by' => $actorId,
                 'approved_at' => date('Y-m-d H:i:s')
-            ] + ($final ? ['locked_at' => NULL] : []) // proposal is replaced; unlock so cleanup purges it
+            ] + ($final ? ['locked_at' => NULL] : []) // proposal is replaced; unlock for use as a template or cleanup
             );
             if ($final)
                 $this->approve_final($final, $actorId, (int) $softcopyId);
+            if ($defaultTemplate) {
+                $expiresAt = (new DateTimeImmutable('now', new DateTimeZone('Asia/Manila')))
+                    ->modify('+24 hours')->format('Y-m-d H:i:s');
+                if (!$db->insert('revision_template_releases', [
+                    'document_id' => (int) $softcopyId,
+                    'revision_id' => $revisionId,
+                    'requester_id' => (int) $ownerId,
+                    'request_id' => (int) $requestId,
+                    'file_id' => $defaultTemplateId,
+                    'uploaded_by' => (int) $actorId,
+                    'expires_at' => $expiresAt
+                ]))
+                    throw new DomainException('Unable to release the requester editable file as the revision template.');
+            }
             // Preserve historical rows/revision links, but only this approved
             // replacement remains controlled. Editable templates from the
             // previous revision are retired too; physical cleanup runs after commit.
             $db->where('domain', 'softcopy')->where('document_id', (int) $softcopyId)
-                ->where('status', 'approved')->where('id !=', $revisionFileId)
+                ->where('status', 'approved')->where('id !=', $revisionFileId);
+            if ($defaultTemplateId)
+                $db->where('id !=', $defaultTemplateId);
+            $db
                 ->set('version', 'version + 1', FALSE)->update('files', ['status' => 'superseded']);
             if ($requestId === NULL) {
                 $this->audit($softcopyId, 'active', 'active', 'direct_revise', $actorId, $reason);
