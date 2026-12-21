@@ -116,7 +116,8 @@ class File_model extends CI_Model
             "UPDATE requests
              SET result=JSON_SET(result, '$.template_downloaded_at', ?)
              WHERE id=? AND requested_by=? AND type=? AND status='approved'
-               AND JSON_EXTRACT(result, '$.template_downloaded_at') IS NULL
+               AND (JSON_EXTRACT(result, '$.template_downloaded_at') IS NULL
+                    OR JSON_UNQUOTE(JSON_EXTRACT(result, '$.template_downloaded_at'))='null')
                AND CASE
                     WHEN CHAR_LENGTH(JSON_UNQUOTE(JSON_EXTRACT(result, '$.template_expires_on'))) = 10
                     THEN CONCAT(JSON_UNQUOTE(JSON_EXTRACT(result, '$.template_expires_on')), ' 23:59:59')

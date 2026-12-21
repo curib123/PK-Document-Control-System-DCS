@@ -506,8 +506,7 @@ class Files extends MY_Controller
                 $storage = $files->last_storage;
                 $result = [
                     'template_file_id' => $fileId,
-                    'template_expires_on' => $expiresOn,
-                    'template_downloaded_at' => NULL
+                    'template_expires_on' => $expiresOn
                 ];
                 $this->db->set('version', 'version + 1', FALSE)->where([
                     'id' => $requestId,
