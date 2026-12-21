@@ -24,7 +24,7 @@ class Audit_context
         'archive_date','previous_status','new_revision_level','new_effective_date','effective_date','date_received','date_released','page_number',
         'first_name','middle_name','last_name','require_password_change','domain','original_name','extension','mime_type','size','fingerprint',
         'allocated_by','allocated_at','approved_by','approved_at','rejected_by','rejected_at','rejection_reason','uploaded_by','created_by','source_request_id',
-        'returned_by','returned_by_name','returned_location_id','borrower_name','borrowed_on','due_on','returned_at','borrowed_area_id','borrowed_specific_id','borrowed_asset_id','borrowed_location_id',
+        'returned_by','returned_by_name','return_confirmed_by','returner_name','borrow_id','returned_location_id','borrower_name','borrowed_on','due_on','returned_at','borrowed_area_id','borrowed_specific_id','borrowed_asset_id','borrowed_location_id',
         'granted_by','granted_at','revoked_by','disposal_action','disposed_by','disposed_at'];
     public const PROPOSAL = ['subject','remarks','title','description','document_number','external_document_number',
         'generated_document_number','generated_series_number','category_id','external_category_id','scanned_category_id',
@@ -110,13 +110,25 @@ class Audit_context
                             'intval', (array) ($payload['hardcopy_ids'] ?? [])
                         ))));
                     }
-                    if (($row['type'] ?? '') === 'hardcopy_return' && !empty($payload['borrow_id']))
-                    {
-                        $borrowId = (int) $payload['borrow_id'];
-                        $this->add('hardcopy_borrows', $borrowId);
-                        foreach ($this->rows('hardcopy_borrow_documents', 'borrow_id', [$borrowId], FALSE) as $item)
+                    if (($row['type'] ?? '') === 'hardcopy_return') {
+                        $itemIds = array_values(array_unique(array_filter(array_map(
+                            'intval', (array) ($payload['borrow_document_ids'] ?? [])
+                        ))));
+                        if (!$itemIds && !empty($payload['borrow_id'])) {
+                            $items = $this->rows('hardcopy_borrow_documents', 'borrow_id', [(int) $payload['borrow_id']], FALSE);
+                            $itemIds = array_map(static fn($item) => (int) $item['id'], $items);
+                        } else {
+                            $items = $this->rows('hardcopy_borrow_documents', 'id', $itemIds, FALSE);
+                        }
+                        foreach ($items as $item) {
+                            $this->add('hardcopy_borrows', (int) $item['borrow_id']);
                             $this->add('hardcopy_documents', (int) $item['hardcopy_id']);
+                        }
                     }
+                    if (($row['type'] ?? '') === 'hardcopy_return')
+                        $proposal['borrow_document_ids'] = array_values(array_unique(array_filter(array_map(
+                            'intval', (array) ($payload['borrow_document_ids'] ?? [])
+                        ))));
                     if ($proposal) $out['request_details:' . $row['id']] = $proposal;
                     foreach (['scanned_document_id'=>'scanned_documents','external_document_id'=>'external_documents'] as $key=>$target)
                         if (!empty($payload[$key])) $this->add($target,(int)$payload[$key]);

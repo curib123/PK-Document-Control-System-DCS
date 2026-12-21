@@ -82,7 +82,7 @@ class Document_model extends CI_Model
         }
         if ($domain === 'hardcopy' && $this->db->table_exists('hardcopy_borrows')) {
             $borrowed = "EXISTS (SELECT 1 FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows hb ON hb.id=bd.borrow_id
-                WHERE bd.hardcopy_id=d.id AND hb.status='borrowed')";
+                WHERE bd.hardcopy_id=d.id AND bd.returned_at IS NULL AND hb.status='borrowed')";
             if ($status === 'borrowed')
                 $this->db->where('d.status', 'active')->where($borrowed, NULL, FALSE);
             elseif ($status === 'active')
@@ -174,15 +174,15 @@ class Document_model extends CI_Model
             if ($this->db->table_exists('hardcopy_borrows'))
                 $this->db->select(
                     "EXISTS (SELECT 1 FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows hb ON hb.id=bd.borrow_id
-                        WHERE bd.hardcopy_id=d.id AND hb.status='borrowed') AS is_borrowed,
+                        WHERE bd.hardcopy_id=d.id AND bd.returned_at IS NULL AND hb.status='borrowed') AS is_borrowed,
                      (SELECT hb.id FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows hb ON hb.id=bd.borrow_id
-                        WHERE bd.hardcopy_id=d.id AND hb.status='borrowed' ORDER BY hb.id DESC LIMIT 1) AS borrow_id,
+                        WHERE bd.hardcopy_id=d.id AND bd.returned_at IS NULL AND hb.status='borrowed' ORDER BY hb.id DESC LIMIT 1) AS borrow_id,
                      (SELECT hb.borrower_name FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows hb ON hb.id=bd.borrow_id
-                        WHERE bd.hardcopy_id=d.id AND hb.status='borrowed' ORDER BY hb.id DESC LIMIT 1) AS borrower_name,
+                        WHERE bd.hardcopy_id=d.id AND bd.returned_at IS NULL AND hb.status='borrowed' ORDER BY hb.id DESC LIMIT 1) AS borrower_name,
                      (SELECT hb.borrowed_on FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows hb ON hb.id=bd.borrow_id
-                        WHERE bd.hardcopy_id=d.id AND hb.status='borrowed' ORDER BY hb.id DESC LIMIT 1) AS borrowed_on,
+                        WHERE bd.hardcopy_id=d.id AND bd.returned_at IS NULL AND hb.status='borrowed' ORDER BY hb.id DESC LIMIT 1) AS borrowed_on,
                      (SELECT hb.due_on FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows hb ON hb.id=bd.borrow_id
-                        WHERE bd.hardcopy_id=d.id AND hb.status='borrowed' ORDER BY hb.id DESC LIMIT 1) AS due_on",
+                        WHERE bd.hardcopy_id=d.id AND bd.returned_at IS NULL AND hb.status='borrowed' ORDER BY hb.id DESC LIMIT 1) AS due_on",
                     FALSE
                 );
             else
@@ -219,7 +219,7 @@ class Document_model extends CI_Model
             return FALSE;
         return (bool) $this->db->query(
             "SELECT 1 FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows b ON b.id=bd.borrow_id
-             WHERE bd.hardcopy_id=? AND b.status='borrowed' LIMIT 1", [$id]
+             WHERE bd.hardcopy_id=? AND bd.returned_at IS NULL AND b.status='borrowed' LIMIT 1", [$id]
         )->row_array();
     }
 
@@ -272,7 +272,7 @@ class Document_model extends CI_Model
         if ($domain === 'hardcopy' && !$catalog && $this->db->table_exists('hardcopy_borrows'))
             $this->db->where(
                 "NOT EXISTS (SELECT 1 FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows hb ON hb.id=bd.borrow_id
-                    WHERE bd.hardcopy_id=d.id AND hb.status='borrowed')",
+                    WHERE bd.hardcopy_id=d.id AND bd.returned_at IS NULL AND hb.status='borrowed')",
                 NULL,
                 FALSE
             );
@@ -405,7 +405,7 @@ class Document_model extends CI_Model
             ->join('users h', 'h.id=d.holder_id')
             ->where('d.status', 'active')->where($scope, NULL, FALSE)
             ->where("NOT EXISTS (SELECT 1 FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows hb ON hb.id=bd.borrow_id
-                WHERE bd.hardcopy_id=d.id AND hb.status='borrowed')", NULL, FALSE)
+                WHERE bd.hardcopy_id=d.id AND bd.returned_at IS NULL AND hb.status='borrowed')", NULL, FALSE)
             ->order_by('d.title')->order_by('d.id')->get()->result_array();
     }
 

@@ -26,7 +26,7 @@ final class Hardcopy_borrow_service
                 throw new DomainException('A selected hardcopy is no longer active. Return the request for correction.');
             $openLoan = $this->ci->db->query(
                 'SELECT bd.id FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows b ON b.id=bd.borrow_id
-                 WHERE bd.hardcopy_id=? AND b.status=\'borrowed\' LIMIT 1', [$id]
+                 WHERE bd.hardcopy_id=? AND bd.returned_at IS NULL AND b.status=\'borrowed\' LIMIT 1', [$id]
             )->row_array();
             if ($openLoan)
                 throw new DomainException('A selected hardcopy is already borrowed. Return the request for correction.');

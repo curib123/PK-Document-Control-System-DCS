@@ -61,8 +61,9 @@ class Document_detail_model extends CI_Model
         $borrowsByDoc = [];
         if ($domain === 'hardcopy' && $can('transfer', 'view') && $this->db->table_exists('hardcopy_borrows')) {
             $borrows = $this->db->query(
-                "SELECT bd.hardcopy_id,b.id AS borrow_id,b.borrower_name,b.returned_by_name,b.borrowed_on,b.due_on,b.status,
-                    b.returned_at,returned_location.name AS returned_location
+                "SELECT bd.hardcopy_id,b.id AS borrow_id,b.borrower_name,bd.returned_by_name,b.borrowed_on,b.due_on,
+                    CASE WHEN bd.returned_at IS NULL THEN 'borrowed' ELSE 'returned' END AS status,
+                    bd.returned_at,returned_location.name AS returned_location
                  FROM hardcopy_borrow_documents bd
                  JOIN hardcopy_borrows b ON b.id=bd.borrow_id
                  LEFT JOIN locations returned_location ON returned_location.id=bd.returned_location_id

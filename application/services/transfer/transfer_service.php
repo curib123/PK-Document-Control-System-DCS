@@ -74,7 +74,7 @@ class Transfer_service
             }
             if ($this->ci->db->query(
                 "SELECT 1 FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows b ON b.id=bd.borrow_id
-                 WHERE bd.hardcopy_id=? AND b.status='borrowed' LIMIT 1", [(int) $transfer['hardcopy_id']]
+                 WHERE bd.hardcopy_id=? AND bd.returned_at IS NULL AND b.status='borrowed' LIMIT 1", [(int) $transfer['hardcopy_id']]
             )->row_array())
                 throw new DomainException('A borrowed hardcopy cannot be transferred until its return is confirmed.');
             $location = $this->ci->db->get_where('locations', [

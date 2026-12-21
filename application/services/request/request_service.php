@@ -41,11 +41,12 @@ class Request_service
         }
         if ($type === 'hardcopy_return') {
             require_once APPPATH . 'services/transfer/hardcopy_return_service.php';
+            $documentIds = array_map('intval', (array) ($payload['borrow_document_ids'] ?? []));
             $borrowId = (int) ($payload['borrow_id'] ?? 0);
             $returnerName = trim((string) ($payload['returner_name'] ?? ''));
-            if ($borrowId < 1 || $returnerName === '' || mb_strlen($returnerName) > 190)
-                throw new DomainException('Select an active borrow and enter the name of the person who returned the hardcopy.');
-            (new Hardcopy_return_service())->assert_returnable($borrowId, $user);
+            if ($returnerName === '' || mb_strlen($returnerName) > 190)
+                throw new DomainException('Enter the name of the person who returned the hardcopy.');
+            (new Hardcopy_return_service())->assert_returnable($documentIds, $user, $borrowId);
             return;
         }
         if (in_array($type, ['softcopy_create', 'hardcopy_create', 'external_create'], TRUE))
@@ -224,6 +225,9 @@ class Request_service
             'external_document_id' => (int) ($post['external_document_id'] ?? 0),
             'recipient_id' => (int) ($post['recipient_id'] ?? 0),
             'borrow_id' => (int) ($post['borrow_id'] ?? 0),
+            'borrow_document_ids' => array_values(array_unique(array_filter(array_map(
+                'intval', (array) ($post['borrow_document_ids'] ?? [])
+            )))),
             'returner_name' => trim((string) ($post['returner_name'] ?? '')),
             'expires_at' => trim((string) ($post['expires_at'] ?? '')),
             'destination_location_id' => (int) ($post['destination_location_id'] ?? 0),
@@ -644,7 +648,11 @@ class Request_service
 
             if ($r['type'] === 'hardcopy_return') {
                 require_once APPPATH . 'services/transfer/hardcopy_return_service.php';
-                (new Hardcopy_return_service())->reserve_request((int) $r['id'], (int) ($currentPayload['borrow_id'] ?? 0));
+                (new Hardcopy_return_service())->reserve_request(
+                    (int) $r['id'],
+                    (array) ($currentPayload['borrow_document_ids'] ?? []),
+                    (int) ($currentPayload['borrow_id'] ?? 0)
+                );
             }
 
             if (in_array($r['type'], ['access', 'assignment'], TRUE)) {
@@ -954,9 +962,10 @@ class Request_service
             require_once APPPATH . 'services/transfer/hardcopy_return_service.php';
             return (new Hardcopy_return_service())->complete(
                 $id,
-                (int) ($payload['borrow_id'] ?? 0),
+                (array) ($payload['borrow_document_ids'] ?? []),
                 trim((string) ($payload['returner_name'] ?? '')),
-                (int) $actor
+                (int) $actor,
+                (int) ($payload['borrow_id'] ?? 0)
             );
         }
         if ($type === 'disposal') {

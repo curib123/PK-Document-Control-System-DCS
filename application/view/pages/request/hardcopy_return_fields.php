@@ -2,17 +2,20 @@
 <input type="hidden" name="type" value="hardcopy_return">
 
 <div class="col-12">
-  <label class="form-label" for="returnBorrowId">Active External Borrow</label>
-  <select class="form-select" id="returnBorrowId" name="borrow_id" data-searchable required autocomplete="off">
-    <option value="">Select an active borrow</option>
+  <label class="form-label" for="returnHardcopies">Borrowed Hardcopy Documents</label>
+  <select class="form-select" id="returnHardcopies" name="borrow_document_ids[]" data-searchable multiple required
+    data-search-placeholder="Search borrowed hardcopy documents..." autocomplete="off">
     <?php foreach ($return_borrow_options as $borrow): ?>
-      <option value="<?= (int) $borrow['id'] ?>">
-        <?= html_escape($borrow['borrower_name'] . ' · ' . $borrow['documents'] . ' · borrowed ' . $borrow['borrowed_on'] .
+      <option value="<?= (int) $borrow['borrow_document_id'] ?>">
+        <?= html_escape($borrow['borrower_name'] . ' · ' . $borrow['title'] .
+          (!empty($borrow['sequence_number']) ? ' · ' . $borrow['sequence_number'] : '') .
+          (!empty($borrow['return_location']) ? ' · return to ' . $borrow['return_location'] : '') .
+          ' · borrowed ' . $borrow['borrowed_on'] .
           (!empty($borrow['due_on']) ? ' · due ' . $borrow['due_on'] : '')) ?>
       </option>
     <?php endforeach; ?>
   </select>
-  <div class="form-text">The assigned Step 1 approver confirms that every listed hardcopy is physically back at its recorded location.</div>
+  <div class="form-text">Select one or more borrowed hardcopies. The assigned Step 1 approver confirms each selected item is physically back at its recorded location.</div>
 </div>
 <div class="col-md-6">
   <label class="form-label" for="returnerName">Who Returned the Hardcopy?</label>

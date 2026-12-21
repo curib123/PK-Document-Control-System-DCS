@@ -277,27 +277,34 @@ class Request_model extends CI_Model
         $payloads = [];
         $lookups = [];
         $hardcopyBorrowIds = [];
-        $returnBorrowIds = [];
+        $returnBorrowDocumentIds = [];
         foreach ($rows as $row)
         {
             $payloads[$row['id']] = json_decode($row['payload'], TRUE) ?: [];
             if ($row['type'] === 'hardcopy_borrow')
                 $hardcopyBorrowIds = array_merge($hardcopyBorrowIds, (array) ($payloads[$row['id']]['hardcopy_ids'] ?? []));
-            if ($row['type'] === 'hardcopy_return' && !empty($payloads[$row['id']]['borrow_id']))
-                $returnBorrowIds[] = (int) $payloads[$row['id']]['borrow_id'];
+            if ($row['type'] === 'hardcopy_return') {
+                $returnBorrowDocumentIds = array_merge($returnBorrowDocumentIds, array_map('intval',
+                    (array) ($payloads[$row['id']]['borrow_document_ids'] ?? [])));
+                if (empty($payloads[$row['id']]['borrow_document_ids']) && !empty($payloads[$row['id']]['borrow_id']))
+                    $returnBorrowDocumentIds = array_merge($returnBorrowDocumentIds,
+                        array_map('intval', array_column($this->db->get_where('hardcopy_borrow_documents', [
+                            'borrow_id' => (int) $payloads[$row['id']]['borrow_id']
+                        ])->result_array(), 'id')));
+            }
         }
         $borrowDocuments = $hardcopyBorrowIds
             ? array_column($this->db->select('id,title,sequence_number')->from('hardcopy_documents')
                 ->where_in('id', array_unique(array_map('intval', $hardcopyBorrowIds)))->get()->result_array(), NULL, 'id')
             : [];
         $returnDetails = [];
-        if ($returnBorrowIds) {
-            foreach ($this->db->select('b.id AS borrow_id,b.borrower_name,b.borrowed_on,b.due_on,
+        if ($returnBorrowDocumentIds) {
+            foreach ($this->db->select('bd.id AS borrow_document_id,b.id AS borrow_id,b.borrower_name,b.borrowed_on,b.due_on,
                 d.title,d.sequence_number,l.name AS location_name', FALSE)
                 ->from('hardcopy_borrows b')->join('hardcopy_borrow_documents bd', 'bd.borrow_id=b.id')
                 ->join('hardcopy_documents d', 'd.id=bd.hardcopy_id')->join('locations l', 'l.id=bd.borrowed_location_id', 'left')
-                ->where_in('b.id', array_unique($returnBorrowIds))->order_by('d.title')->get()->result_array() as $borrow)
-                $returnDetails[(int) $borrow['borrow_id']][] = $borrow;
+                ->where_in('bd.id', array_unique($returnBorrowDocumentIds))->order_by('d.title')->get()->result_array() as $borrow)
+                $returnDetails[(int) $borrow['borrow_document_id']] = $borrow;
         }
         foreach ($references as $table => [$label, $fields]) {
             $ids = [];
@@ -399,15 +406,21 @@ class Request_model extends CI_Model
                 $details['Hardcopy Documents'] = $titles ? implode('; ', $titles) : 'Selected documents unavailable';
             }
             if ($row['type'] === 'hardcopy_return') {
-                $borrowId = (int) ($payload['borrow_id'] ?? 0);
-                $items = $returnDetails[$borrowId] ?? [];
                 if (!empty($payload['returner_name'])) $details['Returned By'] = $payload['returner_name'];
+                $items = [];
+                $documentIds = array_map('intval', (array) ($payload['borrow_document_ids'] ?? []));
+                if (!$documentIds && !empty($payload['borrow_id']))
+                    $documentIds = array_map('intval', array_column($this->db->get_where('hardcopy_borrow_documents', [
+                        'borrow_id' => (int) $payload['borrow_id']
+                    ])->result_array(), 'id'));
+                foreach ($documentIds as $documentId)
+                    if (isset($returnDetails[$documentId])) $items[] = $returnDetails[$documentId];
                 if ($items) {
-                    $details['Borrower'] = $items[0]['borrower_name'];
-                    $details['Borrow Date'] = $items[0]['borrowed_on'];
-                    if (!empty($items[0]['due_on'])) $details['Expected Return Date'] = $items[0]['due_on'];
+                    $details['Borrowers'] = implode('; ', array_values(array_unique(array_column($items, 'borrower_name'))));
+                    $details['Borrow Dates'] = implode('; ', array_values(array_unique(array_column($items, 'borrowed_on'))));
                     $details['Hardcopies and Recorded Return Locations'] = implode('; ', array_map(
-                        static fn($item) => $item['title'] . (!empty($item['sequence_number']) ? ' · ' . $item['sequence_number'] : '') .
+                        static fn($item) => $item['borrower_name'] . ' · ' . $item['title'] .
+                            (!empty($item['sequence_number']) ? ' · ' . $item['sequence_number'] : '') .
                             ' → ' . ($item['location_name'] ?: 'Location not recorded'),
                         $items
                     ));
