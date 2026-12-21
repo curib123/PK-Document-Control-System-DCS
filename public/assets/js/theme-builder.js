@@ -55,7 +55,7 @@
       preview.id = "theme-builder-live-preview";
       document.head.appendChild(preview);
     }
-    preview.textContent = ":root{" + paletteCss.join(";") + "}";
+    preview.textContent = ":root,:root[data-theme=\"dark\"]{" + paletteCss.join(";") + "}";
   }
 
   picker.addEventListener("input", function () {
