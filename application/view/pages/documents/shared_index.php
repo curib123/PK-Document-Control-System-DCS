@@ -37,7 +37,8 @@ foreach ($rows as $r) {
     $cells = [];
     $display = [];
     foreach ($dt_columns as $field => $label) {
-        $val = $r[$field] ?? '';
+        $val = $field === 'status' && $cfg['domain'] === 'hardcopy' && !empty($r['is_borrowed'])
+            ? 'Borrowed' : ($r[$field] ?? '');
         $cells[$field] = $val;
         $display[$label] = $val;
     }
@@ -70,7 +71,8 @@ foreach ($rows as $r) {
         ];
     }
     $buttons = [['type' => 'view']];
-    $canEdit = $can && !empty($r['can_write']) && $r['status'] === 'active' &&
+    $isBorrowed = $cfg['domain'] === 'hardcopy' && !empty($r['is_borrowed']);
+    $canEdit = $can && !empty($r['can_write']) && $r['status'] === 'active' && !$isBorrowed &&
         !($cfg['domain'] === 'softcopy' && !empty($latest_files[$r['id']]['locked_at']));
     if ($canEdit)
         $buttons[] = ['type' => 'edit', 'title' => $cfg['domain'] === 'softcopy' ? 'Correct Softcopy Details' : 'Edit Hardcopy Document'];
@@ -129,7 +131,7 @@ foreach ($rows as $r) {
             }
         }
     }
-    if ($can && !empty($r['can_write']) && $r['status'] === 'active' &&
+    if ($can && !empty($r['can_write']) && $r['status'] === 'active' && !$isBorrowed &&
         (isset($permissions['*']) || !empty($permissions['disposal']['direct'])))
         $buttons[] = [
             'type' => 'action',
@@ -179,7 +181,7 @@ $dt_dir = strtolower($table['dir']);
 $dt_sortable = $cfg['domain'] === 'hardcopy'
     ? ['title', 'sequence_number', 'status'] : ['title', 'document_number', 'status'];
 $dt_date_filters = TRUE;
-$dt_filters = ['status' => ['' => 'Status (All)', 'active' => 'Active', 'disposed' => 'Disposed', 'cancelled' => 'Cancelled']];
+$dt_filters = ['status' => ['' => 'Status (All)', 'active' => 'Available', 'borrowed' => 'Borrowed', 'disposed' => 'Disposed', 'cancelled' => 'Cancelled']];
 if ($cfg['domain'] === 'hardcopy')
     $dt_filters['retention'] = [
         '' => 'All Retention',

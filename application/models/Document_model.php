@@ -80,7 +80,16 @@ class Document_model extends CI_Model
             else
                 $this->Folder_model->scope_documents($domain, $browser, 'd');
         }
-        if ($status !== '' && in_array($status, ['active', 'disposed', 'cancelled'], TRUE))
+        if ($domain === 'hardcopy' && $this->db->table_exists('hardcopy_borrows')) {
+            $borrowed = "EXISTS (SELECT 1 FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows hb ON hb.id=bd.borrow_id
+                WHERE bd.hardcopy_id=d.id AND hb.status='borrowed')";
+            if ($status === 'borrowed')
+                $this->db->where('d.status', 'active')->where($borrowed, NULL, FALSE);
+            elseif ($status === 'active')
+                $this->db->where('d.status', 'active')->where("NOT ($borrowed)", NULL, FALSE);
+            elseif (in_array($status, ['disposed', 'cancelled'], TRUE))
+                $this->db->where('d.status', $status);
+        } elseif ($status !== '' && in_array($status, ['active', 'disposed', 'cancelled'], TRUE))
             $this->db->where('d.status', $status);
         foreach (['from' => ' >=', 'to' => ' <='] as $name => $operator) {
             if (!empty($filters[$name]))
@@ -162,6 +171,22 @@ class Document_model extends CI_Model
                 ->join('locations l', 'l.id=d.location_id', 'left')->select('l.name AS location_name')
                 ->join('users h', 'h.id=d.holder_id', 'left')
                 ->select('CONCAT_WS(" ",h.first_name,h.last_name) AS holder_name');
+            if ($this->db->table_exists('hardcopy_borrows'))
+                $this->db->select(
+                    "EXISTS (SELECT 1 FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows hb ON hb.id=bd.borrow_id
+                        WHERE bd.hardcopy_id=d.id AND hb.status='borrowed') AS is_borrowed,
+                     (SELECT hb.id FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows hb ON hb.id=bd.borrow_id
+                        WHERE bd.hardcopy_id=d.id AND hb.status='borrowed' ORDER BY hb.id DESC LIMIT 1) AS borrow_id,
+                     (SELECT hb.borrower_name FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows hb ON hb.id=bd.borrow_id
+                        WHERE bd.hardcopy_id=d.id AND hb.status='borrowed' ORDER BY hb.id DESC LIMIT 1) AS borrower_name,
+                     (SELECT hb.borrowed_on FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows hb ON hb.id=bd.borrow_id
+                        WHERE bd.hardcopy_id=d.id AND hb.status='borrowed' ORDER BY hb.id DESC LIMIT 1) AS borrowed_on,
+                     (SELECT hb.due_on FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows hb ON hb.id=bd.borrow_id
+                        WHERE bd.hardcopy_id=d.id AND hb.status='borrowed' ORDER BY hb.id DESC LIMIT 1) AS due_on",
+                    FALSE
+                );
+            else
+                $this->db->select('0 AS is_borrowed,NULL AS borrow_id,NULL AS borrower_name,NULL AS borrowed_on,NULL AS due_on', FALSE);
         }
         $sorts = [
             'title' => 'd.title',
@@ -186,6 +211,16 @@ class Document_model extends CI_Model
     {
         $c = $this->config($domain);
         return $this->db->get_where($c['table'], ['id' => (int) $id])->row_array();
+    }
+
+    public function is_hardcopy_borrowed(int $id): bool
+    {
+        if ($id < 1 || !$this->db->table_exists('hardcopy_borrows'))
+            return FALSE;
+        return (bool) $this->db->query(
+            "SELECT 1 FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows b ON b.id=bd.borrow_id
+             WHERE bd.hardcopy_id=? AND b.status='borrowed' LIMIT 1", [$id]
+        )->row_array();
     }
 
     public function retention_alerts($viewer)
@@ -234,6 +269,13 @@ class Document_model extends CI_Model
         $c = $this->config($domain);
         $scope = $direct ? $this->write_scope($domain, $viewer) : $this->scope($domain, $viewer, 'd', $catalog);
         $this->db->from($c['table'] . ' d')->where('d.status', 'active')->where($scope, NULL, FALSE);
+        if ($domain === 'hardcopy' && !$catalog && $this->db->table_exists('hardcopy_borrows'))
+            $this->db->where(
+                "NOT EXISTS (SELECT 1 FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows hb ON hb.id=bd.borrow_id
+                    WHERE bd.hardcopy_id=d.id AND hb.status='borrowed')",
+                NULL,
+                FALSE
+            );
         if ($catalog)
             return $this->db->select($domain === 'softcopy'
                 ? 'd.id,d.document_number,d.title' : 'd.id,d.title,d.sequence_number')
@@ -362,6 +404,8 @@ class Document_model extends CI_Model
             ->join('locations l', 'l.id=d.location_id', 'left')
             ->join('users h', 'h.id=d.holder_id')
             ->where('d.status', 'active')->where($scope, NULL, FALSE)
+            ->where("NOT EXISTS (SELECT 1 FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows hb ON hb.id=bd.borrow_id
+                WHERE bd.hardcopy_id=d.id AND hb.status='borrowed')", NULL, FALSE)
             ->order_by('d.title')->order_by('d.id')->get()->result_array();
     }
 

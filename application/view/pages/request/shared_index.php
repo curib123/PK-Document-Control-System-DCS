@@ -182,8 +182,9 @@ foreach ($rows as $row) {
     [
       'key' => $documentDomain === 'hardcopy' ? 'storage' : 'revision',
       'title' => $row['type'] === 'hardcopy_borrow' ? 'External Borrow Details' :
+        ($row['type'] === 'hardcopy_return' ? 'Return Confirmation Details' :
         ($documentDomain === 'hardcopy' ? 'Proposed Storage & Custody' :
-        ($documentDomain === 'external' ? 'Proposed External Document' : 'Proposed Classification & Revision')),
+        ($documentDomain === 'external' ? 'Proposed External Document' : 'Proposed Classification & Revision'))),
       'fields' => $detail,
       'empty' => 'No additional proposed metadata recorded.'
     ],
@@ -390,6 +391,8 @@ foreach ($rows as $row) {
   $templateSteps = $isTemplate ? ($snapshot['steps'] ?? []) : [];
   $needsTemplate = $templateSteps && $row['current_node'] === $templateSteps[count($templateSteps) - 1]['key'];
   $decisions = ['approved' => 'Approve', 'rejected' => 'Reject'];
+  if ($row['type'] === 'hardcopy_return' && $task && ($stepIndex ?? -1) === 0)
+    $decisions['approved'] = 'Confirm Return';
   if (!$isTemplate)
     $decisions['returned'] = 'Return';
   if ($task && $row['status'] === 'submitted')
@@ -400,10 +403,12 @@ foreach ($rows as $row) {
         'decision' => $decision,
         'skip_remarks' => $tab === 'scanned',
         'label' => $label,
-        'description' => $decision === 'returned' ? $returnDescription : match ($decision) {
+        'description' => $row['type'] === 'hardcopy_return' && $decision === 'approved' && ($stepIndex ?? -1) === 0
+          ? 'Confirm that every listed hardcopy has physically returned to its recorded location.'
+          : ($decision === 'returned' ? $returnDescription : match ($decision) {
           'approved' => 'Approve this workflow step for ' . $headerTitle . '.',
           'rejected' => 'Reject this request and end its approval workflow.'
-        },
+        }),
         'icon' => $decision === 'approved'
           ? 'fa-solid fa-check'
           : ($decision === 'rejected'

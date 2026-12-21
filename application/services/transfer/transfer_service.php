@@ -72,6 +72,11 @@ class Transfer_service
             ) {
                 throw new DomainException('Hardcopy holder or status changed after approval.');
             }
+            if ($this->ci->db->query(
+                "SELECT 1 FROM hardcopy_borrow_documents bd JOIN hardcopy_borrows b ON b.id=bd.borrow_id
+                 WHERE bd.hardcopy_id=? AND b.status='borrowed' LIMIT 1", [(int) $transfer['hardcopy_id']]
+            )->row_array())
+                throw new DomainException('A borrowed hardcopy cannot be transferred until its return is confirmed.');
             $location = $this->ci->db->get_where('locations', [
                 'id' => (int) $destination['location_id'],
                 'active' => 1

@@ -20,6 +20,7 @@ final class Request_policy
         'hardcopy_update' => 'Update Hardcopy Document',
         'transfer' => 'Transfer Hardcopy Document',
         'hardcopy_borrow' => 'Borrow Hardcopy Documents',
+        'hardcopy_return' => 'Return Borrowed Hardcopy Documents',
         'disposal' => 'Dispose Document',
         'access' => 'Request Document Access',
         'assignment' => 'Request Document Assignment'
@@ -50,6 +51,7 @@ final class Request_policy
             'hardcopy_update' => 'hardcopy',
             'transfer' => 'transfer',
             'hardcopy_borrow' => 'transfer',
+            'hardcopy_return' => 'transfer',
             'assignment' => 'assignment',
             'access' => 'access',
             'disposal' => 'disposal'

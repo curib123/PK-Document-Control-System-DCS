@@ -34,9 +34,17 @@ class Request_service
                 throw new DomainException('Select at least one hardcopy document.');
             foreach ($ids as $id) {
                 $document = $this->ci->Document_model->visible('hardcopy', $id, $user);
-                if (!$document || $document['status'] !== 'active')
+                if (!$document || $document['status'] !== 'active' || $this->ci->Document_model->is_hardcopy_borrowed($id))
                     throw new DomainException('One or more selected hardcopies are unavailable or outside your authorized scope.');
             }
+            return;
+        }
+        if ($type === 'hardcopy_return') {
+            require_once APPPATH . 'services/transfer/hardcopy_return_service.php';
+            $borrowId = (int) ($payload['borrow_id'] ?? 0);
+            if ($borrowId < 1)
+                throw new DomainException('Select an active external hardcopy borrow to return.');
+            (new Hardcopy_return_service())->assert_returnable($borrowId, $user);
             return;
         }
         if (in_array($type, ['softcopy_create', 'hardcopy_create', 'external_create'], TRUE))
@@ -69,6 +77,9 @@ class Request_service
             throw new DomainException(
                 'The selected document is unavailable or you don’t have permission to access it.'
             );
+        if ($domain === 'hardcopy' && in_array($type, ['hardcopy_update', 'transfer', 'disposal'], TRUE) &&
+            $this->ci->Document_model->is_hardcopy_borrowed((int) $hardcopyId))
+            throw new DomainException('This hardcopy is currently borrowed and cannot be changed, transferred, or disposed of.');
     }
 
     public function save($tab, $post, $user, $attachment = NULL, bool $submit = FALSE)
@@ -211,6 +222,7 @@ class Request_service
             'external_category_id' => (int) ($post['external_category_id'] ?? 0),
             'external_document_id' => (int) ($post['external_document_id'] ?? 0),
             'recipient_id' => (int) ($post['recipient_id'] ?? 0),
+            'borrow_id' => (int) ($post['borrow_id'] ?? 0),
             'expires_at' => trim((string) ($post['expires_at'] ?? '')),
             'destination_location_id' => (int) ($post['destination_location_id'] ?? 0),
             'destination_area_id' => (int) ($post['destination_area_id'] ?? 0),
@@ -628,6 +640,11 @@ class Request_service
                 throw new DomainException('Request submission permission is required.');
             $currentPayload = json_decode($r['payload'], TRUE) ?: [];
 
+            if ($r['type'] === 'hardcopy_return') {
+                require_once APPPATH . 'services/transfer/hardcopy_return_service.php';
+                (new Hardcopy_return_service())->reserve_request((int) $r['id'], (int) ($currentPayload['borrow_id'] ?? 0));
+            }
+
             if (in_array($r['type'], ['access', 'assignment'], TRUE)) {
                 $currentPayload['recipient_id'] = (int) $r['requested_by'];
                 $encoded = json_encode($currentPayload, JSON_UNESCAPED_UNICODE);
@@ -904,6 +921,8 @@ class Request_service
                 throw new DomainException(
                     'Unable to proceed. Please ensure the hardcopy, recipient, and destination are all active and available.'
                 );
+            if ($this->ci->Document_model->is_hardcopy_borrowed($hard))
+                throw new DomainException('A borrowed hardcopy cannot be transferred until its return is confirmed.');
             $destination = [
                 'area_id' => $loc['area_id'],
                 'specific_id' => $loc['specific_id'],
@@ -929,6 +948,10 @@ class Request_service
             require_once APPPATH . 'services/transfer/hardcopy_borrow_service.php';
             return (new Hardcopy_borrow_service())->approve($id, $payload, (int) $actor);
         }
+        if ($type === 'hardcopy_return') {
+            require_once APPPATH . 'services/transfer/hardcopy_return_service.php';
+            return (new Hardcopy_return_service())->complete($id, (int) ($payload['borrow_id'] ?? 0), (int) $actor);
+        }
         if ($type === 'disposal') {
             $documentDomain = $payload['document_domain'] ?? 'hardcopy';
             if ($documentDomain === 'external') {
@@ -949,6 +972,8 @@ class Request_service
                     throw new DomainException(
                         'This hardcopy is no longer available for disposal. It may have already been disposed of or deactivated.'
                     );
+                if ($this->ci->Document_model->is_hardcopy_borrowed($hard))
+                    throw new DomainException('A borrowed hardcopy cannot be disposed of until its return is confirmed.');
                 $documentId = $hard;
                 $table = 'hardcopy_documents';
             }

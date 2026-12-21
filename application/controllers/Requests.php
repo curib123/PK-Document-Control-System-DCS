@@ -39,6 +39,7 @@ class Requests extends MY_Controller
             'hardcopy' => 'Hardcopy Documents',
             'hardcopy-transfer' => 'Hardcopy Transfers',
             'hardcopy-borrow' => 'Hardcopy Borrow Requests',
+            'hardcopy-return' => 'Hardcopy Return Confirmations',
             'hardcopy-disposal' => 'Disposal',
             'access-grant' => 'Document Access',
             'document-assign' => 'Document Assignment'
@@ -109,6 +110,7 @@ class Requests extends MY_Controller
             'external_revise' => 'external_documents',
             'transfer' => 'transfer',
             'hardcopy_borrow' => 'transfer',
+            'hardcopy_return' => 'transfer',
             'disposal' => 'disposal',
             'assignment' => 'assignment',
             'access' => 'access'
@@ -167,6 +169,10 @@ class Requests extends MY_Controller
                     ->order_by('borrower_name')->get()->result_array() : [];
             require_once APPPATH . 'services/documents/external_document_service.php';
             $data['borrow_subsidiary_options'] = (new External_document_service())->subsidiary_names();
+        }
+        if (in_array('hardcopy_return', $types, TRUE)) {
+            require_once APPPATH . 'services/transfer/hardcopy_return_service.php';
+            $data['return_borrow_options'] = (new Hardcopy_return_service())->options($this->user);
         }
         if (array_intersect($types, ['access', 'assignment'])) {
             $data['catalog_softcopy_options'] = $this->Document_model->options('softcopy', $this->user, TRUE);

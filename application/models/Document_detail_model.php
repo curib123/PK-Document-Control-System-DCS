@@ -58,6 +58,33 @@ class Document_detail_model extends CI_Model
             }
         }
         $transfersByDoc = [];
+        $borrowsByDoc = [];
+        if ($domain === 'hardcopy' && $can('transfer', 'view') && $this->db->table_exists('hardcopy_borrows')) {
+            $borrows = $this->db->query(
+                "SELECT bd.hardcopy_id,b.id AS borrow_id,b.borrower_name,b.borrowed_on,b.due_on,b.status,
+                    b.returned_at,returned_location.name AS returned_location
+                 FROM hardcopy_borrow_documents bd
+                 JOIN hardcopy_borrows b ON b.id=bd.borrow_id
+                 LEFT JOIN locations returned_location ON returned_location.id=bd.returned_location_id
+                 WHERE bd.hardcopy_id IN ($placeholders)
+                 ORDER BY b.id DESC",
+                $ids
+            )->result_array();
+            foreach ($borrows as $borrow) {
+                $details = 'Borrowed on ' . $borrow['borrowed_on'];
+                if (!empty($borrow['due_on'])) $details .= ' · expected return ' . $borrow['due_on'];
+                if ($borrow['status'] === 'returned')
+                    $details .= ' · returned ' . $borrow['returned_at'] .
+                        (!empty($borrow['returned_location']) ? ' to ' . $borrow['returned_location'] : '');
+                $borrowsByDoc[(int) $borrow['hardcopy_id']][] = [
+                    'step_label' => $borrow['borrower_name'],
+                    'borrow_reference' => 'Borrow #' . $borrow['borrow_id'],
+                    'status' => $borrow['status'],
+                    'created_at' => $borrow['borrowed_on'],
+                    'comments' => $details
+                ];
+            }
+        }
         if ($domain === 'hardcopy' && $can('transfer', 'view')) {
             $transferScope = $can('transfer', 'view_all') ? '1=1' : "(t.current_holder_id=$userId OR t.recipient_id=$userId)";
             $transfers = $this->db->query("SELECT recent.* FROM (
@@ -152,6 +179,10 @@ class Document_detail_model extends CI_Model
                         'Location' => $document['location_name'] ?? '',
                         'Sequence' => $document['sequence_number'] ?? '',
                         'Current Holder' => $document['holder_name'] ?? '',
+                        'Document Status' => !empty($document['is_borrowed']) ? 'Borrowed' : ucfirst((string) $document['status']),
+                        'External Borrower' => $document['borrower_name'] ?? '',
+                        'Borrow Date' => $document['borrowed_on'] ?? '',
+                        'Expected Return Date' => $document['due_on'] ?? '',
                         'Days until disposal' => Retention_countdown::label(
                             $document['retention_enabled'] ?? 0,
                             $document['retention_end_date'] ?? NULL
@@ -258,6 +289,15 @@ class Document_detail_model extends CI_Model
             ];
             if ($domain === 'hardcopy' && $can('transfer', 'view'))
                 $sections[] = [
+                    'key' => 'borrows',
+                    'title' => 'Borrow & Return History',
+                    'description' => 'External hardcopy borrows and confirmed return locations',
+                    'fields' => [],
+                    'events' => $borrowsByDoc[$id] ?? [],
+                    'empty' => 'No borrow history recorded for this hardcopy.'
+                ];
+            if ($domain === 'hardcopy' && $can('transfer', 'view'))
+                $sections[] = [
                     'key' => 'transfers',
                     'title' => 'Transfer History',
                     'description' => 'Physical handoffs visible to your account · latest 25',
@@ -270,7 +310,7 @@ class Document_detail_model extends CI_Model
                 'domain' => $domain,
                 'header' => [
                     'title' => (string) ($document['title'] ?? ''),
-                    'status' => (string) ($document['status'] ?? '')
+                    'status' => !empty($document['is_borrowed']) ? 'Borrowed' : (string) ($document['status'] ?? '')
                 ],
                 'sections' => $sections
             ];

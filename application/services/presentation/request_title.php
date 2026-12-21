@@ -11,6 +11,8 @@ final class Request_title
             $borrower = trim((string) ($payload['borrower_name'] ?? ''));
             return $borrower !== '' ? 'Hardcopy borrow for ' . $borrower : 'Hardcopy Borrow Request #' . $requestId;
         }
+        if ($type === 'hardcopy_return')
+            return 'Hardcopy Return Confirmation #' . $requestId;
         $existing = trim($sourceTitle);
         $proposesTitle = in_array(
             $type, ['softcopy_create', 'softcopy_revise', 'external_create', 'external_revise', 'hardcopy_create', 'hardcopy_update'], TRUE

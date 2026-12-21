@@ -17,6 +17,7 @@ final class Audit_describer
         'softcopy'=>'Softcopy', 'hardcopy'=>'Hardcopy', 'external'=>'External', 'scanned'=>'Scanned',
         'hardcopy-transfer'=>'Hardcopy transfer', 'hardcopy-disposal'=>'Disposal',
         'hardcopy-borrow'=>'Hardcopy borrow',
+        'hardcopy-return'=>'Hardcopy return',
         'document-assign'=>'Document assignment', 'access-grant'=>'Document access',
         'dashboard'=>'Dashboard', 'my-requests'=>'My Requests', 'my-tasks'=>'My Tasks',
         'softcopy-categories'=>'Softcopy category', 'external-categories'=>'External category',

@@ -16,6 +16,7 @@ class Notification_model extends CI_Model
         'hardcopy' => ['hardcopy_create', 'hardcopy_update'],
         'hardcopy-transfer' => ['transfer'],
         'hardcopy-borrow' => ['hardcopy_borrow'],
+        'hardcopy-return' => ['hardcopy_return'],
         'hardcopy-disposal' => ['disposal'],
         'access-grant' => ['access'],
         'document-assign' => ['assignment']

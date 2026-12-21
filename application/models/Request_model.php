@@ -11,6 +11,7 @@ class Request_model extends CI_Model
         'hardcopy' => ['hardcopy_create', 'hardcopy_update'],
         'hardcopy-transfer' => ['transfer'],
         'hardcopy-borrow' => ['hardcopy_borrow'],
+        'hardcopy-return' => ['hardcopy_return'],
         'hardcopy-disposal' => ['disposal'],
         'access-grant' => ['access'],
         'document-assign' => ['assignment']
@@ -276,16 +277,28 @@ class Request_model extends CI_Model
         $payloads = [];
         $lookups = [];
         $hardcopyBorrowIds = [];
+        $returnBorrowIds = [];
         foreach ($rows as $row)
         {
             $payloads[$row['id']] = json_decode($row['payload'], TRUE) ?: [];
             if ($row['type'] === 'hardcopy_borrow')
                 $hardcopyBorrowIds = array_merge($hardcopyBorrowIds, (array) ($payloads[$row['id']]['hardcopy_ids'] ?? []));
+            if ($row['type'] === 'hardcopy_return' && !empty($payloads[$row['id']]['borrow_id']))
+                $returnBorrowIds[] = (int) $payloads[$row['id']]['borrow_id'];
         }
         $borrowDocuments = $hardcopyBorrowIds
             ? array_column($this->db->select('id,title,sequence_number')->from('hardcopy_documents')
                 ->where_in('id', array_unique(array_map('intval', $hardcopyBorrowIds)))->get()->result_array(), NULL, 'id')
             : [];
+        $returnDetails = [];
+        if ($returnBorrowIds) {
+            foreach ($this->db->select('b.id AS borrow_id,b.borrower_name,b.borrowed_on,b.due_on,
+                d.title,d.sequence_number,l.name AS location_name', FALSE)
+                ->from('hardcopy_borrows b')->join('hardcopy_borrow_documents bd', 'bd.borrow_id=b.id')
+                ->join('hardcopy_documents d', 'd.id=bd.hardcopy_id')->join('locations l', 'l.id=bd.borrowed_location_id', 'left')
+                ->where_in('b.id', array_unique($returnBorrowIds))->order_by('d.title')->get()->result_array() as $borrow)
+                $returnDetails[(int) $borrow['borrow_id']][] = $borrow;
+        }
         foreach ($references as $table => [$label, $fields]) {
             $ids = [];
             foreach ($payloads as $payload)
@@ -384,6 +397,20 @@ class Request_model extends CI_Model
                         $titles[] = $document['title'] . (!empty($document['sequence_number']) ? ' · ' . $document['sequence_number'] : '');
                 }
                 $details['Hardcopy Documents'] = $titles ? implode('; ', $titles) : 'Selected documents unavailable';
+            }
+            if ($row['type'] === 'hardcopy_return') {
+                $borrowId = (int) ($payload['borrow_id'] ?? 0);
+                $items = $returnDetails[$borrowId] ?? [];
+                if ($items) {
+                    $details['Borrower'] = $items[0]['borrower_name'];
+                    $details['Borrow Date'] = $items[0]['borrowed_on'];
+                    if (!empty($items[0]['due_on'])) $details['Expected Return Date'] = $items[0]['due_on'];
+                    $details['Hardcopies and Recorded Return Locations'] = implode('; ', array_map(
+                        static fn($item) => $item['title'] . (!empty($item['sequence_number']) ? ' · ' . $item['sequence_number'] : '') .
+                            ' → ' . ($item['location_name'] ?: 'Location not recorded'),
+                        $items
+                    ));
+                }
             }
             if ($row['type'] === 'disposal' && isset($disposals[$row['id']]))
                 $details = array_merge($details, Disposal_details::recorded($disposals[$row['id']]));

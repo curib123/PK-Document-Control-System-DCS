@@ -52,6 +52,9 @@ class Document_access_service
             } else {
                 // Physical custody is represented in pk_dts by holder_id,
                 // NOT by a synthetic hardcopy_id column in assignments.
+                $this->ci->load->model('Document_model');
+                if ($this->ci->Document_model->is_hardcopy_borrowed($docId))
+                    throw new DomainException('A borrowed hardcopy cannot be reassigned until its return is confirmed.');
                 $this->ci->db->where('id', $docId)->where('status', 'active')
                     ->update('hardcopy_documents', ['holder_id' => (int) $recipientId]);
             }
