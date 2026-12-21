@@ -64,9 +64,8 @@ foreach ($rows as $row) {
         $record['specific_ids'] = array_values(array_filter(array_map('intval', explode(',', (string) ($row['specific_ids'] ?? '')))));
     }
     if ($cfg['slug'] === 'scanned-categories') $record['user_ids'] = $row['user_ids'];
-    // Area, Specific and Asset are simple reference records: use Edit, not View Details.
-    $buttons = in_array($cfg['slug'], ['area', 'specific', 'asset'], TRUE)
-        ? [] : [['type' => 'view']];
+    // Master Data uses direct Edit and workflow actions; no read-only View modal.
+    $buttons = [];
     if ($can('edit') || ($cfg['slug'] === 'scanned-categories' && $can('allocate')))
         $buttons[] = ['type' => 'edit', 'title' => $cfg['slug'] === 'scanned-categories' ? 'Edit Category and Allocations' : 'Edit ' . $itemLabel,
             'label' => $cfg['slug'] === 'scanned-categories' ? 'Edit / Allocate' : 'Edit'];
@@ -111,6 +110,7 @@ if (isset($parentSources[$cfg['slug']])) {
 $dt_filter_values = ['status' => $dt_filter, 'parent' => $table['parent'] ?: ''];
 $dt_badges = ['active'];
 $dt_create = $can('add') ? 'Add ' . $itemLabel : '';
+$dt_row_view = FALSE;
 $dt_sort = $table['sort'];
 $dt_dir = strtolower($table['dir']);
 $dt_sortable = array_values(array_intersect(
@@ -160,6 +160,7 @@ $dtArgs = compact(
     'dt_badges',
     'dt_rows',
     'dt_columns',
+    'dt_row_view',
     'dt_create',
     'dt_sort',
     'dt_dir',

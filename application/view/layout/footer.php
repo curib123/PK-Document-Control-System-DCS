@@ -125,7 +125,8 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
 
 <?php
 $isWorkflowBuilder = ($content_view ?? '') === 'pages/workflow_builder/index';
-$showRecordViewer = !$isWorkflowBuilder && !in_array($content_view ?? '', [
+$isMasterData = str_starts_with((string) ($content_view ?? ''), 'pages/places/');
+$showRecordViewer = !$isWorkflowBuilder && !$isMasterData && !in_array($content_view ?? '', [
     'pages/administration/document_assignments',
     'pages/user/index'
 ], TRUE);

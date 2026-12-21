@@ -191,7 +191,7 @@ $dt_register_class = !empty($dt_custom_layout) ? '' : ' record-register' . ($dt_
                             </tr>
                         <?php endif; ?>
                         <?php foreach ($dt_rows as $dt_row): ?>
-                            <?php $rowCanView = $dt_show_actions && !empty($dt_row['display']);
+                            <?php $rowCanView = ($dt_row_view ?? TRUE) && $dt_show_actions && !empty($dt_row['display']);
                             $rowTitle = (string) ($dt_row['cells']['title'] ??
                                 $dt_row['cells']['name'] ?? $dt_row['cells']['reference'] ?? 'View Details'); ?>
                             <tr data-record-id="<?= (int) $dt_row['id'] ?>" <?= $rowCanView ?
