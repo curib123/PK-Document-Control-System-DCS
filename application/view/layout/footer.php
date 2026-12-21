@@ -272,6 +272,20 @@ $showRecordViewer = !$isWorkflowBuilder && !$isMasterData && !in_array($content_
         </div>
     </div>
 </div>
+<div class="modal fade" id="revisionTemplateUploadModal" tabindex="-1" aria-hidden="true"
+    aria-labelledby="revisionTemplateUploadTitle">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="revisionTemplateUploadTitle">Upload Editable Revision Template</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="revisionTemplateUploadBody">
+                <div class="text-center py-4" role="status"><span class="spinner-border spinner-border-sm me-2"></span>Loading upload form…</div>
+            </div>
+        </div>
+    </div>
+</div>
 <!-- Run local Bootstrap before the application handlers. -->
 <script defer src="<?= base_url('assets/js/vendor/bootstrap.bundle.min.js') ?>"></script>
 <?php if (strtolower((string) $this->router->fetch_class()) === 'dashboard'): ?>
@@ -300,6 +314,7 @@ $showRecordViewer = !$isWorkflowBuilder && !$isMasterData && !in_array($content_
 <script defer src="<?= base_url('assets/js/notification-inbox.js') ?>"></script>
 <script defer src="<?= base_url('assets/js/logout-transition.js') ?>"></script>
 <script defer src="<?= base_url('assets/js/action-feedback.js?v=' . filemtime(FCPATH . 'assets/js/action-feedback.js')) ?>"></script>
+<script defer src="<?= base_url('assets/js/revision-template-modal.js?v=' . filemtime(FCPATH . 'assets/js/revision-template-modal.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/softcopy-autofill.js?v=' . filemtime(FCPATH . 'assets/js/softcopy-autofill.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/signatory-references.js?v=' . filemtime(FCPATH . 'assets/js/signatory-references.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/preview-viewer.js?v=' . filemtime(FCPATH . 'assets/js/preview-viewer.js')) ?>"></script>

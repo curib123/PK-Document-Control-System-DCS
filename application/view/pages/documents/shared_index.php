@@ -73,7 +73,7 @@ foreach ($rows as $r) {
     $buttons = [['type' => 'view']];
     if ($cfg['domain'] === 'softcopy' && !empty($document_details[$r['id']]['template_upload_url']))
         $buttons[] = [
-            'type' => 'link',
+            'type' => 'modal-link',
             'label' => 'Upload Editable Revision Template',
             'url' => $document_details[$r['id']]['template_upload_url'],
             'icon' => 'fa-solid fa-file-arrow-up'

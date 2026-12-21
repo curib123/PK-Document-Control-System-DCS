@@ -547,7 +547,8 @@ class Files extends MY_Controller
             'upload_url' => site_url('files/revision-template/upload/' . $requestId),
             'cancel_url' => site_url('documents/softcopy?layout=table'),
             'expiry_min' => date('Y-m-d\\TH:i', time() + 60),
-            'expiry_max' => date('Y-m-d\\TH:i', time() + 86400)
+            'expiry_max' => date('Y-m-d\\TH:i', time() + 86400),
+            'modal_mode' => $this->input->get_request_header('X-PK-Table') === '1'
         ]);
     }
 
@@ -643,7 +644,8 @@ class Files extends MY_Controller
             'upload_url' => site_url('files/revision-template/upload-document/' . $documentId),
             'cancel_url' => site_url('documents/softcopy?layout=table'),
             'expiry_min' => date('Y-m-d\\TH:i', time() + 60),
-            'expiry_max' => date('Y-m-d\\TH:i', time() + 86400)
+            'expiry_max' => date('Y-m-d\\TH:i', time() + 86400),
+            'modal_mode' => $this->input->get_request_header('X-PK-Table') === '1'
         ]);
     }
 

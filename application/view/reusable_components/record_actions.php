@@ -63,6 +63,13 @@
                 data-document-name="<?= html_escape($dt_row['cells']['title'] ?? '') ?>">
                 <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i><span><?= html_escape($label) ?></span>
             </button>
+        <?php elseif ($type === 'modal-link'): ?>
+            <button type="button" class="btn-icon record-action record-action-upload js-template-upload"
+                title="<?= html_escape($label) ?>" aria-label="<?= html_escape($label) ?>"
+                data-upload-url="<?= html_escape(site_url($button['url'])) ?>">
+                <i class="<?= html_escape($button['icon'] ?? 'fa-solid fa-upload') ?>" aria-hidden="true"></i>
+                <span><?= html_escape($label) ?></span>
+            </button>
         <?php elseif ($type === 'link'): ?>
             <a class="btn-icon record-action<?= !empty($button['intent']) ? ' record-action-' . html_escape($button['intent']) : '' ?>"
                 title="<?= html_escape($label) ?>" aria-label="<?= html_escape($label) ?>"

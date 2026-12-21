@@ -3,7 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 $csrfName = $this->security->get_csrf_token_name();
 $csrfValue = $this->security->get_csrf_hash();
 ?>
-<main class="container py-4" style="max-width: 760px">
+<?php if (empty($modal_mode)): ?><main class="container py-4" style="max-width: 760px"><?php endif; ?>
     <div class="card border-0 shadow-sm">
         <div class="card-body p-4 p-lg-5">
             <p class="text-uppercase text-secondary small fw-semibold mb-2">Request <?= html_escape($request['reference']) ?></p>
@@ -20,8 +20,8 @@ $csrfValue = $this->security->get_csrf_hash();
             </div>
             <form method="post" enctype="multipart/form-data"
                 action="<?= html_escape($upload_url) ?>"
-                data-confirm="Upload this editable revision template for the requester?">
-                <input type="hidden" name="confirmed" value="no">
+                <?php if (empty($modal_mode)): ?>data-confirm="Upload this editable revision template for the requester?"<?php endif; ?>>
+                <input type="hidden" name="confirmed" value="<?= empty($modal_mode) ? 'no' : 'yes' ?>">
                 <input type="hidden" name="<?= html_escape($csrfName) ?>" value="<?= html_escape($csrfValue) ?>">
                 <div class="mb-3">
                     <label class="form-label" for="revisionTemplateFile">Editable template <span class="text-danger">(required)</span></label>
@@ -44,4 +44,4 @@ $csrfValue = $this->security->get_csrf_hash();
             </form>
         </div>
     </div>
-</main>
+<?php if (empty($modal_mode)): ?></main><?php endif; ?>
