@@ -71,6 +71,13 @@ foreach ($rows as $r) {
         ];
     }
     $buttons = [['type' => 'view']];
+    if ($cfg['domain'] === 'softcopy' && !empty($document_details[$r['id']]['template_upload_url']))
+        $buttons[] = [
+            'type' => 'link',
+            'label' => 'Upload Editable Revision Template',
+            'url' => $document_details[$r['id']]['template_upload_url'],
+            'icon' => 'fa-solid fa-file-arrow-up'
+        ];
     $isBorrowed = $cfg['domain'] === 'hardcopy' && !empty($r['is_borrowed']);
     $canEdit = $can && !empty($r['can_write']) && $r['status'] === 'active' && !$isBorrowed &&
         !($cfg['domain'] === 'softcopy' && !empty($latest_files[$r['id']]['locked_at']));

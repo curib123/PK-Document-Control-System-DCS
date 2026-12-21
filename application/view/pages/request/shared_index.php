@@ -65,6 +65,7 @@ foreach ($rows as $row) {
   $templateExpiresOn = NULL;
   $templateDownloadedAt = NULL;
   $templateExpired = FALSE;
+  $templatePendingUpload = FALSE;
   if ($isTemplate && !$task && $row['status'] === 'approved' && $row['softcopy_status'] === 'active' &&
       (isset($permissions['*']) || !empty($permissions['softcopy'][Request_policy::REVISION_TEMPLATE_ACTION]))) {
     $result = json_decode((string) $row['result'], TRUE);
@@ -74,7 +75,8 @@ foreach ($rows as $row) {
       $templateExpired = Request_policy::revision_template_expired($templateExpiresOn);
       if (!$templateExpired && !$templateDownloadedAt)
         $templateDownload = 'files/revision-template/' . (int) $row['id'];
-    }
+    } elseif (!empty($result['template_requested']))
+      $templatePendingUpload = TRUE;
   }
   $decodedPayload = json_decode((string) ($row['payload'] ?? ''), TRUE);
   $payload = is_array($decodedPayload) ? $decodedPayload : [];
@@ -212,14 +214,15 @@ foreach ($rows as $row) {
     ];
   if ($isTemplate) {
     $requestSections[1]['title'] = 'Selected Softcopy Document';
-    if ($templateDownload || $templateExpired || $templateDownloadedAt)
+    if ($templateDownload || $templateExpired || $templateDownloadedAt || $templatePendingUpload)
       $requestSections[] = [
         'key' => 'files', 'title' => 'Revision Template',
         'description' => $templateDownload && $templateExpiresOn
           ? 'Download available through ' . (new DateTimeImmutable($templateExpiresOn, new DateTimeZone('Asia/Manila')))->format('M j, Y g:i A') . ' (Philippine time).' : '',
         'fields' => $templateDownload ? ['Editable revision template' => ''] :
           ($templateDownloadedAt ? ['Download status' => 'Downloaded once on ' .
-            (new DateTimeImmutable($templateDownloadedAt, new DateTimeZone('Asia/Manila')))->format('M j, Y g:i A') . ' (Philippine time).'] : []),
+            (new DateTimeImmutable($templateDownloadedAt, new DateTimeZone('Asia/Manila')))->format('M j, Y g:i A') . ' (Philippine time).'] :
+            ($templatePendingUpload ? ['Template status' => 'Approved; waiting for Document Control to upload the editable template.'] : [])),
         'links' => $templateDownload ? [['url' => site_url($templateDownload)]] : [],
         'empty' => $templateExpired ? ($templateExpiresOn
           ? 'The download expired after ' . (new DateTimeImmutable($templateExpiresOn, new DateTimeZone('Asia/Manila')))->format('M j, Y g:i A') . ' (Philippine time).'
@@ -394,8 +397,6 @@ foreach ($rows as $row) {
         $returnDescription = 'Return this request to ' . ($previous['approver_label'] ?: $previous['label']) . ' for review.';
     }
   }
-  $templateSteps = $isTemplate ? ($snapshot['steps'] ?? []) : [];
-  $needsTemplate = $templateSteps && $row['current_node'] === $templateSteps[count($templateSteps) - 1]['key'];
   $decisions = ['approved' => 'Approve', 'rejected' => 'Reject'];
   if ($row['type'] === 'hardcopy_return' && $task && ($stepIndex ?? -1) === 0)
     $decisions['approved'] = 'Confirm Return';
@@ -421,8 +422,7 @@ foreach ($rows as $row) {
             ? 'fa-solid fa-circle-xmark'
             : 'fa-solid fa-arrow-rotate-left'),
         'show_text' => TRUE,
-        'final_upload' => ($needsFinalFile || $needsTemplate) && $decision === 'approved',
-        'template_upload' => $needsTemplate && $decision === 'approved',
+        'final_upload' => $needsFinalFile && $decision === 'approved',
         'final_source_url' => $needsFinalFile && $decision === 'approved' && ($finalSourceId ?? 0)
           ? site_url('files/review/' . (int) $row['id'] . '?file_id=' . (int) $finalSourceId . '&download=1') : ''
       ];

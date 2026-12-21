@@ -446,6 +446,108 @@ class Files extends MY_Controller
         $this->send_original_download($file, 'files/revision-template', ['request_id' => (int) $requestId]);
     }
 
+    private function revision_template_upload_request(int $requestId): ?array
+    {
+        return $this->db->select('r.*,d.title AS document_title,d.status AS document_status')
+            ->from('requests r')->join('softcopy_documents d', 'd.id=r.softcopy_id')
+            ->where([
+                'r.id' => $requestId,
+                'r.type' => Request_policy::REVISION_TEMPLATE,
+                'r.status' => 'approved'
+            ])->get()->row_array() ?: NULL;
+    }
+
+    private function can_upload_revision_template(): bool
+    {
+        if ($this->can('*', '*'))
+            return TRUE;
+        require_once APPPATH . 'services/security/user_roles.php';
+        $role = $this->db->select('id')->get_where('roles', [
+            'name' => 'Document Control Officer', 'active' => 1
+        ])->row_array();
+        return $role && User_roles::matches($this->user, (int) $role['id']);
+    }
+
+    public function upload_revision_template($requestId)
+    {
+        $this->require_permission('requests', 'view');
+        $this->require_permission('softcopy', Request_policy::REVISION_TEMPLATE_ACTION);
+        if (!$this->can_upload_revision_template()) {
+            show_error('Only the Document Control Officer or an administrator can upload the approved revision template.', 403);
+            return;
+        }
+        $requestId = (int) $requestId;
+        $request = $this->revision_template_upload_request($requestId);
+        if (!$request || $request['document_status'] !== 'active') {
+            show_404();
+            return;
+        }
+        $result = json_decode((string) ($request['result'] ?? ''), TRUE) ?: [];
+        if (!empty($result['template_file_id'])) {
+            show_error('A template is already attached to this approval. Submit a new template request for a new version.', 409);
+            return;
+        }
+
+        if ($this->input->method(TRUE) === 'POST') {
+            $this->confirmed();
+            $storage = NULL;
+            $this->db->trans_begin();
+            try {
+                $expiresOn = Request_policy::validate_revision_template_expiry(
+                    (string) $this->input->post('template_expires_on')
+                );
+                $files = new File_service();
+                $fileId = $files->stage_revision_template(
+                    (int) $request['softcopy_id'],
+                    (int) $this->user['id'],
+                    $_FILES['template_file'] ?? NULL,
+                    date('Y-m-d H:i:s')
+                );
+                $storage = $files->last_storage;
+                $result = [
+                    'template_file_id' => $fileId,
+                    'template_expires_on' => $expiresOn,
+                    'template_downloaded_at' => NULL
+                ];
+                $this->db->set('version', 'version + 1', FALSE)->where([
+                    'id' => $requestId,
+                    'status' => 'approved',
+                    'type' => Request_policy::REVISION_TEMPLATE
+                ])->update('requests', ['result' => json_encode($result, JSON_UNESCAPED_UNICODE)]);
+                if ($this->db->affected_rows() !== 1)
+                    throw new DomainException('This template request changed. Refresh the page and try again.');
+                $step = $this->db->from('workflow_steps')->where('request_id', $requestId)
+                    ->where('status', 'approved')->order_by('id', 'DESC')->limit(1)->get()->row_array();
+                $this->db->insert('workflow_history', [
+                    'request_id' => $requestId,
+                    'step_id' => $step ? (int) $step['id'] : NULL,
+                    'action' => 'template_uploaded',
+                    'user_id' => (int) $this->user['id'],
+                    'user_name' => (string) $this->user['name'],
+                    'position_title' => (string) ($this->user['position_title'] ?? ''),
+                    'after_state' => json_encode($result, JSON_UNESCAPED_UNICODE),
+                    'comments' => 'Editable revision template uploaded after request approval.'
+                ]);
+                if ($this->db->trans_status() === FALSE || !$this->db->trans_commit())
+                    throw new DomainException('The editable revision template could not be saved.');
+                $this->notice('Editable revision template uploaded. The requester can download it once before expiry.');
+                redirect('documents/softcopy?layout=table');
+                return;
+            } catch (Throwable $error) {
+                $this->db->trans_rollback();
+                if ($storage !== NULL)
+                    (new File_service())->discard_storage($storage);
+                $this->error_notice($error);
+            }
+        }
+
+        $this->render('Upload Editable Revision Template', 'pages/documents/revision_template_upload', [
+            'request' => $request,
+            'expiry_min' => date('Y-m-d\\TH:i', time() + 60),
+            'expiry_max' => date('Y-m-d\\TH:i', time() + 86400)
+        ]);
+    }
+
     private function send_original_download(array $file, string $action, array $metadata = []): void
     {
         if (!preg_match('/^[a-f0-9]{64}$/', (string) $file['storage_name'])) {

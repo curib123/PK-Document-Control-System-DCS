@@ -1,5 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
+require_once APPPATH . 'services/request/request_policy.php';
+require_once APPPATH . 'services/security/user_roles.php';
 
 /** Bounded, page-batched related records; never load another document's history. */
 class Document_detail_model extends CI_Model
@@ -23,6 +25,14 @@ class Document_detail_model extends CI_Model
         $userId = (int) $viewer['id'];
         $roleId = (int) $viewer['role_id'];
         $requestColumn = $domain === 'softcopy' ? 'softcopy_id' : 'hardcopy_id';
+        $templateUploadByDoc = [];
+        $latestTemplateChecked = [];
+        $dcoRole = $domain === 'softcopy'
+            ? $this->db->select('id')->get_where('roles', ['name' => 'Document Control Officer', 'active' => 1])->row_array()
+            : NULL;
+        $canUploadTemplates = $domain === 'softcopy' && $can('requests', 'view') &&
+            $can('softcopy', Request_policy::REVISION_TEMPLATE_ACTION) &&
+            ($can('*', '*') || ($dcoRole && User_roles::matches($viewer, (int) $dcoRole['id'])));
         $documentRequestLink = "r.$requestColumn=d.id";
         if ($domain === 'hardcopy') {
             $documentRequestLink = "(
@@ -43,7 +53,7 @@ class Document_detail_model extends CI_Model
             '(own_step.assigned_user_id=' . $userId . " OR (JSON_UNQUOTE(JSON_EXTRACT(own_step.assignment,'$.type'))='role' AND " .
             "CAST(JSON_UNQUOTE(JSON_EXTRACT(own_step.assignment,'$.value')) AS UNSIGNED)=$roleId))))";
         $requests = $this->db->query("SELECT recent.* FROM (
-            SELECT r.id,d.id AS document_id,r.reference,r.type,r.status,r.created_at,
+            SELECT r.id,d.id AS document_id,r.reference,r.type,r.status,r.result,r.created_at,
                 JSON_UNQUOTE(JSON_EXTRACT(r.payload,'$.subject')) AS subject,
                 ROW_NUMBER() OVER (PARTITION BY d.id ORDER BY r.created_at DESC,r.id DESC) AS row_rank
             FROM requests r JOIN $table d ON $requestJoin
@@ -68,6 +78,17 @@ class Document_detail_model extends CI_Model
         foreach ($requests as $request) {
             $requestsByDoc[$request['document_id']][$request['reference']] =
                 ucwords(str_replace('_', ' ', $request['type'])) . ' · ' . ucfirst($request['status']) . ' · ' . ($request['subject'] ?? '');
+            $documentId = (int) $request['document_id'];
+            if ($canUploadTemplates && $request['type'] === Request_policy::REVISION_TEMPLATE &&
+                !isset($latestTemplateChecked[$documentId])) {
+                $latestTemplateChecked[$documentId] = TRUE;
+                $result = json_decode((string) ($request['result'] ?? ''), TRUE) ?: [];
+                if ($request['status'] === 'approved' && empty($result['template_file_id']))
+                    $templateUploadByDoc[$documentId] = [
+                        'request_id' => (int) $request['id'],
+                        'reference' => $request['reference']
+                    ];
+            }
             foreach ($histories[$request['id']] ?? [] as $event) {
                 $event['request_reference'] = $request['reference'];
                 $approvalsByDoc[$request['document_id']][] = $event;
@@ -326,6 +347,9 @@ class Document_detail_model extends CI_Model
             $output[$id] = [
                 'kind' => 'document',
                 'domain' => $domain,
+                'template_upload_url' => isset($templateUploadByDoc[$id])
+                    ? site_url('files/revision-template/upload/' . $templateUploadByDoc[$id]['request_id']) : '',
+                'template_upload_reference' => $templateUploadByDoc[$id]['reference'] ?? '',
                 'header' => [
                     'title' => (string) ($document['title'] ?? ''),
                     'status' => !empty($document['is_borrowed']) ? 'Borrowed' : (string) ($document['status'] ?? '')
