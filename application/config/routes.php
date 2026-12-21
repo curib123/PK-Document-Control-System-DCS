@@ -53,7 +53,7 @@ $route['system-information/about/photo/(:num)/([a-f0-9]{16})']['GET'] = 'System_
 $route['admin/system-information']['GET'] = 'System_information/manage';
 $route['admin/system-information/organization']['GET'] = 'System_information/organization';
 $route['admin/system-information/organization/(add|edit|move|remove)']['POST'] = 'System_information/member/$1';
-$route['admin/system-information/(contact|about|user-guide|dfd)/save']['POST'] = 'System_information/save/$1';
+$route['admin/system-information/(login|contact|about|user-guide|dfd)/save']['POST'] = 'System_information/save/$1';
 
 
 /*

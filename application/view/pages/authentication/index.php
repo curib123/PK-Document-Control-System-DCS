@@ -1,3 +1,16 @@
+<?php
+$branding = $branding + [
+    'system_name'=>'PK Document Control',
+    'system_subtitle'=>'PK Document Control System',
+    'system_description'=>'Find records, track requests and review documents.'
+];
+$logoUrl = !empty($branding['logo_image'])
+    ? base_url('assets/images/system-branding/' . html_escape($branding['logo_image']))
+    : base_url('assets/images/peanut-kisses.png');
+$backgroundUrl = !empty($branding['background_image'])
+    ? base_url('assets/images/system-branding/' . html_escape($branding['background_image']))
+    : base_url('assets/images/building.jpg');
+?>
 <!doctype html>
 <html lang="en" data-logout-destination<?= !empty($logout_expired) ? ' data-auth-expired' : '' ?>>
 
@@ -6,9 +19,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#131b2e">
 
-    <title>Sign In · PK Document Control</title>
+    <title>Sign In · <?= html_escape($branding['system_name']) ?></title>
 
-    <link rel="icon" href="<?= base_url('assets/images/peanut-kisses.png') ?>">
+    <link rel="icon" href="<?= html_escape($logoUrl) ?>">
     <?php $this->load->view('reusable_components/pwa_head'); ?>
 
     <!-- Office LAN assets; no external CDN requests. -->
@@ -25,16 +38,15 @@
     <script src="<?= base_url('assets/js/logout-transition.js') ?>"></script>
 </head>
 
-<body class="login-page" style="background-image: url('<?= base_url('assets/images/building.jpg') ?>')">
+<body class="login-page" style="background-image: url('<?= html_escape($backgroundUrl) ?>')">
     <?php $this->load->view('reusable_components/logout_transition'); ?>
 
     <main class="login-shell">
 
         <section class="login-cover" aria-labelledby="loginWelcomeHeading">
             <div class="login-intro">
-                <span class="login-kicker">Peanut Kisses</span>
-                <h1 id="loginWelcomeHeading" class="login-welcome">Document Control System</h1>
-                <p>Find records, track requests and review documents.</p>
+                <h1 id="loginWelcomeHeading" class="login-welcome"><?= html_escape($branding['system_name']) ?></h1>
+                <p><?= nl2br(html_escape($branding['system_description'])) ?></p>
             </div>
         </section>
 
@@ -43,10 +55,10 @@
             <div class="login-card">
 
                 <div class="container">
-                    <img src="<?= base_url('assets/images/peanut-kisses.png') ?>" alt="Peanut Kisses logo">
+                    <img src="<?= html_escape($logoUrl) ?>" alt="<?= html_escape($branding['system_name']) ?> logo">
                 </div>
                 <h2 id="loginHeading">Sign in to your account</h2>
-                <p class="login-subtitle">PK Document Control System</p>
+                <p class="login-subtitle"><?= html_escape($branding['system_subtitle']) ?></p>
 
                 <form method="post" action="<?= site_url('login') ?>">
 

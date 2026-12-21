@@ -4,11 +4,17 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 final class System_information_service
 {
     public const SECTIONS = [
+        'login' => 'Login Page',
         'contact' => 'Contact Us', 'about' => 'About Us',
         'user-guide' => 'User Guide', 'dfd' => 'DFD (Data Flow Diagram)'
     ];
     // Label, character limit and input type are shared by the editor and validation.
     public const FIELDS = [
+        'login' => [
+            'system_name' => ['System name', 160, 'text'],
+            'system_subtitle' => ['System subtitle', 200, 'text'],
+            'system_description' => ['System description', 1200, 'textarea']
+        ],
         'contact' => [
             'contact_name' => ['Contact person or office', 150, 'text'],
             'email' => ['Email', 254, 'email'],
@@ -23,6 +29,11 @@ final class System_information_service
         ]
     ];
     private const PREFIX = 'system_information.';
+    private const LOGIN_DEFAULTS = [
+        'system_name' => 'PK Document Control',
+        'system_subtitle' => 'PK Document Control System',
+        'system_description' => 'Find records, track requests and review documents.'
+    ];
     private $db;
     private File_service $files;
 
@@ -73,6 +84,14 @@ final class System_information_service
             ksort($contacts, SORT_NUMERIC);
             return $contacts;
         }
+        if ($section === 'login') {
+            $content = array_merge(self::LOGIN_DEFAULTS, array_intersect_key($value, self::FIELDS['login']));
+            foreach (['logo_image', 'background_image'] as $image) {
+                $name = $this->image_name($value[$image] ?? NULL);
+                if ($name !== NULL) $content[$image] = $name;
+            }
+            return $content;
+        }
         if (isset(self::FIELDS[$section])) return array_intersect_key($value, self::FIELDS[$section]);
         $file = $this->file($section, (int) ($value['file_id'] ?? 0));
         return $file ? array_intersect_key($file, array_flip(['original_name','size','fingerprint'])) : [];
@@ -108,6 +127,43 @@ final class System_information_service
         return $value;
     }
 
+    private function image_name($name): ?string
+    {
+        return is_string($name) && preg_match('/^[a-f0-9]{32}\.(?:jpg|png|webp)$/D', $name) ? $name : NULL;
+    }
+
+    private function publish_login_image(array $upload): string
+    {
+        $path = $upload['tmp_name'] ?? NULL;
+        if (($upload['error'] ?? NULL) !== UPLOAD_ERR_OK || !is_string($path) || !is_uploaded_file($path) ||
+            (int) ($upload['size'] ?? 0) < 1 || (int) $upload['size'] > 5 * 1024 * 1024)
+            throw new DomainException('Choose a PNG, JPG, or WebP image up to 5 MB.');
+        $info = @getimagesize($path);
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($path);
+        $extensions = ['image/jpeg'=>'jpg', 'image/png'=>'png', 'image/webp'=>'webp'];
+        if (!$info || !isset($extensions[$mime]) || ($info['mime'] ?? '') !== $mime ||
+            $info[0] < 1 || $info[1] < 1 || $info[0] > 6000 || $info[1] > 6000 || $info[0] * $info[1] > 12000000)
+            throw new DomainException('Choose a valid PNG, JPG, or WebP image no larger than 12 megapixels.');
+        $directory = FCPATH . 'assets/images/system-branding';
+        if (is_link($directory) || (!is_dir($directory) && !@mkdir($directory, 0755, TRUE)))
+            throw new DomainException('Login image storage is unavailable.');
+        $name = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
+        if (!move_uploaded_file($path, $directory . DIRECTORY_SEPARATOR . $name))
+            throw new DomainException('Could not store the login image.');
+        @chmod($directory . DIRECTORY_SEPARATOR . $name, 0644);
+        return $name;
+    }
+
+    private function remove_login_image($name): void
+    {
+        $name = $this->image_name($name);
+        if ($name === NULL) return;
+        $directory = realpath(FCPATH . 'assets/images/system-branding');
+        if (!$directory || is_link($directory . DIRECTORY_SEPARATOR . $name)) return;
+        $path = realpath($directory . DIRECTORY_SEPARATOR . $name);
+        if ($path && dirname($path) === $directory && is_file($path)) @unlink($path);
+    }
+
     /** Change one contact under the section lock. Never reuse a removed contact's activity ID. */
     private function change_contact(array $contacts, int $nextId, array $post, bool $remove): array
     {
@@ -137,7 +193,7 @@ final class System_information_service
     }
 
     /** Lock only this section. A stale editor must never retire a newer publication. */
-    public function save(string $section, array $post, array $upload, int $actorId): array
+    public function save(string $section, array $post, array $upload, int $actorId, array $imageUploads = []): array
     {
         if (!isset(self::SECTIONS[$section])) throw new DomainException('Unknown information section.');
         $text = isset(self::FIELDS[$section]);
@@ -145,6 +201,8 @@ final class System_information_service
         $value = [];
         $key = self::PREFIX . $section;
         $oldFile = 0;
+        $stagedImages = [];
+        $retiredImages = [];
         $this->files->last_storage = '';
         if (!$this->db->trans_begin()) throw new RuntimeException('Could not start an information update.');
         try {
@@ -156,6 +214,24 @@ final class System_information_service
             if ($section === 'contact') {
                 $nextId = max((int) ($previous['next_id'] ?? 1), (int) array_key_last($before) + 1);
                 [$value, $contactId] = $this->change_contact($before, $nextId, $post, $remove);
+            } elseif ($section === 'login') {
+                $value = $this->text($section, $post) + array_diff_key($previous, $post);
+                foreach (['logo_image', 'background_image'] as $image) {
+                    $current = $this->image_name($previous[$image] ?? NULL);
+                    $file = $imageUploads[$image] ?? [];
+                    $clear = ($post['remove_' . $image] ?? '') === '1';
+                    if ($clear && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE)
+                        throw new DomainException('Choose either removal or replacement for each login image.');
+                    if ($clear) {
+                        unset($value[$image]);
+                        if ($current !== NULL) $retiredImages[] = $current;
+                    } elseif (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                        $name = $this->publish_login_image($file);
+                        $stagedImages[] = $name;
+                        $value[$image] = $name;
+                        if ($current !== NULL) $retiredImages[] = $current;
+                    }
+                }
             } elseif ($text) {
                 // Missing form keys keep the previous value. A submitted blank clears that field.
                 $value = $this->text($section, $post) + array_diff_key($before, $post);
@@ -183,9 +259,11 @@ final class System_information_service
         } catch (Throwable $error) {
             $this->db->trans_rollback();
             if ($this->files->last_storage !== '') $this->files->discard_storage($this->files->last_storage);
+            foreach ($stagedImages as $name) $this->remove_login_image($name);
             throw $error;
         }
         if ($oldFile) $this->files->cleanup_retired(0, $oldFile, ['deleted','superseded'], 'system');
+        foreach (array_unique($retiredImages) as $name) $this->remove_login_image($name);
         $record = 'system_information_' . str_replace('-', '_', $section);
         if (isset($contactId)) {
             $record .= ':' . $contactId;

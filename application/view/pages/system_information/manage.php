@@ -25,7 +25,7 @@ $csrfValue = $this->security->get_csrf_hash();
                 <?php endif; ?></p>
             </div>
             <div class="info-controls">
-                <?php if ($published): ?>
+                <?php if ($published && $key !== 'login'): ?>
                     <a class="btn btn-light btn-sm" href="<?= site_url('system-information/' . $key) ?>"
                         aria-label="View <?= html_escape($label) ?>">
                         <i class="fa-regular fa-eye me-1" aria-hidden="true"></i> View
@@ -79,7 +79,7 @@ $csrfValue = $this->security->get_csrf_hash();
         aria-labelledby="editor-title-<?= $key ?>" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable <?= $pdf ? '' : 'modal-lg' ?>">
             <form class="modal-content" method="post" action="<?= site_url('admin/system-information/' . $key . '/save') ?>"
-                <?= $pdf ? 'enctype="multipart/form-data"' : '' ?>
+                <?= ($pdf || $key === 'login') ? 'enctype="multipart/form-data"' : '' ?>
                 data-confirm="<?= $key === 'contact' ? 'Publish these contact details on the sign-in page and in System Information?' : 'Publish changes to ' . html_escape($label) . ' for all signed-in users?' ?>">
                 <input type="hidden" name="<?= $csrfName ?>" value="<?= $csrfValue ?>">
                 <input type="hidden" name="confirmed" value="no">
@@ -92,6 +92,9 @@ $csrfValue = $this->security->get_csrf_hash();
                     <?php if ($key === 'contact'): ?>
                         <input type="hidden" name="contact_id" value="">
                         <p class="form-text mt-0">Anyone who opens the sign-in page can see these contact details.</p>
+                    <?php endif; ?>
+                    <?php if ($key === 'login'): ?>
+                        <p class="form-text mt-0">These details and images appear on the public sign-in screen.</p>
                     <?php endif; ?>
                     <?php if ($pdf): ?>
                         <?php if ($content): ?>
@@ -118,6 +121,35 @@ $csrfValue = $this->security->get_csrf_hash();
                                 </div>
                             <?php endforeach; ?>
                         </div>
+                        <?php if ($key === 'login'): ?>
+                            <hr class="my-4">
+                            <div class="row g-3">
+                                <?php foreach ([
+                                    'logo_image'=>['System logo', 'assets/images/peanut-kisses.png'],
+                                    'background_image'=>['Login background image', 'assets/images/building.jpg']
+                                ] as $image=>$imageSettings): ?>
+                                    <div class="col-12">
+                                        <label class="form-label" for="info-<?= $image ?>"><?= html_escape($imageSettings[0]) ?></label>
+                                        <?php if (!empty($content[$image])): ?>
+                                            <div class="mb-2">
+                                                <img src="<?= base_url('assets/images/system-branding/' . html_escape($content[$image])) ?>"
+                                                    alt="Current <?= html_escape(strtolower($imageSettings[0])) ?>" class="img-thumbnail"
+                                                    style="max-width: <?= $image === 'logo_image' ? '220px' : '360px' ?>; max-height: 130px; object-fit: contain">
+                                            </div>
+                                        <?php endif; ?>
+                                        <input class="form-control" id="info-<?= $image ?>" type="file" name="<?= $image ?>"
+                                            accept="image/png,image/jpeg,image/webp">
+                                        <div class="form-text">PNG, JPG, or WebP up to 5 MB. Leave empty to keep the current image<?= empty($content[$image]) ? ' or use the default' : '' ?>.</div>
+                                        <?php if (!empty($content[$image])): ?>
+                                            <label class="form-check mt-2">
+                                                <input class="form-check-input" type="checkbox" name="remove_<?= $image ?>" value="1">
+                                                <span class="form-check-label">Use the default image</span>
+                                            </label>
+                                        <?php endif; ?>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </div>
                 <div class="modal-footer">

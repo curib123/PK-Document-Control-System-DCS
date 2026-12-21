@@ -20,14 +20,19 @@ class Auth extends MY_Controller
         $this->session->unset_userdata('auth_expired');
         require_once APPPATH . 'services/administration/system_information_service.php';
         try {
-            $contacts = (new System_information_service())->sections('contact')['contact']['content'] ?? [];
+            $settings = new System_information_service();
+            $contacts = $settings->sections('contact')['contact']['content'] ?? [];
+            $branding = $settings->sections('login')['login']['content'] ?? [];
         } catch (Throwable $error) {
             // Optional contact information must not prevent signing in.
             log_message('error', 'Could not read the published sign-in contact details.');
             $contacts = [];
+            $branding = [];
         }
         $this->output->set_header('Cache-Control: no-store, private');
-        $this->load->view('pages/authentication/index', ['logout_expired'=>$expired, 'contacts'=>$contacts]);
+        $this->load->view('pages/authentication/index', [
+            'logout_expired'=>$expired, 'contacts'=>$contacts, 'branding'=>$branding
+        ]);
     }
 
     public function login()

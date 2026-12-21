@@ -657,6 +657,7 @@ CREATE TABLE `settings` (
 
 /*!40000 ALTER TABLE `settings` DISABLE KEYS */;
 INSERT INTO `settings` (`id`, `setting_key`, `value`, `version`, `updated_at`) VALUES (1,'appearance','{\"theme_scope\":\"global\",\"color_mode\":\"system\",\"color_theme\":\"default\",\"styling_enabled\":false}',1,'2026-10-08 01:51:10'),(2,'system_information.contact','{}',1,'2026-12-15 04:08:56'),(3,'system_information.about','{}',1,'2026-12-15 04:08:56'),(4,'system_information.user-guide','{}',1,'2026-12-15 04:08:56'),(5,'system_information.dfd','{}',1,'2026-12-15 04:08:56');
+INSERT IGNORE INTO `settings` (`setting_key`, `value`) VALUES ('system_information.login','{\"system_name\":\"PK Document Control\",\"system_subtitle\":\"PK Document Control System\",\"system_description\":\"Find records, track requests and review documents.\"}');
 /*!40000 ALTER TABLE `settings` ENABLE KEYS */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;

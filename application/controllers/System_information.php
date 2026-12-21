@@ -46,7 +46,10 @@ class System_information extends MY_Controller
         $this->confirmed();
         try {
             $changes = (new System_information_service())->save(
-                $section, $this->input->post(), $_FILES['pdf'] ?? [], (int) $this->user['id']
+                $section, $this->input->post(), $_FILES['pdf'] ?? [], (int) $this->user['id'], [
+                    'logo_image'=>$_FILES['logo_image'] ?? [],
+                    'background_image'=>$_FILES['background_image'] ?? []
+                ]
             );
             $this->notice(System_information_service::SECTIONS[$section] . ' updated.', 'success', $changes);
         } catch (Throwable $error) {
