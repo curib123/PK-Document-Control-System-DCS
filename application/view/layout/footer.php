@@ -173,10 +173,11 @@ $showRecordViewer = !$isWorkflowBuilder && !in_array($content_view ?? '', [
                             <span data-template-copy hidden>Word (.docx), Excel (.xlsx), or text (.txt), up to 15 MB. The requester can download it after approval.</span>
                         </small>
                         <div class="mt-3" id="actionTemplateExpiryFields" hidden>
-                            <label for="actionTemplateExpiry" class="form-label">Download expiry date <span class="text-danger">(required)</span></label>
-                            <input class="form-control" type="date" id="actionTemplateExpiry" name="template_expires_on"
-                                min="<?= date('Y-m-d') ?>" aria-describedby="actionTemplateExpiryHelp" disabled>
-                            <small class="form-text" id="actionTemplateExpiryHelp">The requester can download the template through this date, Philippine time.</small>
+                            <label for="actionTemplateExpiry" class="form-label">Download expiry (within 24 hours) <span class="text-danger">(required)</span></label>
+                            <input class="form-control" type="datetime-local" id="actionTemplateExpiry" name="template_expires_on"
+                                min="<?= date('Y-m-d\\TH:i', time() + 60) ?>" max="<?= date('Y-m-d\\TH:i', time() + 86400) ?>"
+                                aria-describedby="actionTemplateExpiryHelp" disabled>
+                            <small class="form-text" id="actionTemplateExpiryHelp">Set an expiry time within the next 24 hours. The requester can download the template once before it expires.</small>
                         </div>
                     </div>
                     <div class="row g-3 mt-2" id="actionDisposalFields" hidden>

@@ -76,18 +76,25 @@ final class Request_policy
 
     public static function validate_revision_template_expiry($value): string
     {
-        if (!is_string($value) || !preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $value) ||
-            !($date = DateTimeImmutable::createFromFormat('!Y-m-d', $value)) ||
-            $date->format('Y-m-d') !== $value || self::revision_template_expired($value)) {
-            throw new DomainException('Choose a valid download expiry date of today or later.');
+        $timezone = new DateTimeZone('Asia/Manila');
+        $date = is_string($value) && preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}\z/', $value)
+            ? DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i', $value, $timezone) : FALSE;
+        $now = new DateTimeImmutable('now', $timezone);
+        if (!$date || $date->format('Y-m-d\\TH:i') !== $value || $date <= $now || $date > $now->modify('+1 day')) {
+            throw new DomainException('Choose a download expiry within the next 24 hours.');
         }
-        return $value;
+        return $date->format('Y-m-d H:i:s');
     }
 
     public static function revision_template_expired(?string $expiresOn): bool
     {
-        // Older approvals have no expiry. New approvals include the whole selected day.
-        return $expiresOn !== NULL && $expiresOn < date('Y-m-d');
+        if ($expiresOn === NULL || trim($expiresOn) === '')
+            return TRUE;
+        $timezone = new DateTimeZone('Asia/Manila');
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $expiresOn, $timezone);
+        if (!$date && preg_match('/\\A\\d{4}-\\d{2}-\\d{2}\\z/', $expiresOn))
+            $date = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $expiresOn . ' 23:59:59', $timezone);
+        return !$date || $date <= new DateTimeImmutable('now', $timezone);
     }
 
     public static function editable(?array $request, int $actor, string $type, array $post): void

@@ -63,14 +63,16 @@ foreach ($rows as $row) {
   $isTemplate = $row['type'] === Request_policy::REVISION_TEMPLATE;
   $templateDownload = '';
   $templateExpiresOn = NULL;
+  $templateDownloadedAt = NULL;
   $templateExpired = FALSE;
   if ($isTemplate && !$task && $row['status'] === 'approved' && $row['softcopy_status'] === 'active' &&
       (isset($permissions['*']) || !empty($permissions['softcopy'][Request_policy::REVISION_TEMPLATE_ACTION]))) {
     $result = json_decode((string) $row['result'], TRUE);
     if (!empty($result['template_file_id'])) {
       $templateExpiresOn = $result['template_expires_on'] ?? NULL;
+      $templateDownloadedAt = $result['template_downloaded_at'] ?? NULL;
       $templateExpired = Request_policy::revision_template_expired($templateExpiresOn);
-      if (!$templateExpired)
+      if (!$templateExpired && !$templateDownloadedAt)
         $templateDownload = 'files/revision-template/' . (int) $row['id'];
     }
   }
@@ -210,14 +212,18 @@ foreach ($rows as $row) {
     ];
   if ($isTemplate) {
     $requestSections[1]['title'] = 'Selected Softcopy Document';
-    if ($templateDownload || $templateExpired)
+    if ($templateDownload || $templateExpired || $templateDownloadedAt)
       $requestSections[] = [
         'key' => 'files', 'title' => 'Revision Template',
         'description' => $templateDownload && $templateExpiresOn
-          ? "Download available through {$templateExpiresOn} (Philippine time)." : '',
-        'fields' => $templateDownload ? ['Editable revision template' => ''] : [],
+          ? 'Download available through ' . (new DateTimeImmutable($templateExpiresOn, new DateTimeZone('Asia/Manila')))->format('M j, Y g:i A') . ' (Philippine time).' : '',
+        'fields' => $templateDownload ? ['Editable revision template' => ''] :
+          ($templateDownloadedAt ? ['Download status' => 'Downloaded once on ' .
+            (new DateTimeImmutable($templateDownloadedAt, new DateTimeZone('Asia/Manila')))->format('M j, Y g:i A') . ' (Philippine time).'] : []),
         'links' => $templateDownload ? [['url' => site_url($templateDownload)]] : [],
-        'empty' => $templateExpired ? "The download expired after {$templateExpiresOn} (Philippine time)." : ''
+        'empty' => $templateExpired ? ($templateExpiresOn
+          ? 'The download expired after ' . (new DateTimeImmutable($templateExpiresOn, new DateTimeZone('Asia/Manila')))->format('M j, Y g:i A') . ' (Philippine time).'
+          : 'This template has no valid expiry and cannot be downloaded.') : ''
       ];
   } elseif (in_array($documentDomain, ['softcopy', 'external'], TRUE)) {
     $filesSection = [

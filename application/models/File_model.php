@@ -95,7 +95,8 @@ class File_model extends CI_Model
 
     public function revision_template(int $requestId, int $requesterId): ?array
     {
-        return $this->db->select("f.*, JSON_UNQUOTE(JSON_EXTRACT(r.result, '$.template_expires_on')) AS template_expires_on", FALSE)
+        return $this->db->select("f.*, JSON_UNQUOTE(JSON_EXTRACT(r.result, '$.template_expires_on')) AS template_expires_on,
+                JSON_UNQUOTE(JSON_EXTRACT(r.result, '$.template_downloaded_at')) AS template_downloaded_at", FALSE)
             ->from('requests r')
             ->join('softcopy_documents d', 'd.id=r.softcopy_id')
             ->join('files f', "f.id=CAST(JSON_UNQUOTE(JSON_EXTRACT(r.result, '$.template_file_id')) AS UNSIGNED)
@@ -106,6 +107,24 @@ class File_model extends CI_Model
                 'd.status' => 'active', 'f.domain' => 'softcopy', 'f.purpose' => 'revision_template',
                 'f.status' => 'approved'
             ])->get()->row_array() ?: NULL;
+    }
+
+    /** Atomically reserve the requester's single template download before sending it. */
+    public function claim_revision_template_download(int $requestId, int $requesterId, string $downloadedAt): bool
+    {
+        $this->db->query(
+            "UPDATE requests
+             SET result=JSON_SET(result, '$.template_downloaded_at', ?)
+             WHERE id=? AND requested_by=? AND type=? AND status='approved'
+               AND JSON_EXTRACT(result, '$.template_downloaded_at') IS NULL
+               AND CASE
+                    WHEN CHAR_LENGTH(JSON_UNQUOTE(JSON_EXTRACT(result, '$.template_expires_on'))) = 10
+                    THEN CONCAT(JSON_UNQUOTE(JSON_EXTRACT(result, '$.template_expires_on')), ' 23:59:59')
+                    ELSE JSON_UNQUOTE(JSON_EXTRACT(result, '$.template_expires_on'))
+                   END >= ?",
+            [$downloadedAt, $requestId, $requesterId, Request_policy::REVISION_TEMPLATE, $downloadedAt]
+        );
+        return $this->db->affected_rows() === 1;
     }
 
     public function allowed($user, $file)

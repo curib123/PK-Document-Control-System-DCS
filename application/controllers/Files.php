@@ -429,6 +429,20 @@ class Files extends MY_Controller
             show_error('This revision template download has expired.', 410);
             return;
         }
+        $path = PK_ROOT . '/storage/documents/' . (string) $file['storage_name'];
+        if (!preg_match('/^[a-f0-9]{64}$/', (string) $file['storage_name']) || !is_file($path) || is_link($path)) {
+            show_404();
+            return;
+        }
+        $downloadedAt = date('Y-m-d H:i:s');
+        if (!$this->File_model->claim_revision_template_download(
+            (int) $requestId,
+            (int) $this->user['id'],
+            $downloadedAt
+        )) {
+            show_error('This revision template has already been downloaded or its expiry has passed.', 410);
+            return;
+        }
         $this->send_original_download($file, 'files/revision-template', ['request_id' => (int) $requestId]);
     }
 
