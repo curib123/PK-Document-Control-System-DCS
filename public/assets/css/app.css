@@ -899,7 +899,7 @@ a {
   align-items: center;
   min-width: 0;
   padding: 36px 0;
-  color: var(--ui-on-accent);
+  color: var(--ui-white);
 }
 
 .login-intro {
@@ -908,7 +908,7 @@ a {
 }
 
 .login-kicker {
-  color: var(--ui-on-accent);
+  color: var(--ui-white);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 1.6px;
@@ -918,7 +918,7 @@ a {
 .login-cover h1 {
   max-width: 15ch;
   margin: 12px 0 14px;
-  color: var(--ui-on-accent);
+  color: var(--ui-white);
   font-size: clamp(2rem, 4.1vw, 3.5rem);
   font-weight: 650;
   line-height: 1.12;
@@ -927,7 +927,7 @@ a {
 
 .login-cover p {
   margin: 0;
-  color: var(--ui-on-accent);
+  color: var(--ui-white);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -949,7 +949,7 @@ a {
   align-items: flex-start;
   gap: 10px;
   padding: 13px;
-  border: 1px solid color-mix(in srgb, var(--ui-on-accent) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ui-white) 22%, transparent);
   border-radius: 14px;
   background: color-mix(in srgb, var(--ui-navy) 24%, transparent);
   backdrop-filter: blur(6px);
@@ -961,8 +961,8 @@ a {
   height: 38px;
   place-items: center;
   border-radius: 11px;
-  background: color-mix(in srgb, var(--ui-on-accent) 16%, transparent);
-  color: var(--ui-on-accent);
+  background: color-mix(in srgb, var(--ui-white) 16%, transparent);
+  color: var(--ui-white);
   font-size: 15px;
 }
 
@@ -973,14 +973,14 @@ a {
 }
 
 .login-highlight strong {
-  color: var(--ui-on-accent);
+  color: var(--ui-white);
   font-size: 13px;
   font-weight: 650;
 }
 
 .login-highlight small {
   margin-top: 2px;
-  color: color-mix(in srgb, var(--ui-on-accent) 82%, transparent);
+  color: color-mix(in srgb, var(--ui-white) 82%, transparent);
   font-size: 11px;
   line-height: 1.45;
 }

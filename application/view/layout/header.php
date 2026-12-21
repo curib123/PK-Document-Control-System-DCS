@@ -33,7 +33,7 @@
     <?php if (($content_view ?? '') === 'pages/administration/audit'): ?>
         <link rel="stylesheet" href="<?= base_url('assets/css/activity.css?v=' . filemtime(FCPATH . 'assets/css/activity.css')) ?>">
     <?php endif; ?>
-    <?php if (($content_view ?? '') === 'pages/appearance/index'): ?>
+    <?php if (in_array(($content_view ?? ''), ['pages/appearance/index', 'pages/system_information/manage'], TRUE)): ?>
         <link rel="stylesheet" href="<?= base_url('assets/css/theme-builder.css?v=' . filemtime(FCPATH . 'assets/css/theme-builder.css')) ?>">
     <?php endif; ?>
     <?php if (($content_view ?? '') === 'pages/workflow_builder/index'): ?>

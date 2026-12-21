@@ -288,7 +288,7 @@ $showRecordViewer = !$isWorkflowBuilder && !in_array($content_view ?? '', [
 <?php if (($content_view ?? '') === 'pages/system_information/manage'): ?>
     <script defer src="<?= base_url('assets/js/contact-editor.js?v=' . filemtime(FCPATH . 'assets/js/contact-editor.js')) ?>"></script>
 <?php endif; ?>
-<?php if (($content_view ?? '') === 'pages/appearance/index'): ?>
+<?php if (in_array(($content_view ?? ''), ['pages/appearance/index', 'pages/system_information/manage'], TRUE)): ?>
     <script defer src="<?= base_url('assets/js/theme-builder.js?v=' . filemtime(FCPATH . 'assets/js/theme-builder.js')) ?>"></script>
 <?php endif; ?>
 <?php if (isset($org_chart)): ?>

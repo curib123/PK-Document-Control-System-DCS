@@ -70,6 +70,8 @@ $csrfValue = $this->security->get_csrf_hash();
     <?php endforeach; ?>
 </section>
 
+<?php $this->load->view('pages/appearance/index', ['appearance'=>$appearance]); ?>
+
 <?php foreach ($labels as $key=>$label):
     $pdf = !isset($fields[$key]);
     $content = $key === 'contact' ? [] : ($sections[$key]['content'] ?? []);

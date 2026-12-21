@@ -25,9 +25,11 @@ class System_information extends MY_Controller
     public function manage()
     {
         $this->require_permission('*', '*');
-        $this->render('Manage System Information', 'pages/system_information/manage', [
+        require_once APPPATH . 'services/administration/theme_service.php';
+        $this->render('System Settings', 'pages/system_information/manage', [
             'sections'=>(new System_information_service())->sections(),
-            'has_chart'=>$this->db->count_all('organization_members') > 0
+            'has_chart'=>$this->db->count_all('organization_members') > 0,
+            'appearance'=>(new Theme_service())->current()
         ]);
     }
 

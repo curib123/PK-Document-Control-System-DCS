@@ -1,6 +1,6 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
 <?php if ($chart_admin): ?>
-    <a class="org-back" href="<?= site_url('admin/system-information') ?>"><i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Manage System Information</a>
+    <a class="org-back" href="<?= site_url('admin/system-information') ?>"><i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>Back to System Settings</a>
 <?php endif; ?>
 <section id="organization-chart" class="org-chart workspace-card" aria-labelledby="org-title"
     data-chart-url="<?= site_url('system-information/about/chart') ?>"
