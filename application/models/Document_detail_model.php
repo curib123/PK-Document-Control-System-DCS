@@ -75,16 +75,16 @@ class Document_detail_model extends CI_Model
         }
         $transfersByDoc = [];
         $borrowsByDoc = [];
-        $latestBorrowByDoc = [];
-        $returnsByDoc = [];
         if ($domain === 'hardcopy' && $can('transfer', 'view') && $this->db->table_exists('hardcopy_borrows')) {
             $borrows = $this->db->query(
                 "SELECT bd.hardcopy_id,b.id AS borrow_id,b.borrower_name,bd.returned_by_name,b.borrowed_on,b.due_on,
                     CASE WHEN bd.returned_at IS NULL THEN 'borrowed' ELSE 'returned' END AS status,
-                    bd.returned_at,returned_location.name AS returned_location
+                    bd.returned_at,returned_location.name AS returned_location,
+                    CONCAT_WS(' ',confirmer.first_name,confirmer.last_name) AS return_confirmed_by
                  FROM hardcopy_borrow_documents bd
                  JOIN hardcopy_borrows b ON b.id=bd.borrow_id
                  LEFT JOIN locations returned_location ON returned_location.id=bd.returned_location_id
+                 LEFT JOIN users confirmer ON confirmer.id=bd.return_confirmed_by
                  WHERE bd.hardcopy_id IN ($placeholders)
                  ORDER BY b.id DESC",
                 $ids
@@ -95,7 +95,8 @@ class Document_detail_model extends CI_Model
                 if ($borrow['status'] === 'returned')
                     $details .= ' · returned ' . $borrow['returned_at'] .
                         (!empty($borrow['returned_by_name']) ? ' by ' . $borrow['returned_by_name'] : '') .
-                        (!empty($borrow['returned_location']) ? ' to ' . $borrow['returned_location'] : '');
+                        (!empty($borrow['returned_location']) ? ' to ' . $borrow['returned_location'] : '') .
+                        (!empty($borrow['return_confirmed_by']) ? ' · confirmed by ' . $borrow['return_confirmed_by'] : '');
                 $borrowsByDoc[(int) $borrow['hardcopy_id']][] = [
                     'step_label' => $borrow['borrower_name'],
                     'borrow_reference' => 'Borrow #' . $borrow['borrow_id'],
@@ -103,39 +104,6 @@ class Document_detail_model extends CI_Model
                     'created_at' => $borrow['borrowed_on'],
                     'comments' => $details
                 ];
-            }
-        }
-        if ($domain === 'hardcopy' && $this->db->table_exists('hardcopy_borrows')) {
-            $returns = $this->db->query(
-                "SELECT bd.hardcopy_id,b.borrower_name,bd.returned_by_name,bd.returned_at,
-                    returned_location.name AS returned_location,
-                    CONCAT_WS(' ',confirmer.first_name,confirmer.last_name) AS return_confirmed_by
-                 FROM hardcopy_borrow_documents bd
-                 JOIN hardcopy_borrows b ON b.id=bd.borrow_id
-                 LEFT JOIN locations returned_location ON returned_location.id=bd.returned_location_id
-                 LEFT JOIN users confirmer ON confirmer.id=bd.return_confirmed_by
-                 WHERE bd.hardcopy_id IN ($placeholders)
-                 ORDER BY bd.id DESC",
-                $ids
-            )->result_array();
-            foreach ($returns as $return) {
-                $id = (int) $return['hardcopy_id'];
-                if (!isset($latestBorrowByDoc[$id]))
-                    $latestBorrowByDoc[$id] = [
-                        'borrower_name' => $return['borrower_name'] ?? '',
-                        'borrowed_on' => $return['borrowed_on'] ?? '',
-                        'due_on' => $return['due_on'] ?? ''
-                    ];
-                if ($return['returned_at'] === NULL)
-                    continue;
-                if (!isset($returnsByDoc[$id]))
-                    $returnsByDoc[$id] = [
-                        'Borrower' => $return['borrower_name'] ?? '',
-                        'Returned By' => $return['returned_by_name'] ?? '',
-                        'Returned On' => $return['returned_at'] ?? '',
-                        'Returned Location' => $return['returned_location'] ?? '',
-                        'Confirmed By' => $return['return_confirmed_by'] ?? ''
-                    ];
             }
         }
         if ($domain === 'hardcopy' && $can('transfer', 'view')) {
@@ -208,33 +176,6 @@ class Document_detail_model extends CI_Model
         foreach ($rows as $document) {
             $id = (int) $document['id'];
             $sections = [
-                ...($domain === 'hardcopy' ? [[
-                    'key' => 'borrow',
-                    'title' => 'Borrow Details',
-                    'description' => !empty($document['is_borrowed'])
-                        ? 'Current external custody and return schedule' : 'Latest recorded external borrow',
-                    'fields' => [
-                        'External Borrower' => !empty($document['is_borrowed'])
-                            ? ($document['borrower_name'] ?? '') : ($latestBorrowByDoc[$id]['borrower_name'] ?? 'Not borrowed'),
-                        'Borrow Date' => !empty($document['is_borrowed'])
-                            ? ($document['borrowed_on'] ?? '') : ($latestBorrowByDoc[$id]['borrowed_on'] ?? 'Not borrowed'),
-                        'Expected Return Date' => !empty($document['is_borrowed'])
-                            ? ($document['due_on'] ?? '') : ($latestBorrowByDoc[$id]['due_on'] ?? 'Not specified'),
-                        'Borrow Status' => !empty($document['is_borrowed']) ? 'Borrowed' :
-                            (!empty($latestBorrowByDoc[$id]) ? 'Returned' : 'Not borrowed')
-                    ]
-                ]] : []),
-                ...($domain === 'hardcopy' ? [[
-                    'key' => 'return',
-                    'title' => 'Return Details',
-                    'description' => 'Most recent confirmed hardcopy return',
-                    'fields' => $returnsByDoc[$id] ?? [
-                        'Returned By' => 'Not returned',
-                        'Returned On' => 'Not returned',
-                        'Returned Location' => 'Not returned',
-                        'Confirmed By' => 'Not returned'
-                    ]
-                ]] : []),
                 [
                     'key' => 'overview',
                     'title' => 'Overview',
