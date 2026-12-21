@@ -41,6 +41,7 @@
 <div class="col-md-6" id="borrowReturnDateField" hidden>
   <label class="form-label" for="borrowDueOn">Expected Return Date</label>
   <input class="form-control" type="date" id="borrowDueOn" name="due_on">
+  <div class="form-text">The requester and Document Control Officer receive a reminder on the due date and each day until the return is confirmed.</div>
 </div>
 <div class="col-md-6" id="borrowReturnDurationField" hidden>
   <label class="form-label" for="borrowDuration">Duration in Days</label>

@@ -255,6 +255,46 @@ class Document_model extends CI_Model
         return $rows;
     }
 
+    /** Daily due/overdue external-borrow reminders for the requester and DCO. */
+    public function borrow_due_alerts(array $viewer): array
+    {
+        if (!$this->db->table_exists('hardcopy_borrows') || !$this->db->table_exists('hardcopy_borrow_documents'))
+            return [];
+        $this->load->model('Permission_model');
+        $allBorrowReminders = $this->Permission_model->allowed($viewer, 'documents', 'access_all');
+        $where = $allBorrowReminders ? '1=1' : 'r.requested_by=' . (int) $viewer['id'];
+        $today = new DateTimeImmutable('today', new DateTimeZone('Asia/Manila'));
+        $todayText = $today->format('Y-m-d');
+        $rows = $this->db->query(
+            "SELECT bd.id AS borrow_document_id,b.id AS borrow_id,b.due_on,d.title,d.sequence_number
+             FROM hardcopy_borrow_documents bd
+             JOIN hardcopy_borrows b ON b.id=bd.borrow_id AND b.status='borrowed'
+             JOIN hardcopy_documents d ON d.id=bd.hardcopy_id AND d.status='active'
+             LEFT JOIN requests r ON r.id=b.request_id
+             WHERE bd.returned_at IS NULL AND b.due_on IS NOT NULL AND b.due_on<=? AND ($where)
+             ORDER BY b.due_on ASC,d.title ASC",
+            [$todayText]
+        )->result_array();
+        foreach ($rows as &$row) {
+            $due = new DateTimeImmutable($row['due_on'], new DateTimeZone('Asia/Manila'));
+            $daysLate = (int) $due->diff($today)->days;
+            $row = [
+                'key' => 'borrow:' . (int) $row['borrow_document_id'] . ':' . $todayText,
+                'daily' => TRUE,
+                'title' => (string) $row['title'],
+                'reference' => 'Borrow #' . (int) $row['borrow_id'],
+                'label' => $due < $today
+                    ? 'Overdue by ' . max(1, $daysLate) . ' day' . ($daysLate === 1 ? '' : 's') . ' · expected ' . $row['due_on']
+                    : 'Expected return is due today · ' . $row['due_on'],
+                'url' => site_url('documents/hardcopy') . '?' . http_build_query([
+                    'q' => (string) ($row['sequence_number'] ?: $row['title'])
+                ])
+            ];
+        }
+        unset($row);
+        return $rows;
+    }
+
     public function owner_options($domain, $viewer)
     {
         $scope = $this->scope($domain, $viewer);

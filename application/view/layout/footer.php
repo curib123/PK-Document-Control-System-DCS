@@ -77,7 +77,7 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
             </div>
             <div class="modal-body pt-0">
                 <h2 class="h5 fw-bold mb-2" id="retentionNotificationTitle">Document reminders</h2>
-                <p class="text-secondary" id="retentionNotificationMessage">Review expired retention periods. A daily alarm from 4:00 PM Philippine time reminds you to upload scanned documents as a backup.</p>
+                <p class="text-secondary" id="retentionNotificationMessage">Review document reminders. The requester and Document Control Officer are reminded when a hardcopy reaches its expected return date and daily until return is confirmed.</p>
                 <ol class="task-notification-list" id="retentionNotificationList"></ol>
             </div>
            
