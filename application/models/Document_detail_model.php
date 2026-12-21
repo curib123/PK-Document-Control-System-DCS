@@ -114,7 +114,7 @@ class Document_detail_model extends CI_Model
                     $result = json_decode((string) ($templateRequest['result'] ?? ''), TRUE) ?: [];
                     if (empty($result['template_file_id'])) {
                         $templateUploadByDoc[$documentId] = [
-                            'url' => site_url('files/revision-template/upload/' . (int) $templateRequest['id']),
+                            'url' => 'files/revision-template/upload/' . (int) $templateRequest['id'],
                             'reference' => $templateRequest['reference']
                         ];
                         continue;
@@ -124,7 +124,7 @@ class Document_detail_model extends CI_Model
                         continue;
                 }
                 $templateUploadByDoc[$documentId] = [
-                    'url' => site_url('files/revision-template/upload-document/' . $documentId),
+                    'url' => 'files/revision-template/upload-document/' . $documentId,
                     'reference' => $templateRequest['reference'] ?? ''
                 ];
             }
@@ -391,7 +391,7 @@ class Document_detail_model extends CI_Model
                 'template_upload_url' => $templateUploadByDoc[$id]['url'] ?? '',
                 'template_upload_reference' => $templateUploadByDoc[$id]['reference'] ?? '',
                 'template_download_url' => isset($templateDownloadByDoc[$id])
-                    ? site_url('files/revision-template/release/' . $templateDownloadByDoc[$id]) : '',
+                    ? 'files/revision-template/release/' . $templateDownloadByDoc[$id] : '',
                 'header' => [
                     'title' => (string) ($document['title'] ?? ''),
                     'status' => !empty($document['is_borrowed']) ? 'Borrowed' : (string) ($document['status'] ?? '')
