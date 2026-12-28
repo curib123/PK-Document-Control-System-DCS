@@ -6,6 +6,7 @@
   var system = window.matchMedia("(prefers-color-scheme: dark)");
   var preference = null;
   try {
+    root.classList.toggle("sidebar-compact", localStorage.getItem("pk-dts-sidebar") === "compact");
     var saved = window.localStorage.getItem(key);
     if (saved === "dark" || saved === "light") preference = saved;
   } catch (_) { /* Browser policy may disable storage. */ }

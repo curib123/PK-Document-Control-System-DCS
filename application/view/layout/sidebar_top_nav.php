@@ -297,7 +297,7 @@ $brandLogo = !empty($brand['logo_image'])
         <header class="topbar">
 
             <button
-                class="icon-button d-lg-none"
+                class="icon-button"
                 type="button"
                 id="sidebarToggle"
                 aria-label="Toggle navigation"

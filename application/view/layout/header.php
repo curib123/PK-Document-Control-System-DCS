@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="<?= html_escape($appearance_theme['brand_color'] ?? '#C9224D') ?>">
     <title><?= html_escape($title) ?> · PK Document Control</title>
-    <script src="<?= base_url('assets/js/theme.js') ?>"></script>
+    <script src="<?= base_url('assets/js/theme.js?v=' . filemtime(FCPATH . 'assets/js/theme.js')) ?>"></script>
     <link rel="icon" href="<?= base_url('assets/images/peanut-kisses.png') ?>">
     <?php $this->load->view('reusable_components/pwa_head'); ?>
     <!-- Local libraries; no internet access is required on office clients. -->

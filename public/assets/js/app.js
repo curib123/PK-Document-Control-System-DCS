@@ -449,6 +449,15 @@
   var mobileNavigation = window.matchMedia(
     "(max-width: 991.98px), (max-width: 1366px) and (hover: none) and (pointer: coarse)",
   );
+  var sidebarRoot = document.documentElement;
+  function setCompact(compact) {
+    sidebarRoot.classList.toggle("sidebar-compact", compact);
+    try {
+      localStorage.setItem("pk-dts-sidebar", compact ? "compact" : "expanded");
+    } catch (_) { /* Keep the current view when storage is unavailable. */ }
+    setSidebar(false, false);
+  }
+
   function setSidebar(open, returnFocus) {
     if (!sidebar || !toggle) return;
     open = !!open && mobileNavigation.matches;
@@ -457,20 +466,56 @@
     if (mobileNavigation.matches)
       sidebar.setAttribute("aria-hidden", open ? "false" : "true");
     else sidebar.removeAttribute("aria-hidden");
-    toggle.setAttribute("aria-expanded", String(open));
+    var compact = !mobileNavigation.matches && sidebarRoot.classList.contains("sidebar-compact");
+    var expanded = mobileNavigation.matches ? open : !compact;
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.title = expanded ? "Collapse navigation" : "Expand navigation";
+    toggle.setAttribute("aria-label", toggle.title);
+    toggle.querySelector("i").className = "fa-solid " +
+      (mobileNavigation.matches ? "fa-bars" : compact ? "fa-angles-right" : "fa-angles-left");
+
+    sidebar.querySelectorAll(".side-links > a, summary, .brand").forEach(function (link) {
+      var label = link.textContent.trim().replace(/\s+/g, " ");
+      if (!window.bootstrap?.Tooltip) {
+        if (compact) link.title = label;
+        else link.removeAttribute("title");
+        return;
+      }
+      var tip = bootstrap.Tooltip.getInstance(link);
+      if (!compact) {
+        tip?.dispose();
+      } else if (!tip) {
+        new bootstrap.Tooltip(link, {
+          title: label,
+          placement: "right",
+          container: document.body,
+          animation: false,
+        });
+      }
+    });
     if (sidebarBackdrop) sidebarBackdrop.hidden = !open;
     document.body.classList.toggle("sidebar-open", open);
     if (open) sidebar.querySelector("button,a,summary")?.focus();
     else if (returnFocus) toggle.focus();
   }
   toggle?.addEventListener("click", function () {
+    if (!mobileNavigation.matches) {
+      setCompact(!sidebarRoot.classList.contains("sidebar-compact"));
+      return;
+    }
     setSidebar(!sidebar?.classList.contains("is-open"), true);
   });
   sidebarBackdrop?.addEventListener("click", function () {
     setSidebar(false, true);
   });
   sidebar?.addEventListener("click", function (event) {
-    if (event.target.closest("a")) setSidebar(false, false);
+    if (mobileNavigation.matches) {
+      if (event.target.closest("a")) setSidebar(false, false);
+    } else if (event.target.closest("summary") && sidebarRoot.classList.contains("sidebar-compact")) {
+      event.preventDefault();
+      setCompact(false);
+      event.target.closest("details").open = true;
+    }
   });
   mobileNavigation.addEventListener("change", function () {
     setSidebar(false, false);

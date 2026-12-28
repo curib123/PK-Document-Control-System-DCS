@@ -184,6 +184,61 @@ a {
   .side-link { min-height: 44px; }
 }
 
+/* Keep the desktop preference separate from the touch drawer. */
+.side-link.active,
+.side-section:has(.active) > summary {
+  border-inline-start: 3px solid var(--ui-white);
+}
+
+@media (min-width: 992px) {
+  @media not all and (max-width: 1366px) and (hover: none) and (pointer: coarse) {
+    @media (prefers-reduced-motion: no-preference) {
+      .app-sidebar {
+        transition: width .22s ease, min-width .22s ease;
+      }
+      .brand img { transition: width .22s ease, height .22s ease; }
+    }
+
+    .app-sidebar { overflow-x: hidden; }
+    .side-links { overflow-x: hidden; white-space: nowrap; }
+    .sidebar-compact .app-sidebar { width: 76px; min-width: 76px; }
+    .sidebar-compact .brand img { width: 44px; height: 44px; padding: 4px; }
+    .sidebar-compact .brand > span,
+    .sidebar-compact .sidebar-bottom,
+    .sidebar-compact .side-sublinks,
+    .sidebar-compact .fa-chevron-down { display: none; }
+
+    .sidebar-compact .side-heading {
+      font-size: 0;
+      letter-spacing: 0;
+      margin: 10px 6px;
+      border-top: 1px solid var(--ui-sidebar-muted);
+    }
+
+    .sidebar-compact .side-links { scrollbar-width: none; }
+    .sidebar-compact .side-link {
+      position: relative;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0;
+      gap: 0;
+      font-size: 0;
+    }
+    .sidebar-compact .side-link i { font-size: 17px; }
+    .sidebar-compact .side-section:has(.active) > summary {
+      background: var(--ui-brand-600);
+      color: var(--ui-white);
+    }
+    .sidebar-compact .nav-count {
+      position: absolute;
+      top: 0;
+      right: 0;
+      font-size: 10px;
+      padding: 1px 4px;
+    }
+  }
+}
+
 .sidebar-bottom {
   padding: 12px 20px;
   color: var(--ui-sidebar-text);
