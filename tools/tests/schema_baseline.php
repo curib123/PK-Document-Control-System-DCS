@@ -75,6 +75,17 @@ try {
         'login_attempts', 'organization_members'] as $required) {
         check_baseline(in_array($required, $tables, TRUE), 'baseline includes table ' . $required);
     }
+    $initial = $db->query("SELECT username,active,password_hash FROM users")->fetch_all();
+    check_baseline($initial === [['admin', '0', '!setup-required']], 'only an uninitialized administrator is seeded');
+    $defaults = $db->query("SELECT COUNT(DISTINCT w.id) FROM workflows w
+        JOIN workflow_versions v ON v.workflow_id=w.id AND v.is_default=1 AND v.status='published'
+        JOIN users u ON u.id=w.created_by AND u.id=v.created_by WHERE w.active=(w.workflow_key <> 'softcopy_cancel')")->fetch_row();
+    check_baseline((int) $defaults[0] === 18, 'all default request workflows have a published route and owner');
+    foreach (array_diff($tables, ['roles','permissions','role_permissions','users','user_roles',
+        'settings','workflows','workflow_versions','schema_migrations']) as $table) {
+        check_baseline((int) $db->query("SELECT COUNT(*) FROM $table")->fetch_row()[0] === 0,
+            "no sample data in $table");
+    }
     $admin = $db->query("SELECT COUNT(*) FROM roles WHERE name='Administrator' AND active=1")->fetch_row()[0];
     $permissions = $db->query('SELECT COUNT(*) FROM permissions')->fetch_row()[0];
     check_baseline((int) $admin === 1 && (int) $permissions > 100, 'baseline seeds the Administrator role and permission catalogue');

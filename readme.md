@@ -121,23 +121,22 @@ fully offline browser database.
    [database/pk_dts.sql](database/pk_dts.sql) with phpMyAdmin or the MySQL client.
    The file is a complete baseline: it already contains every migration in
    [database/migrations](database/migrations), so **do not run the migrations
-   after importing it**. It includes sample accounts and records. Import it only
+   after importing it**. It includes default roles, permissions, workflows, settings and one inactive admin account. Import it only
    into the intended empty database; there are no `DROP` statements, so a
    populated database is refused rather than overwritten. For an existing
    installation, use the upgrade notes below.
 5. Set the database configuration below if your connection differs from the
    local defaults.
-6. If needed, create an Administrator account:
+6. Activate the initial administrator on a new installation:
 
    ```powershell
-   C:\xampp\php\php.exe tools/create_admin.php your_admin_username
+   C:\xampp\php\php.exe tools/create_admin.php admin
    ```
 
    Enter the requested name, position and password. Password input is visible,
    and the password needs at least 9 characters. An active Administrator role
-   must already exist in the database (the baseline provides it). The baseline's
-   sample accounts have passwords you do not know: deactivate them under
-   Administration → Users before real use.
+   must already exist in the database (the baseline provides it). This initializes the inactive seed account once.
+   It cannot reset an existing administrator's password.
 7. Open the [local dashboard](http://localhost/pk_document_tracking_system/dashboard)
    and sign in.
 
