@@ -116,6 +116,16 @@ final class Backup_service
         }
         finally {$this->unlock($lock);}
     }
+    /** Keep scheduled jobs and restores out until the CLI reset finishes. */
+    public function with_reset_snapshot(callable $operation)
+    {
+        if (PHP_SAPI !== 'cli') throw new DomainException('CLI only.');
+        return $this->with_maintenance_lock(function () use ($operation) {
+            $snapshot = $this->createLocked('recovery');
+            return $operation($this->directory . '/' . $snapshot['name']);
+        });
+    }
+
     private function retentionService(): Retention_service
     {
         require_once __DIR__.'/retention_service.php';
@@ -399,6 +409,7 @@ final class Backup_service
             if (!$real || !$this->inside($real,$rootReal)) continue;
             if ($this->inside($real,$this->directory)) continue;
             $relative=ltrim(str_replace('\\','/',substr($real,strlen($rootReal))),'/');
+            if ($relative === 'storage/.reset.lock') continue;
             if (preg_match('~^(?:\.git|node_modules|storage/sessions|storage/cache|storage/backups|tests/__pycache__)(?:/|$)~',$relative) ||
                 preg_match('~(^|/)\.env(?:\.[^/]*)?$~',$relative) ||
                 preg_match('~(^|/)(?:\.DS_Store|Thumbs\.db)$~',$relative) ||
