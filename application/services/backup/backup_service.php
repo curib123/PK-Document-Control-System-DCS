@@ -120,10 +120,15 @@ final class Backup_service
     public function with_reset_snapshot(callable $operation)
     {
         if (PHP_SAPI !== 'cli') throw new DomainException('CLI only.');
-        return $this->with_maintenance_lock(function () use ($operation) {
+        $lock = $this->lock();
+        try {
+            if (file_exists($this->root . '/storage/.restore-in-progress'))
+                throw new DomainException('Cannot reset while a restore is pending.');
             $snapshot = $this->createLocked('recovery');
             return $operation($this->directory . '/' . $snapshot['name']);
-        });
+        } finally {
+            $this->unlock($lock);
+        }
     }
 
     private function retentionService(): Retention_service
