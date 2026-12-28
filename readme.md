@@ -261,6 +261,36 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/sync_local_xampp.p
 
 The script defaults to `C:\xampp\htdocs\pk_document_tracking_system` and `http://localhost/pk_document_tracking_system/`. Both checkouts must have clean working trees, and the served checkout must be able to fast-forward to the development branch. The script updates tracked files and verifies HTTP asset hashes. It does not import database changes or replace private storage. Reload the browser after syncing.
 
+## Reset a local Windows installation
+
+Close active work and leave MySQL running. Double-click `tools\PK-DCS-Reset.exe` from
+this checkout. It launches `tools/reset.php` using XAMPP PHP. The default XAMPP
+folder is `C:\xampp`. Set `XAMPP_HOME` for a different location. The local account
+needs permission to create and drop a temporary database. Configure encrypted
+backups as described below before resetting.
+
+Check the displayed installation, database and recovery folder. Press Enter
+to cancel or type `RESET pk_dts` and press Enter. Keep the window open until it
+finishes. The program blocks web requests during the reset and creates a
+verified encrypted recovery archive before clearing data. It stops if another
+backup or restore is running.
+
+The reset keeps the active `admin` account and password, restores the configuration
+from `database/pk_dts.sql` and clears other users, master data, documents, requests,
+history, previews and sessions. Existing backup archives remain available.
+Sign in again and set up users, approvers, leaders and master data before use.
+To undo a reset, restore the displayed recovery ZIP through Backup & Restore.
+Sessions are excluded from backups.
+
+Rebuild the launcher from the repository root in PowerShell with
+
+~~~powershell
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /out:tools\PK-DCS-Reset.exe tools\ResetLauncher.cs
+python tools/tests/reset_windows.py
+~~~
+
+The test uses a temporary installation and a disposable MariaDB database.
+
 ## Maintain backups
 
 Administrators can use **Backup & Restore** in the application. For command-line
