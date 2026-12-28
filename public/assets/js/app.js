@@ -450,6 +450,20 @@
     "(max-width: 991.98px), (max-width: 1366px) and (hover: none) and (pointer: coarse)",
   );
   var sidebarRoot = document.documentElement;
+  var sidebarLinks = sidebar?.querySelector(".side-links");
+  if (sidebarLinks) {
+    var scrollKey = "pk-dts-sidebar-scroll";
+    try {
+      sidebarLinks.scrollTop = Number(sessionStorage.getItem(scrollKey)) || 0;
+    } catch (_) { /* Storage may be disabled. */ }
+
+    window.addEventListener("pagehide", function () {
+      try {
+        sessionStorage.setItem(scrollKey, String(sidebarLinks.scrollTop));
+      } catch (_) { /* Navigation still works without storage. */ }
+    });
+  }
+
   function setCompact(compact) {
     sidebarRoot.classList.toggle("sidebar-compact", compact);
     try {
@@ -495,7 +509,7 @@
     });
     if (sidebarBackdrop) sidebarBackdrop.hidden = !open;
     document.body.classList.toggle("sidebar-open", open);
-    if (open) sidebar.querySelector("button,a,summary")?.focus();
+    if (open) sidebar.querySelector("button,a,summary")?.focus({ preventScroll: true });
     else if (returnFocus) toggle.focus();
   }
   toggle?.addEventListener("click", function () {

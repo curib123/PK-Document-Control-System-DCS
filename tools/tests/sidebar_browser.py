@@ -33,4 +33,17 @@ with demo_site() as (browser, base):
     expect(rail.locator('.side-sublinks')).to_be_visible()
     page.reload()
     expect(rail).to_have_css('width', '254px')
+    page.set_viewport_size(dict(width=1280, height=480))
+    links = rail.locator('.side-links')
+    for compact in (False, True):
+        if compact:
+            toggle.click()
+            expect(rail).to_have_css('width', '76px')
+        target = links.locator('a[href$="/admin/backups"]')
+        links.evaluate('(el) => el.scrollTop = el.scrollHeight')
+        offset = links.evaluate('(el) => el.scrollTop')
+        assert offset > 0
+        with page.expect_navigation():
+            target.click()
+        assert links.evaluate('(el) => el.scrollTop') == offset
     print('Sidebar navigation passed')
