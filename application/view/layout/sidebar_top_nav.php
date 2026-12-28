@@ -40,7 +40,13 @@ foreach ([
 }
 
 $navParts = explode(' · ', $title);
-$navPage = end($navParts);
+$documentLabels = [
+    'documents/hardcopy' => 'Hardcopy Location Tracking',
+    'documents/softcopy' => 'Approved Softcopy Documents',
+    'documents/scanned' => 'Backup Internal Documents',
+    'documents/external' => 'Backup External Documents',
+];
+$navPage = $documentLabels[$path] ?? end($navParts);
 $brand = ($login_branding ?? []) + [
     'system_name'=>'PK Document Control',
     'system_subtitle'=>'Record Workspace'
@@ -111,7 +117,7 @@ $brandLogo = !empty($brand['logo_image'])
                         href="<?= site_url('documents/hardcopy') ?>"
                     >
                         <i class="fa-regular fa-folder" aria-hidden="true"></i>
-                        Hardcopy Location Tracking
+                        <?= html_escape($documentLabels['documents/hardcopy']) ?>
                     </a>
                 <?php endif; ?>
 
@@ -122,7 +128,7 @@ $brandLogo = !empty($brand['logo_image'])
                         href="<?= site_url('documents/softcopy') ?>"
                     >
                         <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
-                        Approved Softcopy Documents
+                        <?= html_escape($documentLabels['documents/softcopy']) ?>
                     </a>
                 <?php endif; ?>
 
@@ -130,7 +136,7 @@ $brandLogo = !empty($brand['logo_image'])
                 <a class="side-link<?= $active('documents/scanned') ?>" href="<?= site_url('documents/scanned') ?>"
                     <?= $active('documents/scanned') ? 'aria-current="page"' : '' ?>>
                     <i class="fa-solid fa-file-image" aria-hidden="true"></i> 
-                    Backup Internal Documents
+                    <?= html_escape($documentLabels['documents/scanned']) ?>
                 </a>
             <?php endif; ?>
             
@@ -141,7 +147,7 @@ $brandLogo = !empty($brand['logo_image'])
                         href="<?= site_url('documents/external') ?>"
                     >
                         <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                        Backup External Documents
+                        <?= html_escape($documentLabels['documents/external']) ?>
                     </a>
                 <?php endif; ?>
             <?php endif; ?>

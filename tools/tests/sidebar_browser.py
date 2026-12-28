@@ -46,4 +46,10 @@ with demo_site() as (browser, base):
         with page.expect_navigation():
             target.click()
         assert links.evaluate('(el) => el.scrollTop') == offset
+    for register in ('hardcopy', 'softcopy', 'scanned', 'external'):
+        link = rail.locator(f'a[href$="/documents/{register}"]')
+        label = link.inner_text().strip()
+        link.click()
+        page.wait_for_url(f'**/documents/{register}*')
+        expect(page.locator('.topbar-label')).to_have_text(label)
     print('Sidebar navigation passed')
