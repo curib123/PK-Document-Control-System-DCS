@@ -159,7 +159,7 @@ $dt_filter_values = [
     'to' => $table['to'] ?? ''
 ];
 $dt_badges = ['status'];
-$dt_create = $can_direct ? 'Add New External Document' : '';
+$dt_create = $can_direct ? 'Upload External Document' : '';
 $dt_extra_params = ['folder' => $folder_value, 'layout' => $table['layout']];
 $dt_folder_browser = $folder_browser;
 $dt_folder_domain = 'external';

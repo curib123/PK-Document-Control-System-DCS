@@ -55,14 +55,11 @@ $dt_sortable = ['title', 'created_at', 'updated_at', 'retention_end_date']; $dt_
 $dt_toolbar_actions = [];
 if (isset($permissions['*']) || (!empty($permissions['requests']['add']) && ($can('request') || !empty($permissions['scanned_categories']['request'])))) {
     $dt_toolbar_actions[] = [
-        'label' => 'Upload / Request Category', 'icon' => 'fa-solid fa-cloud-arrow-up', 'intent' => 'primary',
+        'label' => 'Upload Scanned Document', 'icon' => 'fa-solid fa-cloud-arrow-up', 'intent' => 'primary',
         'url' => 'my-requests?request_category=scanned&action=scanned_create'
     ];
 }
-$dt_toolbar_actions[] = [
-    'label' => 'My Scanned Requests', 'icon' => 'fa-solid fa-inbox', 'intent' => 'light',
-    'url' => 'my-requests?request_category=scanned'
-];
+
 $dt_filters = ['status' => ['active' => 'Active', 'deleted' => 'Deleted after approval', 'disposed' => 'Disposed'], 'category' => ['' => 'All Approved Folders'] + $paths];
 $dt_filter_defaults = ['status' => 'active'];
 $dt_filter_values = ['status' => $table['status'], 'category' => $selected_category];

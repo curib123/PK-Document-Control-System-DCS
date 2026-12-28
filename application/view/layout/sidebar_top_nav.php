@@ -111,7 +111,7 @@ $brandLogo = !empty($brand['logo_image'])
                         href="<?= site_url('documents/hardcopy') ?>"
                     >
                         <i class="fa-regular fa-folder" aria-hidden="true"></i>
-                        Hardcopy Documents
+                        Hardcopy Location Tracking
                     </a>
                 <?php endif; ?>
 
@@ -122,14 +122,15 @@ $brandLogo = !empty($brand['logo_image'])
                         href="<?= site_url('documents/softcopy') ?>"
                     >
                         <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
-                        Softcopy Documents
+                        Approved Softcopy Documents
                     </a>
                 <?php endif; ?>
 
                     <?php if ($visible('scanned_documents')): ?>
                 <a class="side-link<?= $active('documents/scanned') ?>" href="<?= site_url('documents/scanned') ?>"
                     <?= $active('documents/scanned') ? 'aria-current="page"' : '' ?>>
-                    <i class="fa-solid fa-file-image" aria-hidden="true"></i> Scanned Documents
+                    <i class="fa-solid fa-file-image" aria-hidden="true"></i> 
+                    Backup Internal Documents
                 </a>
             <?php endif; ?>
             
@@ -140,7 +141,7 @@ $brandLogo = !empty($brand['logo_image'])
                         href="<?= site_url('documents/external') ?>"
                     >
                         <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                        External Documents
+                        Backup External Documents
                     </a>
                 <?php endif; ?>
             <?php endif; ?>
