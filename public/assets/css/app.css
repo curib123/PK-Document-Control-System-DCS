@@ -922,7 +922,7 @@ a {
 
 .login-page {
   position: relative;
-  isolation: isolate;
+  z-index: 0;
   min-height: 100vh;
   min-height: 100dvh;
   background-color: var(--navy);
@@ -934,15 +934,24 @@ a {
 .login-page::before {
   content: "";
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: -1;
   pointer-events: none;
+  /* Older Edge needs a gradient independent of CSS color mixing. */
+  background: linear-gradient(105deg, rgba(29, 24, 32, 0.9), rgba(29, 24, 32, 0.76));
+}
 
-  background: linear-gradient(
-    105deg,
-    color-mix(in srgb, var(--ui-navy) 90%, transparent),
-    color-mix(in srgb, var(--ui-navy) 76%, transparent)
-  );
+@supports (color: color-mix(in srgb, black, transparent)) {
+  .login-page::before {
+    background: linear-gradient(
+      105deg,
+      color-mix(in srgb, var(--ui-navy) 90%, transparent),
+      color-mix(in srgb, var(--ui-navy) 76%, transparent)
+    );
+  }
 }
 
 .login-shell {
