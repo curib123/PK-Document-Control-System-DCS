@@ -4,7 +4,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 final class System_information_service
 {
     public const SECTIONS = [
-        'login' => 'Login Page',
+        'login' => 'System and Login Customization',
         'contact' => 'Contact Us', 'about' => 'About Us',
         'user-guide' => 'User Guide', 'dfd' => 'DFD (Data Flow Diagram)'
     ];
