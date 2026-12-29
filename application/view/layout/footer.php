@@ -77,13 +77,10 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
             </div>
             <div class="modal-body pt-0">
                 <h2 class="h5 fw-bold mb-2" id="retentionNotificationTitle">Document reminders</h2>
-                <p class="text-secondary" id="retentionNotificationMessage">Review expired retention periods. A daily alarm from 4:00 PM Philippine time reminds you to upload scanned documents as a backup.</p>
+                <p class="text-secondary" id="retentionNotificationMessage">Review document reminders. The requester and Document Control Officer are reminded when a hardcopy reaches its expected return date and daily until return is confirmed.</p>
                 <ol class="task-notification-list" id="retentionNotificationList"></ol>
             </div>
-            <div class="modal-footer border-0">
-                <button class="btn btn-light" type="button" data-scan-alarm-enable>Enable reminder sound</button>
-                <button class="btn btn-primary" type="button" data-bs-dismiss="modal">Got it</button>
-            </div>
+           
         </div>
     </div>
 </div>
@@ -126,6 +123,16 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
     </div>
 </div>
 
+<?php
+$isWorkflowBuilder = ($content_view ?? '') === 'pages/workflow_builder/index';
+$isMasterData = str_starts_with((string) ($content_view ?? ''), 'pages/places/');
+$showRecordViewer = !$isWorkflowBuilder && !in_array($content_view ?? '', [
+    'pages/administration/document_assignments',
+    'pages/roles_and_permission/index',
+    'pages/user/index'
+], TRUE) && !$isMasterData;
+?>
+<?php if (!$isWorkflowBuilder): ?>
 <div class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" id="actionModal" tabindex="-1"
     aria-labelledby="actionTitle" aria-describedby="actionDescription" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -168,10 +175,11 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
                             <span data-template-copy hidden>Word (.docx), Excel (.xlsx), or text (.txt), up to 15 MB. The requester can download it after approval.</span>
                         </small>
                         <div class="mt-3" id="actionTemplateExpiryFields" hidden>
-                            <label for="actionTemplateExpiry" class="form-label">Download expiry date <span class="text-danger">(required)</span></label>
-                            <input class="form-control" type="date" id="actionTemplateExpiry" name="template_expires_on"
-                                min="<?= date('Y-m-d') ?>" aria-describedby="actionTemplateExpiryHelp" disabled>
-                            <small class="form-text" id="actionTemplateExpiryHelp">The requester can download the template through this date, Philippine time.</small>
+                            <label for="actionTemplateExpiry" class="form-label">Download expiry (within 24 hours) <span class="text-danger">(required)</span></label>
+                            <input class="form-control" type="datetime-local" id="actionTemplateExpiry" name="template_expires_on"
+                                min="<?= date('Y-m-d\\TH:i', time() + 60) ?>" max="<?= date('Y-m-d\\TH:i', time() + 86400) ?>"
+                                aria-describedby="actionTemplateExpiryHelp" disabled>
+                            <small class="form-text" id="actionTemplateExpiryHelp">Set an expiry time within the next 24 hours. The requester can download the template once before it expires.</small>
                         </div>
                     </div>
                     <div class="row g-3 mt-2" id="actionDisposalFields" hidden>
@@ -193,7 +201,9 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
         </div>
     </div>
 </div>
+<?php endif; ?>
 
+<?php if ($showRecordViewer): ?>
 <!-- One shared read-only viewer for documents, requests and administration records. -->
 <div class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" id="viewModal" tabindex="-1"
     aria-labelledby="viewModalTitle" aria-hidden="true">
@@ -211,10 +221,6 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
                             <p class="doc-modal-number" id="viewDocumentNumber" hidden></p>
                         </div>
                     </div>
-                    <dl class="doc-modal-metadata" id="viewDocumentMetadata" aria-label="Record information" hidden></dl>
-                    <div class="doc-modal-badges">
-                        <dl class="doc-modal-custody" id="viewDocumentCustody" hidden></dl>
-                    </div>
                 </div>
                 <div class="doc-modal-top-actions">
                     <span class="doc-modal-status" id="viewDocumentStatus" hidden></span>
@@ -222,6 +228,10 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
                 </div>
             </div>
             <div class="modal-body doc-modal-body">
+                <div class="doc-modal-facts">
+                    <dl class="doc-modal-metadata" id="viewDocumentMetadata" aria-label="Record information" hidden></dl>
+                    <dl class="doc-modal-custody" id="viewDocumentCustody" aria-label="Document custody" hidden></dl>
+                </div>
                 <!-- Document overview is always above the concern tabs and scrolls with them. -->
                 <div id="viewDocumentSummary" class="doc-modal-overview" hidden></div>
                 <div id="viewDetails"></div>
@@ -247,6 +257,7 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
     </div>
 </div>
 
+<?php endif; ?>
 <div class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" id="passwordModal" tabindex="-1"
     aria-labelledby="passwordModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -280,27 +291,34 @@ if (!in_array($flashKind, ['success', 'danger', 'warning', 'info'], TRUE))
 <?php if (($content_view ?? '') === 'pages/system_information/manage'): ?>
     <script defer src="<?= base_url('assets/js/contact-editor.js?v=' . filemtime(FCPATH . 'assets/js/contact-editor.js')) ?>"></script>
 <?php endif; ?>
+<?php if (in_array(($content_view ?? ''), ['pages/appearance/index', 'pages/system_information/manage'], TRUE)): ?>
+    <script defer src="<?= base_url('assets/js/theme-builder.js?v=' . filemtime(FCPATH . 'assets/js/theme-builder.js')) ?>"></script>
+<?php endif; ?>
 <?php if (isset($org_chart)): ?>
     <?php if (!empty($chart_admin)): ?>
         <script defer src="<?= base_url('assets/js/organization-editor.js?v=' . filemtime(FCPATH . 'assets/js/organization-editor.js')) ?>"></script>
     <?php endif; ?>
     <script defer src="<?= base_url('assets/js/organization-chart.js?v=' . filemtime(FCPATH . 'assets/js/organization-chart.js')) ?>"></script>
 <?php endif; ?>
-<script defer src="<?= base_url('assets/js/task-notifications.js') ?>"></script>
-<script defer src="<?= base_url('assets/js/retention-notifications.js') ?>"></script>
+<script defer src="<?= base_url('assets/js/task-notifications.js?v=' . filemtime(FCPATH . 'assets/js/task-notifications.js')) ?>"></script>
+<script defer src="<?= base_url('assets/js/retention-notifications.js?v=' . filemtime(FCPATH . 'assets/js/retention-notifications.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/scanned-documents.js') ?>"></script>
-<script defer src="<?= base_url('assets/js/row-actions.js?v=' . filemtime(FCPATH . 'assets/js/row-actions.js')) ?>"></script>
+<?php if (!$isWorkflowBuilder): ?>
+    <script defer src="<?= base_url('assets/js/row-actions.js?v=' . filemtime(FCPATH . 'assets/js/row-actions.js')) ?>"></script>
+<?php endif; ?>
 <script defer src="<?= base_url('assets/js/notification-inbox.js') ?>"></script>
 <script defer src="<?= base_url('assets/js/logout-transition.js') ?>"></script>
-<script defer src="<?= base_url('assets/js/action-feedback.js') ?>"></script>
+<script defer src="<?= base_url('assets/js/action-feedback.js?v=' . filemtime(FCPATH . 'assets/js/action-feedback.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/softcopy-autofill.js?v=' . filemtime(FCPATH . 'assets/js/softcopy-autofill.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/signatory-references.js?v=' . filemtime(FCPATH . 'assets/js/signatory-references.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/preview-viewer.js?v=' . filemtime(FCPATH . 'assets/js/preview-viewer.js')) ?>"></script>
-<script defer src="<?= base_url('assets/js/document-view.js?v=' . filemtime(FCPATH . 'assets/js/document-view.js')) ?>"></script>
+<?php if ($showRecordViewer): ?>
+    <script defer src="<?= base_url('assets/js/document-view.js?v=' . filemtime(FCPATH . 'assets/js/document-view.js')) ?>"></script>
+<?php endif; ?>
 <script defer src="<?= base_url('assets/js/document-tree.js') ?>"></script>
 <script defer src="<?= base_url('assets/js/auth.js') ?>"></script>
 <script defer src="<?= base_url('assets/js/plan-controls.js?v=' . filemtime(FCPATH . 'assets/js/plan-controls.js')) ?>"></script>
-<script defer src="<?= base_url('assets/js/live-table.js') ?>"></script>
+<script defer src="<?= base_url('assets/js/live-table.js?v=' . filemtime(FCPATH . 'assets/js/live-table.js')) ?>"></script>
 <script defer src="<?= base_url('assets/js/motion.js') ?>"></script>
 </body>
 

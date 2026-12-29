@@ -23,16 +23,32 @@ class Document_detail_model extends CI_Model
         $userId = (int) $viewer['id'];
         $roleId = (int) $viewer['role_id'];
         $requestColumn = $domain === 'softcopy' ? 'softcopy_id' : 'hardcopy_id';
+        $documentRequestLink = "r.$requestColumn=d.id";
+        if ($domain === 'hardcopy') {
+            $documentRequestLink = "(
+                r.hardcopy_id=d.id
+                OR (r.type='hardcopy_borrow' AND JSON_CONTAINS(r.payload, CAST(d.id AS CHAR), '$.hardcopy_ids'))
+                OR (r.type='hardcopy_return' AND EXISTS (
+                    SELECT 1 FROM hardcopy_borrow_documents history_bd
+                    JOIN hardcopy_borrows history_b ON history_b.id=history_bd.borrow_id
+                    WHERE history_bd.hardcopy_id=d.id
+                      AND (JSON_CONTAINS(r.payload, CAST(history_bd.id AS CHAR), '$.borrow_document_ids')
+                           OR JSON_UNQUOTE(JSON_EXTRACT(r.payload, '$.borrow_id'))=CAST(history_b.id AS CHAR))
+                ))
+            )";
+        }
+        $requestJoin = $domain === 'hardcopy' ? $documentRequestLink : "d.id=r.$requestColumn";
         $requestScope = $can('requests', 'view_all') ? '1=1' :
             '(r.requested_by=' . $userId . ' OR EXISTS (SELECT 1 FROM workflow_steps own_step WHERE own_step.request_id=r.id AND ' .
             '(own_step.assigned_user_id=' . $userId . " OR (JSON_UNQUOTE(JSON_EXTRACT(own_step.assignment,'$.type'))='role' AND " .
             "CAST(JSON_UNQUOTE(JSON_EXTRACT(own_step.assignment,'$.value')) AS UNSIGNED)=$roleId))))";
         $requests = $this->db->query("SELECT recent.* FROM (
-            SELECT r.id,r.$requestColumn AS document_id,r.reference,r.type,r.status,r.created_at,
+            SELECT r.id,d.id AS document_id,r.reference,r.type,r.status,r.created_at,
                 JSON_UNQUOTE(JSON_EXTRACT(r.payload,'$.subject')) AS subject,
-                ROW_NUMBER() OVER (PARTITION BY r.$requestColumn ORDER BY r.created_at DESC,r.id DESC) AS row_rank
-            FROM requests r JOIN $table d ON d.id=r.$requestColumn
+                ROW_NUMBER() OVER (PARTITION BY d.id ORDER BY r.created_at DESC,r.id DESC) AS row_rank
+            FROM requests r JOIN $table d ON $requestJoin
             WHERE d.id IN ($placeholders) AND ($scope) AND ($requestScope)
+              AND $documentRequestLink
             ) recent WHERE recent.row_rank<=25 ORDER BY recent.created_at DESC, recent.id DESC", $ids)->result_array();
         $requestIds = array_column($requests, 'id');
         $histories = [];
@@ -58,6 +74,38 @@ class Document_detail_model extends CI_Model
             }
         }
         $transfersByDoc = [];
+        $borrowsByDoc = [];
+        if ($domain === 'hardcopy' && $can('transfer', 'view') && $this->db->table_exists('hardcopy_borrows')) {
+            $borrows = $this->db->query(
+                "SELECT bd.hardcopy_id,b.id AS borrow_id,b.borrower_name,bd.returned_by_name,b.borrowed_on,b.due_on,
+                    CASE WHEN bd.returned_at IS NULL THEN 'borrowed' ELSE 'returned' END AS status,
+                    bd.returned_at,returned_location.name AS returned_location,
+                    CONCAT_WS(' ',confirmer.first_name,confirmer.last_name) AS return_confirmed_by
+                 FROM hardcopy_borrow_documents bd
+                 JOIN hardcopy_borrows b ON b.id=bd.borrow_id
+                 LEFT JOIN locations returned_location ON returned_location.id=bd.returned_location_id
+                 LEFT JOIN users confirmer ON confirmer.id=bd.return_confirmed_by
+                 WHERE bd.hardcopy_id IN ($placeholders)
+                 ORDER BY b.id DESC",
+                $ids
+            )->result_array();
+            foreach ($borrows as $borrow) {
+                $details = 'Borrowed on ' . $borrow['borrowed_on'];
+                if (!empty($borrow['due_on'])) $details .= ' · expected return ' . $borrow['due_on'];
+                if ($borrow['status'] === 'returned')
+                    $details .= ' · returned ' . $borrow['returned_at'] .
+                        (!empty($borrow['returned_by_name']) ? ' by ' . $borrow['returned_by_name'] : '') .
+                        (!empty($borrow['returned_location']) ? ' to ' . $borrow['returned_location'] : '') .
+                        (!empty($borrow['return_confirmed_by']) ? ' · confirmed by ' . $borrow['return_confirmed_by'] : '');
+                $borrowsByDoc[(int) $borrow['hardcopy_id']][] = [
+                    'step_label' => $borrow['borrower_name'],
+                    'borrow_reference' => 'Borrow #' . $borrow['borrow_id'],
+                    'status' => $borrow['status'],
+                    'created_at' => $borrow['borrowed_on'],
+                    'comments' => $details
+                ];
+            }
+        }
         if ($domain === 'hardcopy' && $can('transfer', 'view')) {
             $transferScope = $can('transfer', 'view_all') ? '1=1' : "(t.current_holder_id=$userId OR t.recipient_id=$userId)";
             $transfers = $this->db->query("SELECT recent.* FROM (
@@ -258,6 +306,15 @@ class Document_detail_model extends CI_Model
             ];
             if ($domain === 'hardcopy' && $can('transfer', 'view'))
                 $sections[] = [
+                    'key' => 'borrows',
+                    'title' => 'Borrow & Return History',
+                    'description' => 'External hardcopy borrows and confirmed return locations',
+                    'fields' => [],
+                    'events' => $borrowsByDoc[$id] ?? [],
+                    'empty' => 'No borrow history recorded for this hardcopy.'
+                ];
+            if ($domain === 'hardcopy' && $can('transfer', 'view'))
+                $sections[] = [
                     'key' => 'transfers',
                     'title' => 'Transfer History',
                     'description' => 'Physical handoffs visible to your account · latest 25',
@@ -270,7 +327,7 @@ class Document_detail_model extends CI_Model
                 'domain' => $domain,
                 'header' => [
                     'title' => (string) ($document['title'] ?? ''),
-                    'status' => (string) ($document['status'] ?? '')
+                    'status' => !empty($document['is_borrowed']) ? 'Borrowed' : (string) ($document['status'] ?? '')
                 ],
                 'sections' => $sections
             ];

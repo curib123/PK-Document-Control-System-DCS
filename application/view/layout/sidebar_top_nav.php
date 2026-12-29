@@ -40,7 +40,20 @@ foreach ([
 }
 
 $navParts = explode(' · ', $title);
-$navPage = end($navParts);
+$documentLabels = [
+    'documents/hardcopy' => 'Hardcopy Location Tracking',
+    'documents/softcopy' => 'Approved Softcopy Documents',
+    'documents/scanned' => 'Backup Internal Documents',
+    'documents/external' => 'Backup External Documents',
+];
+$navPage = $documentLabels[$path] ?? end($navParts);
+$brand = ($login_branding ?? []) + [
+    'system_name'=>'PK Document Control',
+    'system_subtitle'=>'Record Workspace'
+];
+$brandLogo = !empty($brand['logo_image'])
+    ? base_url('assets/images/system-branding/' . html_escape($brand['logo_image']))
+    : base_url('assets/images/peanut-kisses.png');
 
 ?>
 
@@ -50,13 +63,13 @@ $navPage = end($navParts);
 
         <a href="<?= site_url('dashboard') ?>" class="brand">
             <img
-                src="<?= base_url('assets/images/peanut-kisses.png') ?>"
-                alt="Peanut Kisses"
+                src="<?= html_escape($brandLogo) ?>"
+                alt="<?= html_escape($brand['system_name']) ?> logo"
             >
 
             <span>
-                <strong>PK Document Control</strong>
-                <small>Record Workspace</small>
+                <strong><?= html_escape($brand['system_name']) ?></strong>
+                <small><?= html_escape($brand['system_subtitle']) ?></small>
             </span>
         </a>
 
@@ -82,6 +95,7 @@ $navPage = end($navParts);
                 </summary>
                 <div class="side-sublinks">
                     <?php foreach (System_information_service::SECTIONS as $slug => $sectionLabel):
+                        if ($slug === 'login') continue;
                         $sectionPath = 'system-information/' . $slug; ?>
                         <a class="side-link<?= $path === $sectionPath ? ' active' : '' ?>"
                             <?= $path === $sectionPath ? 'aria-current="page"' : '' ?>
@@ -103,7 +117,7 @@ $navPage = end($navParts);
                         href="<?= site_url('documents/hardcopy') ?>"
                     >
                         <i class="fa-regular fa-folder" aria-hidden="true"></i>
-                        Hardcopy Documents
+                        <?= html_escape($documentLabels['documents/hardcopy']) ?>
                     </a>
                 <?php endif; ?>
 
@@ -114,13 +128,15 @@ $navPage = end($navParts);
                         href="<?= site_url('documents/softcopy') ?>"
                     >
                         <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
-                        Softcopy Documents
+                        <?= html_escape($documentLabels['documents/softcopy']) ?>
                     </a>
                 <?php endif; ?>
 
                     <?php if ($visible('scanned_documents')): ?>
-                <a class="side-link<?= $active('documents/scanned') ?>" href="<?= site_url('documents/scanned') ?>">
-                    <i class="fa-solid fa-file-image" aria-hidden="true"></i> Scanned Documents
+                <a class="side-link<?= $active('documents/scanned') ?>" href="<?= site_url('documents/scanned') ?>"
+                    <?= $active('documents/scanned') ? 'aria-current="page"' : '' ?>>
+                    <i class="fa-solid fa-file-image" aria-hidden="true"></i> 
+                    <?= html_escape($documentLabels['documents/scanned']) ?>
                 </a>
             <?php endif; ?>
             
@@ -131,7 +147,7 @@ $navPage = end($navParts);
                         href="<?= site_url('documents/external') ?>"
                     >
                         <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                        External Documents
+                        <?= html_escape($documentLabels['documents/external']) ?>
                     </a>
                 <?php endif; ?>
             <?php endif; ?>
@@ -142,7 +158,7 @@ $navPage = end($navParts);
                 <div class="side-heading">Document Requests</div>
 
                 <?php foreach ([
-                    'requests' => ['My Requests', 'fa-paper-plane', 'draft or returned requests'],
+                    'requests' => ['My Requests', 'fa-paper-plane', 'requests needing attention or unread updates'],
                     'tasks' => ['My Tasks', 'fa-list-check', 'pending tasks']
                 ] as $section => [$sectionLabel, $sectionIcon, $countLabel]): ?>
                     <?php
@@ -240,7 +256,7 @@ $navPage = end($navParts);
                         href="<?= site_url('admin/system-information') ?>"
                     >
                         <i class="fa-solid fa-sliders" aria-hidden="true"></i>
-                        Manage System Information
+                        System Settings
                     </a>
                 <?php endif; ?>
 
@@ -288,7 +304,7 @@ $navPage = end($navParts);
         <header class="topbar">
 
             <button
-                class="icon-button d-lg-none"
+                class="icon-button"
                 type="button"
                 id="sidebarToggle"
                 aria-label="Toggle navigation"

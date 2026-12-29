@@ -155,6 +155,24 @@ class MY_Controller extends CI_Controller
         $data['title'] = $title;
         $data['user'] = $this->user;
         $data['permissions'] = $this->Permission_model->for_user($this->user);
+        if (!array_key_exists('login_branding', $data) &&
+            $this->input->get_request_header('X-PK-Table') !== '1') {
+            require_once APPPATH . 'services/administration/system_information_service.php';
+            try {
+                $data['login_branding'] = (new System_information_service())->sections('login')['login']['content'] ?? [];
+            } catch (Throwable $error) {
+                $data['login_branding'] = [];
+            }
+        }
+        if (!array_key_exists('appearance_theme', $data) &&
+            $this->input->get_request_header('X-PK-Table') !== '1') {
+            require_once APPPATH . 'services/administration/theme_service.php';
+            try {
+                $data['appearance_theme'] = (new Theme_service())->current();
+            } catch (Throwable $error) {
+                $data['appearance_theme'] = ['color_theme'=>'default'];
+            }
+        }
         $this->load->model('Notification_model');
         $data['navigation_counts'] = $this->Notification_model->for_user($this->user);
         $data['content_view'] = $view;
@@ -168,6 +186,16 @@ class MY_Controller extends CI_Controller
         $this->load->view('layout/sidebar_top_nav', $data);
         $this->load->view($view, $data);
         $this->load->view('layout/footer', $data);
+    }
+
+    /** Only carry register fields to a server-selected route after an edit. */
+    protected function register_url(string $path, array $fields = [], array $fixed = []): string
+    {
+        $submitted = $this->input->post('return_query');
+        parse_str(is_string($submitted) ? $submitted : '', $query);
+        $allowed = array_merge(['q', 'page', 'limit', 'sort', 'dir'], $fields);
+        $params = $fixed + array_filter(array_intersect_key($query, array_flip($allowed)), 'is_string');
+        return $path . ($params ? '?' . http_build_query($params) : '');
     }
 
     protected function table_state($defaultSort = 'created_at')

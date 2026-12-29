@@ -1,0 +1,494 @@
+/* Place navigation must expose every permitted destination, including the current one. */
+.place-navigation.tab-bar {
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  background: var(--ui-surface-muted);
+  margin-bottom: 14px;
+}
+.place-navigation .tab-link {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  white-space: normal;
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+.place-navigation .tab-link:is(:hover, :focus-visible) {
+  color: var(--ui-brand-700);
+  border-color: var(--ui-brand-200);
+  background: var(--surface);
+}
+.place-navigation .tab-link[aria-current] {
+  color: var(--ui-on-accent);
+  border-color: var(--ui-brand-700);
+  background: var(--ui-brand-700);
+}
+@media (max-width: 575.98px) {
+  .place-navigation .tab-link {
+    flex-basis: 22%;
+    min-height: 44px;
+    padding: 6px 2px;
+    font-size: 11px;
+  }
+  .place-navigation .tab-link[href$="-categories"] { flex-basis: 30%; }
+}
+
+/* Size the register against its workspace, including when the sidebar is open. */
+.record-register {
+  container: register stackable / inline-size;
+  min-width: 0;
+}
+.record-register .table-search { min-width: 0; }
+.record-register .table-search input::placeholder { color: var(--ui-ink-600); }
+.record-register .table-toolbar > .btn { max-width: 100%; }
+
+/* A short filter list fits next to the search box and the create action. */
+.inline-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.inline-filters > * { grid-column: 1 / -1; min-width: 0; }
+@container register (min-width: 820px) {
+  .inline-filters .table-toolbar { display: contents; }
+  .inline-filters .table-search {
+    grid-area: 1 / 1;
+    width: auto;
+    margin: 12px 8px 12px 14px;
+  }
+  .inline-filters .table-filters {
+    grid-area: 1 / 2;
+    padding: 12px 14px 12px 0;
+    flex-wrap: nowrap;
+  }
+  .inline-filters .table-filters select { width: 176px; }
+  .inline-filters .table-toolbar > .btn {
+    grid-area: 1 / 3;
+    align-self: center;
+    margin-right: 14px;
+  }
+}
+.record-register .table-responsive .table {
+  table-layout: fixed;
+  min-width: 0;
+}
+.record-register .table tr > :is(th, td) {
+  min-width: 0;
+  max-width: none;
+  padding: 8px 9px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.record-register .table tr > :first-child { padding-left: 14px; }
+.record-register .table tr > :last-child { padding-right: 14px; }
+.record-register .table thead th { padding-block: 10px; color: var(--ui-ink-700); }
+.assignments-register .table thead th[data-column="assigned_date"] { text-align: left; }
+@container stackable (width > 880px) {
+  .record-register .table thead th.table-actions-column { width: 182px; }
+  .record-register .table thead th:first-child:nth-last-child(-n+6) { width: 25%; }
+  .record-register .table thead th.table-actions-column:nth-child(-n+6) { width: 228px; }
+  .record-register .table:not(:has(.record-actions-horizontal > :nth-child(2))) th.table-actions-column {
+    width: 160px;
+  }
+  .assignments-register .record-register .table thead th[data-column="title"] { width: 44%; }
+}
+.record-register .table-sort { max-width: 100%; gap: 5px; }
+.record-register .table td:is([data-column="name"], [data-column="title"], [data-column="path"]) {
+  color: var(--ui-ink-950);
+  font-weight: 600;
+}
+.record-register .table .badge-status {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.record-register .badge-status:is([class*="status-awaiting-"], [class*="status-pending-"]) {
+  background: var(--ui-amber-100);
+  color: var(--ui-amber-900);
+  border-radius: 8px;
+  text-transform: none;
+}
+.record-register .table-footer .text-secondary { color: var(--ui-ink-700) !important; }
+.record-register .table-footer .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  min-height: 38px;
+}
+.record-register .table-footer .btn.disabled {
+  color: var(--ui-ink-600);
+  border-color: var(--ui-line);
+  background: var(--ui-surface-muted);
+}
+.record-register .empty-state {
+  color: var(--ui-ink-700);
+  text-align: center;
+}
+.record-register .empty-state strong {
+  display: block;
+  margin: 8px 0 4px;
+  color: var(--ui-ink-950);
+}
+.record-register .empty-state .empty-hint {
+  display: block;
+  margin-inline: auto;
+  max-width: 36ch;
+  font-size: 12px;
+}
+.record-register :is(.doc-tree-folder-text small,
+  .doc-tree-document-title, .doc-tree-file-meta, .doc-tree-node-count) {
+  color: var(--ui-ink-700);
+  font-size: 11px;
+}
+.record-register :is(.doc-tree-control, .doc-folder-meta-label) { color: var(--ui-ink-700); }
+.record-register .table-actions-cell .table-actions,
+.record-register .table-actions .record-actions-horizontal {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.record-register .table-actions .record-actions-horizontal {
+  justify-content: safe flex-end;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.record-register .doc-tree-file .doc-tree-actions {
+  flex: 0 0 48%;
+  width: 48%;
+}
+@container register (max-width: 880px) {
+  .record-register .doc-tree-file { flex-wrap: wrap; }
+  .record-register .doc-tree-file .doc-tree-actions { flex-basis: 100%; width: 100%; }
+}
+.record-register .table-actions .record-actions-horizontal > :is(.record-action, .btn) {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  height: auto;
+  line-height: 1.4;
+  text-align: center;
+  border-radius: 7px;
+  padding-inline: 8px;
+}
+.record-register .record-actions-horizontal > :is(.record-action, .btn):focus-visible {
+  outline: 2px solid var(--ui-brand-500);
+  outline-offset: -2px;
+}
+.record-register .table-actions .record-action {
+  color: var(--ui-ink-700);
+}
+.record-register .table-actions .record-action:is(:hover, :focus-visible) {
+  color: var(--ui-on-accent);
+  background: var(--ui-brand-700);
+  border-color: var(--ui-brand-700);
+}
+.record-register .table-actions .record-action.record-action-danger {
+  color: var(--ui-red-700);
+  border-color: var(--ui-brand-200);
+}
+.record-register .table-actions .record-action.record-action-danger:is(:hover, :focus-visible) {
+  color: var(--ui-on-accent);
+  background: var(--ui-brand-700);
+}
+
+.scan-tools {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.scan-tools .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+@media (max-width: 767.98px) {
+  .scan-tools .btn {
+    flex: 1 1 auto;
+    padding-inline: 6px;
+    font-size: 12px;
+    min-height: 42px;
+  }
+  .scan-tools .btn i { display: none; }
+}
+
+/* Keep the layout switch at the end of the register toolbar. */
+.page-content:has(> .document-register-listing) {
+  max-width: none;
+  padding: clamp(8px, 1.25vw, 15px);
+}
+.record-register .table-toolbar.document-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+.record-register:not(.inline-filters) .table-filters {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1.25fr 1fr;
+  align-items: end;
+  gap: 8px;
+  padding: 0 14px 12px;
+}
+.record-register:not(.inline-filters) .table-filters :is(select, label, input) {
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+}
+.record-register:not(.inline-filters) .table-filters .form-select { padding-right: 30px; }
+.record-register .table-date-filter > :is(select, input) { flex: 1 1 100%; }
+.record-register:not(.inline-filters) .table-filters [data-table-clear] {
+  grid-column: -1;
+  grid-row: 1;
+}
+@container register (min-width: 660px) {
+  .record-register:not(.inline-filters) .table-filters:not(:has(.table-date-filter, > select:nth-of-type(3))) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .record-register:not(.inline-filters) .table-filters:has(.table-date-filter):not(:has(> select:nth-of-type(3))) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container register (660px <= width < 800px) {
+  .record-register:not(.inline-filters) .table-filters { grid-template-columns: 1fr 1.2fr 1.2fr 1.2fr; }
+  .record-register:not(.inline-filters) .table-filters .form-select { padding-inline: 8px 26px; font-size: 12px; }
+  .record-register:not(.inline-filters) .table-filters [data-date-custom] { grid-column: span 2; }
+}
+.table-create-short { display: none; }
+@container register (width < 720px) {
+  .record-register .table-create-label { display: none; }
+  .record-register .table-create-short { display: inline; }
+}
+@container register (width < 520px) {
+  .record-register .table-toolbar.document-tools {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .record-register .document-tools .table-search,
+  .record-register .document-tools .table-search + .document-layout-switch { grid-column: 1 / -1; }
+  .record-register .document-tools .document-layout-choice { min-height: 34px; padding-inline: 10px; }
+}
+@container register (width < 660px) {
+  .record-register:not(.inline-filters) .table-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0 10px 10px;
+  }
+  .record-register:not(.inline-filters) .table-filters [data-table-clear] {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+@container register (width < 340px) {
+  .record-register:not(.inline-filters) .table-filters [type="date"] { padding-inline: 5px; }
+  .document-register-listing .record-register .table thead tr { column-gap: 8px; padding-inline: 10px; }
+}
+
+/* The six compact hardcopy columns fit down to 660px. Keep the shared
+   toolbar breakpoints and opt back into stacked rows below that width. */
+.hardcopy-table .record-register { container-name: register; }
+@container register (width < 660px) {
+  .hardcopy-table [data-table-results] { container: stackable / inline-size; }
+}
+@container register (min-width: 660px) {
+  .hardcopy-table .table tr > :is(th, td) {
+    min-width: 0;
+    padding: 7px 8px;
+  }
+  .hardcopy-table .table tr > :first-child { padding-left: 14px; }
+  .hardcopy-table .table tr > :last-child { padding-right: 14px; }
+  .hardcopy-table .table thead th { padding-block: 10px; }
+  /* Leave all remaining space to Document Title. */
+  .hardcopy-table .table th[data-column="sequence_number"] { width: 104px; }
+  .hardcopy-table .table th:is([data-column="location_name"], [data-column="holder_name"]) { width: 16%; }
+  .hardcopy-table .table th[data-column="status"] { width: 100px; }
+  .hardcopy-table .table thead th.table-actions-column { width: 220px; }
+  .hardcopy-table .table:not(:has(.record-actions-horizontal > :nth-child(2))) th.table-actions-column {
+    width: 88px;
+  }
+  .hardcopy-table .table-actions .btn-icon.record-action {
+    gap: 4px;
+    padding-inline: 7px;
+  }
+}
+@container register (660px <= width <= 880px) {
+  .hardcopy-table .table tr > :is(th, td) { padding-inline: 5px; }
+  .hardcopy-table .table tr > :first-child { padding-left: 10px; }
+  .hardcopy-table .table tr > :last-child { padding-right: 10px; }
+  .hardcopy-table .table th[data-column="sequence_number"] { width: 90px; }
+  .hardcopy-table .table th:is([data-column="location_name"], [data-column="holder_name"]) { width: 15%; }
+  .hardcopy-table .table th[data-column="status"] { width: 86px; }
+  .hardcopy-table .table thead th.table-actions-column { width: 168px; }
+  .hardcopy-table .table .badge-status { padding-inline: 7px; }
+  .hardcopy-table .record-actions-horizontal:not(.is-compact) .record-action i { display: none; }
+  .hardcopy-table .table-actions .btn-icon.record-action { padding-inline: 6px; }
+}
+
+/* Keep the existing sort links and one set of row actions at narrower widths. */
+@container stackable (max-width: 880px) {
+  .record-register .table-responsive .table,
+  .record-register .table :is(thead, tbody) { display: block; }
+  .record-register .table thead tr {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    align-items: center;
+    gap: 14px;
+    padding: 3px 14px;
+    background: var(--ui-surface-muted);
+    border-block: 1px solid var(--ui-line);
+  }
+  .record-register .table thead tr th:has(.table-sort) {
+    display: block;
+    flex: none;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .record-register .table thead th:not(:has(.table-sort)),
+  .record-register .table thead:not(:has(.table-sort)) { display: none; }
+  .record-register .table-sort { min-height: 36px; white-space: nowrap; }
+  .record-register .table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px 16px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--ui-line);
+  }
+  .record-register .table tbody tr:last-child { border-bottom: 0; }
+  .record-register .table tbody tr > td:is([data-column], .table-actions-cell, [colspan]) {
+    display: block;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    font-size: 13px;
+    white-space: normal;
+  }
+  .record-register td[data-column]::before {
+    content: attr(data-label);
+    display: block;
+    font-weight: 500;
+    font-size: 11px;
+    color: var(--ui-ink-700);
+    margin-bottom: 2px;
+  }
+  .record-register .table :is(td[colspan], .table-actions-cell) { grid-column: 1 / -1; }
+  .record-register .table-actions .record-actions-horizontal { justify-content: flex-start; gap: 6px; }
+  .record-register .table-actions .record-actions-horizontal > :is(.record-action, .btn) {
+    min-height: 40px;
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+}
+
+@container register (max-width: 580px) {
+  .record-register .doc-tree-children {
+    margin-left: 8px;
+    padding-left: 6px;
+  }
+  .record-register .doc-tree-children .doc-tree-children .doc-tree-children {
+    margin-left: 0;
+    padding-left: 0;
+  }
+  .record-register .table-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 10px 8px;
+    gap: 8px;
+  }
+  .record-register .table-toolbar .btn { width: 100%; }
+  .record-register .table-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    padding: 0 10px 10px;
+    gap: 8px;
+  }
+  .record-register .table-filters :is(select, label, input, .btn) {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    font-size: 12px;
+    margin: 0;
+  }
+  .record-register .table-filters .form-select { padding-left: 9px; padding-right: 27px; }
+  .record-register .table-filters .btn:nth-child(odd) { grid-column: 1 / -1; }
+  .record-register .table-filters > select:only-of-type:has(+ [data-table-clear][hidden]) {
+    grid-column: 1 / -1;
+  }
+  .record-register .table thead tr { padding-inline: 14px; }
+  .record-register .table tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    padding: 12px 14px;
+  }
+  .record-register .table tbody tr > td[data-column][data-label] {
+    display: grid;
+    grid-template-columns: minmax(0, 35%) minmax(0, 1fr);
+    justify-items: start;
+    align-items: baseline;
+    column-gap: 10px;
+    line-height: 1.5;
+  }
+  .record-register .table td[data-column]::before { margin: 0; }
+  .record-register .table tbody tr > td[data-column]:is([data-column="title"], [data-column="name"], [data-column="path"]) {
+    display: block;
+    order: -1;
+    font-size: 15px;
+  }
+  .record-register .table td:is([data-column="title"], [data-column="name"], [data-column="path"])::before {
+    display: none;
+  }
+  .record-register .table-actions-cell .table-actions { margin-top: 5px; }
+  .record-register .table-actions .record-actions-horizontal > :is(.record-action, .btn) {
+    flex: 1 0 auto;
+    min-height: 44px;
+    padding-inline: 9px;
+  }
+  .record-register .table-footer { padding: 10px 12px; gap: 8px; }
+  .record-register .table-footer > div { width: 100%; justify-content: center; }
+}
+@container register (max-width: 320px) {
+  .record-register .table-filters { grid-template-columns: minmax(0, 1fr); }
+}
+/* Keep all controls available even in an indented folder on a narrow phone. */
+.record-register .table-actions .record-actions-horizontal.is-compact {
+  gap: 4px;
+}
+.record-register .table-actions .record-actions-horizontal.is-compact > :is(.record-action, .btn) {
+  flex: 1 1 0;
+  min-width: 26px;
+  max-width: 36px;
+  padding-inline: 0;
+}
+.record-register .record-actions-horizontal.is-compact > :is(.record-action, .btn) span { display: none; }
+.record-register .record-actions-horizontal.is-compact > :is(.record-action, .btn) i { font-size: 14px; }
+@container register (max-width: 880px) {
+  .record-register .table-actions .record-actions-horizontal.is-compact > :is(.record-action, .btn) {
+    max-width: 46px;
+    min-height: 42px;
+  }
+}
+@container register (max-width: 410px) {
+  .record-register .table-footer > div.d-flex {
+    display: grid !important;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    justify-items: center;
+    text-align: center;
+  }
+  .record-register .table-footer label { grid-column: span 2; justify-self: end; }
+  .record-register .table-footer .form-select { justify-self: start; }
+  .record-register .table-footer .btn { width: 44px; min-height: 44px; }
+}

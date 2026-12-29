@@ -545,6 +545,10 @@
   #viewModal.is-document-view .doc-storage-route-value { font-size: 11px; }
   #viewModal.is-document-view .doc-storage-route-label { font-size: 10px; }
 }
+@media (max-width: 360px) {
+  #viewModal.is-document-view .doc-modal-navigation { gap: 2px; padding-inline: 5px; }
+  #viewModal.is-document-view .doc-modal-nav-item { padding-inline: 5px; }
+}
 @media (prefers-reduced-motion: reduce) {
   #viewModal.is-document-view .doc-storage-route-step::after,
   #viewModal.is-document-view .doc-storage-route-marker,
@@ -599,9 +603,10 @@
   z-index: 3;
   display: flex;
   align-items: stretch;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 8px 28px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  gap: 4px;
+  padding: 6px 18px;
   border-block: 1px solid var(--ui-line);
   background: var(--ui-surface-muted);
 }
@@ -611,8 +616,8 @@
   justify-content: center;
   flex: 0 0 auto;
   gap: 8px;
-  min-height: 40px;
-  padding: 9px 12px;
+  min-height: 36px;
+  padding: 7px 10px;
   margin: 0;
   border: 1px solid transparent;
   border-radius: 8px;
@@ -626,6 +631,7 @@
     color 0.15s ease,
     border-color 0.15s ease;
 }
+.doc-modal-tab-short { display: none; }
 #viewModal.is-document-view .doc-modal-nav-item i {
   font-size: 13px;
 }
@@ -645,7 +651,7 @@
   outline-offset: -4px;
 }
 #viewModal.is-document-view .doc-modal-main {
-  padding: 24px 28px 28px;
+  padding: 16px 18px;
 }
 #viewModal.is-document-view .doc-modal-panel:focus {
   outline: none;
@@ -871,24 +877,19 @@
     gap: 6px;
   }
   #viewModal.is-document-view .doc-modal-navigation {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    padding: 8px 14px;
+    padding: 5px 8px;
   }
   #viewModal.is-document-view .doc-modal-nav-item {
-    min-height: 44px;
-    justify-content: flex-start;
-    white-space: normal;
-    text-align: left;
-    padding: 10px;
+    flex-grow: 1;
+    min-height: 42px;
+    padding: 6px 8px;
     font-size: 11px;
   }
-  #viewModal.is-document-view .doc-modal-nav-item:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
+  #viewModal.is-document-view .doc-modal-nav-item i,
+  .doc-modal-tab-name:has(+ .doc-modal-tab-short) { display: none; }
+  .doc-modal-tab-short { display: inline; }
   #viewModal.is-document-view .doc-modal-main {
-    padding: 24px 20px 28px;
+    padding: 12px;
   }
 }
 @media (max-width: 575.98px) {
@@ -1284,12 +1285,12 @@
 #viewModal.is-document-view.is-assignment-view .doc-modal-overview { display: none; }
 #viewModal.is-document-view.is-assignment-view .doc-modal-layout { display: block; }
 #viewModal.is-document-view.is-assignment-view .doc-modal-navigation {
-  display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px;
+  display: flex; flex-direction: row; gap: 6px;
   padding: 5px; margin: 0 0 12px; border-radius: 12px;
   background: var(--ui-surface-soft); border: 1px solid var(--ui-line);
 }
 #viewModal.is-document-view.is-assignment-view .doc-modal-nav-item {
-  display: inline-flex; flex: 1 1 120px; justify-content: center;
+  display: inline-flex; flex: 1 0 auto; justify-content: center;
   align-items: center; gap: 8px; padding: 10px 12px; margin: 0;
   min-height: 41px; border-radius: 9px; font-size: 12px;
 }

@@ -237,6 +237,7 @@
             (titleFields.includes(entry[0]) && String(entry[1]) === header.title) ||
             Object.prototype.hasOwnProperty.call(HEADER_FIELDS, entry[0]))) &&
           !(section.key === "revision" && Object.prototype.hasOwnProperty.call(REVISION_HEADER_FIELDS, entry[0])) &&
+          !(domain === "hardcopy" && entry[0] === "Sequence") &&
           !(domain === "softcopy" && entry[0] === "Document Number" && hasStorageValue(entry[1])) &&
           !(
             section.key === "storage" &&
@@ -350,14 +351,18 @@
     modal.setAttribute("data-view-domain", data.activity ? "activity" : domain);
 
     var documentNumber = document.getElementById("viewDocumentNumber");
-    if (documentNumber && domain === "softcopy") {
+    if (documentNumber && (domain === "hardcopy" || domain === "softcopy")) {
+      var numberField = domain === "hardcopy" ? "Sequence" : "Document Number";
       var numberedSection = data.sections.find(function (section) {
-        return isOverviewSection(section) && section.fields && hasStorageValue(section.fields["Document Number"]);
+        if (!isOverviewSection(section) || !section.fields) return false;
+        return domain === "hardcopy"
+          ? Object.prototype.hasOwnProperty.call(section.fields, numberField)
+          : hasStorageValue(section.fields[numberField]);
       });
       if (numberedSection) {
         documentNumber.append(
-          node("span", "doc-modal-number-label", "Document Number"),
-          node("span", "doc-modal-number-value", valueText(numberedSection.fields["Document Number"])),
+          node("span", "doc-modal-number-label", domain === "hardcopy" ? "Sequence No." : numberField),
+          node("span", "doc-modal-number-value", valueText(numberedSection.fields[numberField])),
         );
         documentNumber.hidden = false;
       }
@@ -741,8 +746,12 @@
         "for_transfer",
         "in_transit",
         "accepted",
+        "borrow_recorded",
+        "return_confirmed",
       ].includes(action)
-        ? action
+        ? (action === "borrow_recorded" || action === "return_confirmed"
+          ? "approved"
+          : action)
         : "neutral";
       var item = node("li", "doc-workflow-decision");
       item.setAttribute("data-decision-status", status);
@@ -994,7 +1003,12 @@
         body.insertRow().append(label, node("td", "activity-old", field.old), node("td", "activity-new", field.new));
       });
     });
-    panel.append(table);
+    var tableWrap = node("div", "activity-changes-wrap");
+    tableWrap.setAttribute("role", "region");
+    tableWrap.setAttribute("aria-label", "Changed fields table");
+    tableWrap.tabIndex = 0;
+    tableWrap.append(table);
+    panel.append(tableWrap);
   }
 
   function activityReference(reference) {
@@ -1280,6 +1294,13 @@
     var initialTab = data.review
       ? Math.max(0, concerns.findIndex(function (section) { return section.key === "files"; }))
       : 0;
+    var shortLabels = {
+      "Document Files": "Files", "Document File": "File", "Approved Files": "Files",
+      "Related Requests": "Requests", "Approval History": "Approvals", "Transfer History": "Transfers",
+      "Approval Process Timeline": "Approvals", "Workflow Activity Log": "Activity",
+      "Disposal Details": "Disposal", "Signatories References": "Signatories",
+      "Revision Template": "Template"
+    };
     concerns.forEach(function (section, i) {
       var key = section.key || "overview";
       var id = "viewDocSection" + i;
@@ -1291,10 +1312,12 @@
       tab.setAttribute("aria-selected", i === initialTab ? "true" : "false");
       tab.tabIndex = i === initialTab ? 0 : -1;
       if (i === initialTab) tab.classList.add("is-active");
-      tab.append(
-        icon(key),
-        node("span", "doc-modal-tab-name", section.title || "Details"),
-      );
+      var label = section.title || "Details";
+      tab.append(icon(key), node("span", "doc-modal-tab-name", label));
+      if (Object.prototype.hasOwnProperty.call(shortLabels, label)) {
+        tab.setAttribute("aria-label", label);
+        tab.append(node("span", "doc-modal-tab-short", shortLabels[label]));
+      }
       sidebar.append(tab);
       var panel = node("section", "doc-modal-panel");
       panel.id = id;

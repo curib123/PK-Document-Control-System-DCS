@@ -28,6 +28,27 @@ class Request_service
             throw new DomainException(
                 'You don’t have permission to perform this action on the selected document.'
             );
+        if ($type === 'hardcopy_borrow') {
+            $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($payload['hardcopy_ids'] ?? [])))));
+            if (!$ids)
+                throw new DomainException('Select at least one hardcopy document.');
+            foreach ($ids as $id) {
+                $document = $this->ci->Document_model->visible('hardcopy', $id, $user);
+                if (!$document || $document['status'] !== 'active' || $this->ci->Document_model->is_hardcopy_borrowed($id))
+                    throw new DomainException('One or more selected hardcopies are unavailable or outside your authorized scope.');
+            }
+            return;
+        }
+        if ($type === 'hardcopy_return') {
+            require_once APPPATH . 'services/transfer/hardcopy_return_service.php';
+            $documentIds = array_map('intval', (array) ($payload['borrow_document_ids'] ?? []));
+            $borrowId = (int) ($payload['borrow_id'] ?? 0);
+            $returnerName = trim((string) ($payload['returner_name'] ?? ''));
+            if ($returnerName === '' || mb_strlen($returnerName) > 190)
+                throw new DomainException('Enter the name of the person who returned the hardcopy.');
+            (new Hardcopy_return_service())->assert_returnable($documentIds, $user, $borrowId);
+            return;
+        }
         if (in_array($type, ['softcopy_create', 'hardcopy_create', 'external_create'], TRUE))
             return;
         if ($type === 'external_revise') {
@@ -58,6 +79,9 @@ class Request_service
             throw new DomainException(
                 'The selected document is unavailable or you don’t have permission to access it.'
             );
+        if ($domain === 'hardcopy' && in_array($type, ['hardcopy_update', 'transfer', 'disposal'], TRUE) &&
+            $this->ci->Document_model->is_hardcopy_borrowed((int) $hardcopyId))
+            throw new DomainException('This hardcopy is currently borrowed and cannot be changed, transferred, or disposed of.');
     }
 
     public function save($tab, $post, $user, $attachment = NULL, bool $submit = FALSE)
@@ -150,9 +174,6 @@ class Request_service
     {
         $allowed = $this->ci->Request_model->types($tab);
         $type = trim((string) ($post['type'] ?? $allowed[0]));
-        if ($tab === 'softcopy' && $type === 'softcopy_cancel') {
-            throw new DomainException('Softcopy cancellation requests are no longer available.');
-        }
         if (!in_array($type, $allowed, TRUE))
             throw new DomainException(
                 'This request type is not valid for the selected tab. Please select the correct tab and try again.'
@@ -200,6 +221,11 @@ class Request_service
             'external_category_id' => (int) ($post['external_category_id'] ?? 0),
             'external_document_id' => (int) ($post['external_document_id'] ?? 0),
             'recipient_id' => (int) ($post['recipient_id'] ?? 0),
+            'borrow_id' => (int) ($post['borrow_id'] ?? 0),
+            'borrow_document_ids' => array_values(array_unique(array_filter(array_map(
+                'intval', (array) ($post['borrow_document_ids'] ?? [])
+            )))),
+            'returner_name' => trim((string) ($post['returner_name'] ?? '')),
             'expires_at' => trim((string) ($post['expires_at'] ?? '')),
             'destination_location_id' => (int) ($post['destination_location_id'] ?? 0),
             'destination_area_id' => (int) ($post['destination_area_id'] ?? 0),
@@ -223,6 +249,40 @@ class Request_service
             'retention_end_date' => trim((string) ($post['retention_end_date'] ?? '')),
             'creation_reason' => trim((string) ($post['creation_reason'] ?? ''))
         ];
+        if ($type === 'hardcopy_borrow') {
+            $borrower = trim((string) ($post['borrower_name'] ?? ''));
+            $subsidiary = trim((string) ($post['borrow_subsidiary'] ?? ''));
+            $borrowedOn = trim((string) ($post['borrowed_on'] ?? ''));
+            $dueOn = trim((string) ($post['due_on'] ?? ''));
+            $duration = trim((string) ($post['duration_days'] ?? ''));
+            $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($post['hardcopy_ids'] ?? [])))));
+            $validDate = static function ($value): bool {
+                return preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $value) &&
+                    ($date = DateTimeImmutable::createFromFormat('!Y-m-d', $value)) && $date->format('Y-m-d') === $value;
+            };
+            if ($borrower === '' || mb_strlen($borrower) > 190 || !$ids)
+                throw new DomainException('Enter the external borrower name and select at least one hardcopy document.');
+            if (mb_strlen($subsidiary) > 190)
+                throw new DomainException('The subsidiary name is too long.');
+            if ($subsidiary !== '' && !$this->ci->db->get_where('subsidiaries', ['name' => $subsidiary])->row_array())
+                throw new DomainException('Select a subsidiary recorded in External Documents.');
+            if (!$validDate($borrowedOn))
+                throw new DomainException('Choose a valid borrow date.');
+            if ($dueOn !== '' && (!$validDate($dueOn) || $dueOn < $borrowedOn))
+                throw new DomainException('Expected return date must be valid and on or after the borrow date.');
+            if ($duration !== '' && (!ctype_digit($duration) || (int) $duration < 1 || (int) $duration > 36500))
+                throw new DomainException('Duration must be a whole number of days from 1 to 36500.');
+            if ($dueOn !== '' && $duration !== '')
+                throw new DomainException('Enter either an expected return date or a duration, not both.');
+            if ($duration !== '')
+                $dueOn = (new DateTimeImmutable($borrowedOn))->modify('+' . (int) $duration . ' days')->format('Y-m-d');
+            $payload['borrower_name'] = $borrower;
+            $payload['borrow_subsidiary'] = $subsidiary;
+            $payload['borrowed_on'] = $borrowedOn;
+            $payload['due_on'] = $dueOn;
+            $payload['duration_days'] = $duration === '' ? 0 : (int) $duration;
+            $payload['hardcopy_ids'] = $ids;
+        }
         if (str_starts_with($type, 'scanned_')) {
             require_once APPPATH . 'services/documents/scanned_document_service.php';
             $payload = (new Scanned_document_service())->prepare($type, $post, $user, $attachment, $this->stagedPaths);
@@ -280,7 +340,7 @@ class Request_service
                 throw new DomainException('The selected document is unavailable or you don’t have permission to access it.');
         }
         if (
-            in_array($type, ['softcopy_revise', 'softcopy_cancel'], TRUE) &&
+            $type === 'softcopy_revise' &&
             !$softcopyId
         )
             throw new DomainException('Select a softcopy document.');
@@ -583,6 +643,15 @@ class Request_service
                 throw new DomainException('Request submission permission is required.');
             $currentPayload = json_decode($r['payload'], TRUE) ?: [];
 
+            if ($r['type'] === 'hardcopy_return') {
+                require_once APPPATH . 'services/transfer/hardcopy_return_service.php';
+                (new Hardcopy_return_service())->reserve_request(
+                    (int) $r['id'],
+                    (array) ($currentPayload['borrow_document_ids'] ?? []),
+                    (int) ($currentPayload['borrow_id'] ?? 0)
+                );
+            }
+
             if (in_array($r['type'], ['access', 'assignment'], TRUE)) {
                 $currentPayload['recipient_id'] = (int) $r['requested_by'];
                 $encoded = json_encode($currentPayload, JSON_UNESCAPED_UNICODE);
@@ -741,7 +810,7 @@ class Request_service
         }
     }
 
-    private function history($id, $stepId, $action, $user, $comment)
+    private function history($id, $stepId, $action, $user, $comment, $afterState = NULL)
     {
         $this->ci->db->insert('workflow_history', [
             'request_id' => $id,
@@ -750,6 +819,7 @@ class Request_service
             'user_id' => $user['id'],
             'user_name' => $user['name'],
             'position_title' => $user['position_title'] ?: '',
+            'after_state' => $afterState === NULL ? NULL : json_encode($afterState, JSON_UNESCAPED_UNICODE),
             'comments' => $comment
         ]);
     }
@@ -825,17 +895,6 @@ class Request_service
                 $hard
             );
         }
-        if ($type === 'softcopy_cancel') {
-            require_once APPPATH . 'services/softcopy/softcopy_operation_service.php';
-            return (new Softcopy_operation_service())->apply(
-                $type,
-                $payload,
-                $soft,
-                $actor,
-                $owner,
-                $id
-            );
-        }
         if ($type === 'assignment' || $type === 'access') {
             require_once APPPATH . 'services/documents/document_access_service.php';
             return (new Document_access_service())->apply(
@@ -859,6 +918,8 @@ class Request_service
                 throw new DomainException(
                     'Unable to proceed. Please ensure the hardcopy, recipient, and destination are all active and available.'
                 );
+            if ($this->ci->Document_model->is_hardcopy_borrowed($hard))
+                throw new DomainException('A borrowed hardcopy cannot be transferred until its return is confirmed.');
             $destination = [
                 'area_id' => $loc['area_id'],
                 'specific_id' => $loc['specific_id'],
@@ -880,6 +941,20 @@ class Request_service
             ]);
             return ['transfer_id' => $this->ci->db->insert_id()];
         }
+        if ($type === 'hardcopy_borrow') {
+            require_once APPPATH . 'services/transfer/hardcopy_borrow_service.php';
+            return (new Hardcopy_borrow_service())->approve($id, $payload, (int) $actor);
+        }
+        if ($type === 'hardcopy_return') {
+            require_once APPPATH . 'services/transfer/hardcopy_return_service.php';
+            return (new Hardcopy_return_service())->complete(
+                $id,
+                (array) ($payload['borrow_document_ids'] ?? []),
+                trim((string) ($payload['returner_name'] ?? '')),
+                (int) $actor,
+                (int) ($payload['borrow_id'] ?? 0)
+            );
+        }
         if ($type === 'disposal') {
             $documentDomain = $payload['document_domain'] ?? 'hardcopy';
             if ($documentDomain === 'external') {
@@ -900,6 +975,8 @@ class Request_service
                     throw new DomainException(
                         'This hardcopy is no longer available for disposal. It may have already been disposed of or deactivated.'
                     );
+                if ($this->ci->Document_model->is_hardcopy_borrowed($hard))
+                    throw new DomainException('A borrowed hardcopy cannot be disposed of until its return is confirmed.');
                 $documentId = $hard;
                 $table = 'hardcopy_documents';
             }
@@ -1168,7 +1245,29 @@ class Request_service
                     $result = $template
                         ? $this->approve_revision_template($r, $graph, $user, $finalUpload, $fileService, $approvedAt, $templateExpiry)
                         : $this->applyApproved($r, (int) $user['id']);
-                    if (in_array($r['type'], ['softcopy_revise', 'softcopy_cancel'], TRUE))
+                    if ($r['type'] === 'hardcopy_borrow') {
+                        $this->history(
+                            $id,
+                            (int) $step['id'],
+                            'borrow_recorded',
+                            $user,
+                            'Approved external borrow for ' . trim((string) ($payload['borrower_name'] ?? 'the recorded borrower')) .
+                                ' (' . (int) ($result['hardcopy_count'] ?? 0) . ' hardcopy documents).',
+                            $result
+                        );
+                    } elseif ($r['type'] === 'hardcopy_return') {
+                        $this->history(
+                            $id,
+                            (int) $step['id'],
+                            'return_confirmed',
+                            $user,
+                            'Confirmed physical return for ' . (int) ($result['hardcopy_count'] ?? 0) .
+                                ' hardcopy documents; return recorded for ' .
+                                trim((string) ($result['returned_by_name'] ?? $payload['returner_name'] ?? 'the recorded returner')) . '.',
+                            $result
+                        );
+                    }
+                    if ($r['type'] === 'softcopy_revise')
                         $cleanupDocumentId = (int) $r['softcopy_id'];
                     $status = $r['type'] === 'transfer' || $template ? 'approved' : 'completed';
                     $this->ci->db->where('id', $id)->update('requests', [

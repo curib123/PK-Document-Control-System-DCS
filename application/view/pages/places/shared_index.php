@@ -1,6 +1,7 @@
 <?php
 // Shared Places screen: each master-branch module keeps its own index.php.
 $permissions = $permissions ?? [];
+$itemLabel = ucfirst(str_replace('-categories', ' Category', $cfg['slug']));
 $can = function ($action) use ($permissions, $cfg) {
     if (!empty($cfg['read_only']) && $action !== 'view')
         return FALSE;
@@ -63,11 +64,10 @@ foreach ($rows as $row) {
         $record['specific_ids'] = array_values(array_filter(array_map('intval', explode(',', (string) ($row['specific_ids'] ?? '')))));
     }
     if ($cfg['slug'] === 'scanned-categories') $record['user_ids'] = $row['user_ids'];
-    // Area, Specific and Asset are simple reference records: use Edit, not View Details.
-    $buttons = in_array($cfg['slug'], ['area', 'specific', 'asset'], TRUE)
-        ? [] : [['type' => 'view']];
+    $buttons = [];
     if ($can('edit') || ($cfg['slug'] === 'scanned-categories' && $can('allocate')))
-        $buttons[] = ['type' => 'edit', 'label' => $cfg['slug'] === 'scanned-categories' ? 'Edit / Allocate' : 'Edit'];
+        $buttons[] = ['type' => 'edit', 'title' => $cfg['slug'] === 'scanned-categories' ? 'Edit Category and Allocations' : 'Edit ' . $itemLabel,
+            'label' => $cfg['slug'] === 'scanned-categories' ? 'Edit / Allocate' : 'Edit'];
     if ($cfg['active'] && $can('delete') && !empty($row['active'])) {
         $buttons[] = [
             'type' => 'action',
@@ -108,7 +108,7 @@ if (isset($parentSources[$cfg['slug']])) {
 }
 $dt_filter_values = ['status' => $dt_filter, 'parent' => $table['parent'] ?: ''];
 $dt_badges = ['active'];
-$dt_create = $can('add') ? 'Add ' . $cfg['label'] : '';
+$dt_create = $can('add') ? 'Add ' . $itemLabel : '';
 $dt_sort = $table['sort'];
 $dt_dir = strtolower($table['dir']);
 $dt_sortable = array_values(array_intersect(
@@ -117,7 +117,7 @@ $dt_sortable = array_values(array_intersect(
 ));
 ?>
 
-<nav class="tab-bar" aria-label="Place categories">
+<nav class="tab-bar place-navigation" aria-label="Place categories">
     <?php foreach ([
         'area' => 'Area',
         'specific' => 'Specific',
@@ -137,15 +137,14 @@ $dt_sortable = array_values(array_intersect(
             'scanned-categories' => 'scanned_categories',
         ][$slug];
         if (isset($permissions['*']) || !empty($permissions[$perm]['view'])): ?>
-            <a href="<?= site_url('places/' . $slug) ?>" class="tab-link <?= $cfg['slug'] === $slug ? 'active' : '' ?>">
+            <a href="<?= site_url('places/' . $slug) ?>" class="tab-link <?= $cfg['slug'] === $slug ? 'active' : '' ?>"
+                <?= $cfg['slug'] === $slug ? 'aria-current="page"' : '' ?>>
                 <?= html_escape($label) ?></a>
         <?php endif; endforeach; ?>
 </nav>
 <?php
 if ($cfg['slug'] === 'scanned-categories') {
     $activeLayout = $table['layout'] === 'folder' ? 'folder' : 'table';
-    $layoutLink = static fn($layout) => site_url($dt_path) . '?' . http_build_query(['layout' => $layout, 'q' => $dt_q]);
-    $this->load->view('reusable_components/document_layout_switcher', compact('activeLayout', 'layoutLink'));
 }
 $dtArgs = compact(
     'dt_path',
@@ -258,6 +257,7 @@ $this->load->view('reusable_components/reusable_datatable', $dtArgs); ?>
                         <?php endif; ?>
                     </div>
                 </div>
+                <input type="hidden" name="return_query" value="">
                 <input type="hidden" name="confirmed" value="no">
                 <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>"
                     value="<?= $this->security->get_csrf_hash() ?>">

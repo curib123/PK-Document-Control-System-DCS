@@ -1,24 +1,21 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 $domain = $selected_domain;
-$folderQuery = ['domain' => $domain];
-if ($folder_value !== '')
-  $folderQuery['folder'] = $folder_value;
+$ownerQuery = $table['owner'] ? '&owner=' . (int) $table['owner'] : '';
 ?>
 
 <section class="document-assignments-page" aria-label="Document assignments">
 
-<nav class="tab-bar assignments-tabs" aria-label="Assignment document type">
-  <?php foreach (['hardcopy' => 'Hardcopy / Places', 'softcopy' => 'Softcopy / Categories'] as $key => $label): ?>
-    <a class="tab-link <?= $domain === $key ? 'active' : '' ?>"
-      href="<?= site_url('admin/document-assignments') . '?domain=' . $key ?>" <?= $domain === $key ? 'aria-current="page"' : '' ?>>
-      <?= html_escape($label) ?>
-    </a>
-  <?php endforeach; ?>
-</nav>
-
-  <div class="d-flex justify-content-end mb-3">
-    <button type="button" class="btn btn-primary js-edit" data-bs-toggle="modal" data-bs-target="#assignmentModal"
+  <div class="assignments-heading">
+    <nav class="tab-bar assignments-tabs" aria-label="Assignment document type">
+      <?php foreach (['hardcopy' => 'Hardcopy / Places', 'softcopy' => 'Softcopy / Categories'] as $key => $label): ?>
+        <a class="tab-link <?= $domain === $key ? 'active' : '' ?>"
+          href="<?= html_escape(site_url('admin/document-assignments') . '?domain=' . $key . $ownerQuery) ?>" <?= $domain === $key ? 'aria-current="page"' : '' ?>>
+          <?= html_escape($label) ?>
+        </a>
+      <?php endforeach; ?>
+    </nav>
+    <button type="button" class="btn btn-primary js-edit" data-bs-toggle="modal" data-bs-target="#assignmentModal" id="newAssignment"
       data-target="#assignmentForm" data-title="Assign Document"
       data-record="<?= html_escape(json_encode(['recipient_id' => (int) $table['owner']])) ?>">Assign Document</button>
   </div>
@@ -108,25 +105,12 @@ if ($folder_value !== '')
     $dt_path = 'admin/document-assignments';
     $dt_extra_params = ['domain' => $domain, 'folder' => $folder_value, 'layout' => $table['layout']];
     $dt_columns = ['title' => 'Document', 'assignee' => 'Assigned To', 'assigned_date' => 'Updated'];
+    $dt_show_actions = FALSE;
     $dt_rows = [];
     foreach ($assignment_rows as $item) {
-      $details = [
-        'Document Type' => ucfirst($domain),
-        'Document' => $item['title'],
-        'Assigned To' => $item['assignee'],
-        'Updated' => $item['assigned_date']
-      ];
       $dt_rows[] = [
         'id' => $item['document_id'],
-        'cells' => $item,
-        'display' => $details,
-        'record' => [
-          'document_domain' => $domain,
-          'softcopy_id' => $domain === 'softcopy' ? $item['document_id'] : '',
-          'hardcopy_id' => $domain === 'hardcopy' ? $item['document_id'] : '',
-          'recipient_id' => $item['recipient_id']
-        ],
-        'buttons' => [['type' => 'view'], ['type' => 'edit', 'modal' => '#assignmentModal', 'form' => '#assignmentForm']]
+        'cells' => $item
       ];
     }
     $dt_q = $table['q'];
@@ -137,7 +121,7 @@ if ($folder_value !== '')
     $dt_sort = $table['sort'];
     $dt_dir = strtolower($table['dir']);
     $dt_sortable = array_keys($dt_columns);
-    $dt_filters = ['owner' => ['' => 'All Assigned Users'] + array_column($users_list, 'name', 'id')];
+    $dt_filters = ['owner' => ['' => 'All Assigned Users'] + $assignment_owners];
     $dt_filter_values = ['owner' => $table['owner']];
     $dt_badges = [];
     $dt_create = '';
@@ -145,6 +129,7 @@ if ($folder_value !== '')
       'dt_path',
       'dt_extra_params',
       'dt_columns',
+      'dt_show_actions',
       'dt_rows',
       'dt_q',
       'dt_filter',
@@ -201,6 +186,7 @@ if ($folder_value !== '')
             </div>
           </div>
         </div>
+        <input type="hidden" name="return_query" value="">
         <input type="hidden" name="confirmed" value="no">
         <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>" value="<?= $this->security->get_csrf_hash() ?>">
         <div class="modal-footer">

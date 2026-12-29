@@ -91,6 +91,8 @@ class Document_service
         $existing = $documentId ? $this->ci->Document_model->find('hardcopy', $documentId) : NULL;
         if ($documentId && (!$existing || $existing['status'] !== 'active'))
             throw new DomainException('Hardcopy is not available for update.');
+        if ($documentId && $this->ci->Document_model->is_hardcopy_borrowed((int) $documentId))
+            throw new DomainException('A borrowed hardcopy cannot be edited until its return is confirmed.');
         if ($existing && !$admin && (int) $existing['holder_id'] !== $ownerId)
             throw new DomainException('Only the current holder may request this update.');
         // The Sequence belongs to the hardcopy document, not to its Location. It is
@@ -393,6 +395,8 @@ class Document_service
             $row = $this->ci->db->query('SELECT * FROM ' . $cfg['table'] . ' WHERE id=? FOR UPDATE', [(int) $id])->row_array();
             if (!$row || !$this->ci->Document_model->manageable($domain, $id, $actor))
                 throw new DomainException('Active document is not available for disposal.');
+            if ($domain === 'hardcopy' && $this->ci->Document_model->is_hardcopy_borrowed((int) $id))
+                throw new DomainException('A borrowed hardcopy cannot be disposed of until its return is confirmed.');
             $this->ci->db->where('id', $id)->update($cfg['table'], [
                 'previous_status' => $row['status'],
                 'status' => 'disposed',

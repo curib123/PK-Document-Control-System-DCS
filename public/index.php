@@ -2,6 +2,13 @@
 
 require_once dirname(__DIR__) . '/application/bootstrap.php';
 
+// Keep requests out of a CLI reset, including requests already in flight.
+$resetGuard = fopen(PK_ROOT . '/storage/.reset.lock', 'c+');
+if (!$resetGuard || !flock($resetGuard, LOCK_SH | LOCK_NB)) {
+    http_response_code(503);
+    exit('System maintenance in progress. Please try again shortly.');
+}
+
 define('ENVIRONMENT', getenv('CI_ENV') ?: 'production');
 
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_STRICT);

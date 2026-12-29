@@ -8,6 +8,7 @@ $canFile = static function ($action) use ($permissions) {
 };
 $canBypassLock = $canFile('download_locked');
 $activeLayout = ($table['layout'] ?? 'table') === 'folder' ? 'folder' : 'table';
+$hardcopyTable = $cfg['domain'] === 'hardcopy' && $table['layout'] === 'table';
 // Keep document registers scannable. All other metadata remains available in
 // the shared permission-scoped View Details modal, not duplicated in the table.
 $dt_columns = $cfg['domain'] === 'hardcopy'
@@ -36,7 +37,8 @@ foreach ($rows as $r) {
     $cells = [];
     $display = [];
     foreach ($dt_columns as $field => $label) {
-        $val = $r[$field] ?? '';
+        $val = $field === 'status' && $cfg['domain'] === 'hardcopy' && !empty($r['is_borrowed'])
+            ? 'Borrowed' : ($r[$field] ?? '');
         $cells[$field] = $val;
         $display[$label] = $val;
     }
@@ -69,13 +71,15 @@ foreach ($rows as $r) {
         ];
     }
     $buttons = [['type' => 'view']];
-    $canEdit = $can && !empty($r['can_write']) && $r['status'] === 'active' &&
+    $isBorrowed = $cfg['domain'] === 'hardcopy' && !empty($r['is_borrowed']);
+    $canEdit = $can && !empty($r['can_write']) && $r['status'] === 'active' && !$isBorrowed &&
         !($cfg['domain'] === 'softcopy' && !empty($latest_files[$r['id']]['locked_at']));
     if ($canEdit)
-        $buttons[] = ['type' => 'edit'];
+        $buttons[] = ['type' => 'edit', 'title' => $cfg['domain'] === 'softcopy' ? 'Correct Softcopy Details' : 'Edit Hardcopy Document'];
     // Signatories are metadata, so they stay editable even when the file is locked.
     if ($cfg['domain'] === 'softcopy' && $can && !empty($r['can_write']) && $r['status'] === 'active')
-        $buttons[] = ['type' => 'edit', 'label' => 'Signatories', 'modal' => '#signatoryModal', 'form' => '#signatoryForm'];
+        $buttons[] = ['type' => 'edit', 'label' => 'Signatories', 'title' => 'Edit Signatories', 'icon' => 'fa-solid fa-signature',
+            'modal' => '#signatoryModal', 'form' => '#signatoryForm'];
     if ($cfg['domain'] === 'softcopy') {
         if ($r['status'] === 'active' && (isset($permissions['*']) ||
             (!empty($permissions['softcopy'][Request_policy::REVISION_TEMPLATE_ACTION]) &&
@@ -88,45 +92,8 @@ foreach ($rows as $r) {
             ];
         }
 
-        if ($activeLayout === 'folder' && !empty($file_histories[$r['id']]) && !empty($file_access[$r['id']])) {
-            $historyEntries = [];
-            foreach ($file_histories[$r['id']] ?? [] as $item) {
-                $historyEntries[] = [
-                    'name' => $item['original_name'],
-                    'detail' => $item['first_name'] . ' ' . $item['last_name'] . ' — ' . $item['created_at'] .
-                        ' · ' . (!empty($item['is_current']) ? 'Current' : 'Superseded') .
-                        ' · ' . (($item['stage'] ?? '') === 'final' ? 'Final (Document Control)'
-                            : (($item['stage'] ?? '') === 'locked' ? 'Locked proposed file' : 'Proposed')) .
-                        (!empty($item['locked_at']) ? ' · Locked ' . $item['locked_at'] . ' by ' .
-                            trim(($item['locked_first_name'] ?? '') . ' ' . ($item['locked_last_name'] ?? '')) : ''),
-                    'url' => !empty($item['is_current']) && $canFile('download')
-                        ? site_url((!empty($item['locked_at']) && !$canBypassLock
-                            ? 'files/preview/' . $item['id']
-                            : 'files/download/' . $item['id']))
-                        : '',
-                    'url_label' => !empty($item['locked_at']) && !$canBypassLock ? 'Preview' : 'Download'
-                ];
-            }
-            if ($canFile('history'))
-                $buttons[] = ['type' => 'history', 'files' => $historyEntries];
-            if (!empty($latest_files[$r['id']])) {
-                $latest = $latest_files[$r['id']];
-                // Locked files are read-only: preview them from View Details. The
-                // original download remains with Download Locked Files roles.
-                $latestLocked = !empty($latest['locked_at']) && !$canBypassLock;
-                if (!$latestLocked) {
-                    if ($canFile('download')) {
-                        $isOffice = in_array(strtolower(pathinfo((string) $latest['original_name'], PATHINFO_EXTENSION)), ['docx', 'xlsx'], TRUE);
-                        $buttons[] = ['type' => 'download', 'url' => 'files/download/' . $latest['id'],
-                            'label' => $isOffice ? 'Download Original' : 'Download'];
-                        if ($isOffice)
-                            $buttons[] = ['type' => 'download', 'url' => 'files/download-pdf/' . $latest['id'], 'label' => 'Download PDF'];
-                    }
-                }
-            }
-        }
     }
-    if ($can && !empty($r['can_write']) && $r['status'] === 'active' &&
+    if ($can && !empty($r['can_write']) && $r['status'] === 'active' && !$isBorrowed &&
         (isset($permissions['*']) || !empty($permissions['disposal']['direct'])))
         $buttons[] = [
             'type' => 'action',
@@ -176,7 +143,7 @@ $dt_dir = strtolower($table['dir']);
 $dt_sortable = $cfg['domain'] === 'hardcopy'
     ? ['title', 'sequence_number', 'status'] : ['title', 'document_number', 'status'];
 $dt_date_filters = TRUE;
-$dt_filters = ['status' => ['' => 'Status (All)', 'active' => 'Active', 'disposed' => 'Disposed', 'cancelled' => 'Cancelled']];
+$dt_filters = ['status' => ['' => 'Status (All)', 'active' => 'Available', 'borrowed' => 'Borrowed', 'disposed' => 'Disposed', 'cancelled' => 'Cancelled']];
 if ($cfg['domain'] === 'hardcopy')
     $dt_filters['retention'] = [
         '' => 'All Retention',
@@ -203,25 +170,9 @@ $dt_badges = ['status'];
 $dt_create = $can ? ($cfg['domain'] === 'softcopy' ? 'Add New Softcopy Document' : 'Add New Hardcopy Document') : '';
 $dt_folder_browser = $folder_browser;
 $dt_folder_domain = $cfg['domain'];
-$layoutLink = static function ($target) use ($cfg, $folder_params, $folder_value) {
-    $params = array_merge($folder_params, [
-        'folder' => $folder_value,
-        'layout' => $target,
-        'page' => 1
-    ]);
-    return site_url('documents/' . $cfg['domain']) . '?' . http_build_query($params);
-};
 ?>
 
-
-<div class="document-layout-bar">
-    <div class="document-layout-description">
-        <strong><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Document Browser</strong>
-        <small>Choose a layout to browse or manage your records.</small>
-    </div>
-    <?php $this->load->view('reusable_components/document_layout_switcher', compact('activeLayout', 'layoutLink')); ?>
-</div>
-<div class="document-register-listing" data-doc-domain="<?= html_escape($cfg['domain']) ?>"
+<div class="document-register-listing<?= $hardcopyTable ? ' hardcopy-table' : '' ?>" data-doc-domain="<?= html_escape($cfg['domain']) ?>"
     data-layout="<?= html_escape($activeLayout) ?>">
     <?php $this->load->view('reusable_components/reusable_datatable', compact(
         'dt_path',
@@ -314,12 +265,6 @@ $layoutLink = static function ($target) use ($cfg, $folder_params, $folder_value
                                     details are not touched, and the previous list is kept in the audit history.</small>
                             </div>
                             <?php $this->load->view('pages/request/signatory_fields'); ?>
-                            <div class="col-12">
-                                <label class="form-label" for="signatoryRemarks">Reason
-                                    <span class="optional-label">(optional)</span></label>
-                                <textarea class="form-control" id="signatoryRemarks" name="remarks" rows="2"
-                                    maxlength="255" autocomplete="off"></textarea>
-                            </div>
                         </div>
                     </div>
                     <input type="hidden" name="return_query" value="">

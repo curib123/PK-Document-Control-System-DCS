@@ -449,6 +449,29 @@
   var mobileNavigation = window.matchMedia(
     "(max-width: 991.98px), (max-width: 1366px) and (hover: none) and (pointer: coarse)",
   );
+  var sidebarRoot = document.documentElement;
+  var sidebarLinks = sidebar?.querySelector(".side-links");
+  if (sidebarLinks) {
+    var scrollKey = "pk-dts-sidebar-scroll";
+    try {
+      sidebarLinks.scrollTop = Number(sessionStorage.getItem(scrollKey)) || 0;
+    } catch (_) { /* Storage may be disabled. */ }
+
+    window.addEventListener("pagehide", function () {
+      try {
+        sessionStorage.setItem(scrollKey, String(sidebarLinks.scrollTop));
+      } catch (_) { /* Navigation still works without storage. */ }
+    });
+  }
+
+  function setCompact(compact) {
+    sidebarRoot.classList.toggle("sidebar-compact", compact);
+    try {
+      localStorage.setItem("pk-dts-sidebar", compact ? "compact" : "expanded");
+    } catch (_) { /* Keep the current view when storage is unavailable. */ }
+    setSidebar(false, false);
+  }
+
   function setSidebar(open, returnFocus) {
     if (!sidebar || !toggle) return;
     open = !!open && mobileNavigation.matches;
@@ -457,20 +480,56 @@
     if (mobileNavigation.matches)
       sidebar.setAttribute("aria-hidden", open ? "false" : "true");
     else sidebar.removeAttribute("aria-hidden");
-    toggle.setAttribute("aria-expanded", String(open));
+    var compact = !mobileNavigation.matches && sidebarRoot.classList.contains("sidebar-compact");
+    var expanded = mobileNavigation.matches ? open : !compact;
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.title = expanded ? "Collapse navigation" : "Expand navigation";
+    toggle.setAttribute("aria-label", toggle.title);
+    toggle.querySelector("i").className = "fa-solid " +
+      (mobileNavigation.matches ? "fa-bars" : compact ? "fa-angles-right" : "fa-angles-left");
+
+    sidebar.querySelectorAll(".side-links > a, summary, .brand").forEach(function (link) {
+      var label = link.textContent.trim().replace(/\s+/g, " ");
+      if (!window.bootstrap?.Tooltip) {
+        if (compact) link.title = label;
+        else link.removeAttribute("title");
+        return;
+      }
+      var tip = bootstrap.Tooltip.getInstance(link);
+      if (!compact) {
+        tip?.dispose();
+      } else if (!tip) {
+        new bootstrap.Tooltip(link, {
+          title: label,
+          placement: "right",
+          container: document.body,
+          animation: false,
+        });
+      }
+    });
     if (sidebarBackdrop) sidebarBackdrop.hidden = !open;
     document.body.classList.toggle("sidebar-open", open);
-    if (open) sidebar.querySelector("button,a,summary")?.focus();
+    if (open) sidebar.querySelector("button,a,summary")?.focus({ preventScroll: true });
     else if (returnFocus) toggle.focus();
   }
   toggle?.addEventListener("click", function () {
+    if (!mobileNavigation.matches) {
+      setCompact(!sidebarRoot.classList.contains("sidebar-compact"));
+      return;
+    }
     setSidebar(!sidebar?.classList.contains("is-open"), true);
   });
   sidebarBackdrop?.addEventListener("click", function () {
     setSidebar(false, true);
   });
   sidebar?.addEventListener("click", function (event) {
-    if (event.target.closest("a")) setSidebar(false, false);
+    if (mobileNavigation.matches) {
+      if (event.target.closest("a")) setSidebar(false, false);
+    } else if (event.target.closest("summary") && sidebarRoot.classList.contains("sidebar-compact")) {
+      event.preventDefault();
+      setCompact(false);
+      event.target.closest("details").open = true;
+    }
   });
   mobileNavigation.addEventListener("change", function () {
     setSidebar(false, false);
@@ -567,7 +626,57 @@
     setTimeout(function () { updateSoftcopyCategoryKind(event.target); }, 0);
   });
 
+  var permissionSearch = document.getElementById("permissionSearch");
+  function filterPermissions() {
+    var query = permissionSearch.value.trim().toLowerCase();
+    var selected = 0, matches = 0;
+    document.querySelectorAll("#permissionGroups .permission-group").forEach(function (group) {
+      var module = group.querySelector("legend").textContent.toLowerCase();
+      var visible = false;
+      group.querySelectorAll(".permission-pill").forEach(function (pill) {
+        var label = module + " " + pill.textContent.trim().toLowerCase();
+        // Hidden choices remain enabled so the complete selection is submitted.
+        pill.hidden = !label.includes(query);
+        if (!pill.hidden) {
+          visible = true;
+          matches++;
+        }
+        if (pill.querySelector("input").checked) selected++;
+      });
+      group.parentElement.hidden = !visible;
+    });
+    document.getElementById("permissionEmpty").hidden = matches > 0;
+    document.getElementById("permissionCount").textContent =
+      selected + " selected" + (query ? " across all modules, " + matches + " shown" : "");
+  }
+  if (permissionSearch) {
+    permissionSearch.addEventListener("input", filterPermissions);
+    permissionSearch.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") event.preventDefault();
+    });
+    document.getElementById("permissionGroups").addEventListener("change", filterPermissions);
+  }
+
+  var assignmentForm = document.getElementById("assignmentForm");
+  var assignmentOptions;
+  if (assignmentForm) {
+    document.addEventListener("pk:table-updated", function (event) {
+      var source = event.detail.source;
+      var documents = source.querySelector("#assignmentForm [data-document-domain] select");
+      var add = source.getElementById("newAssignment");
+      var tabs = source.querySelector(".assignments-tabs");
+      if (tabs) document.querySelector(".assignments-tabs").replaceChildren(...tabs.childNodes);
+      if (documents) assignmentOptions = Array.from(documents.options);
+      if (add) document.getElementById("newAssignment").dataset.record = add.dataset.record;
+    });
+  }
+
   function populateEditForm(target, record, title) {
+    // A late response must never replace a selection in an open editor.
+    if (target === assignmentForm && assignmentOptions) {
+      target.querySelector("[data-document-domain] select").replaceChildren(...assignmentOptions);
+      assignmentOptions = null;
+    }
     target.reset();
     // Hidden input values survive reset; a new record must clear the edited ID.
     target.querySelectorAll('input[type="hidden"][name="id"], input[type="hidden"][name="version"]').forEach(function (field) {
@@ -590,6 +699,7 @@
           .map(Number)
           .includes(Number(field.value));
       });
+    if (permissionSearch && permissionSearch.form === target) filterPermissions();
     target
       .querySelectorAll('input[name="specific_ids[]"]')
       .forEach(function (field) {
@@ -614,15 +724,16 @@
       else field.value = record[field.name] == null ? "" : record[field.name];
     });
     syncUserRoles(target, record.role_ids || [record.role_id]);
-    var heading = document.getElementById(
-      target.id === "stepForm"
-        ? "stepTitle"
-        : target.id === "assignmentForm"
-          ? "assignmentModalTitle"
-          : "editTitle",
-    );
-    if (heading)
-      heading.textContent = title;
+    if (target.hasAttribute("data-user-role-form")) {
+      var reset = target.elements.reset_password;
+      reset.disabled = !record.id;
+      reset.closest("label").hidden = !record.id;
+      target.querySelector("[data-new-password-note]").hidden = !!record.id;
+    }
+    var modal = target.closest(".modal");
+    var heading = modal?.querySelector(".modal-title");
+    if (heading) heading.textContent = title;
+    if (modal) modal.querySelector(".modal-body").scrollTop = 0;
     target.dataset.confirmed = "";
     updateRequestActionFields(target);
     if (target.id === "stepForm") updateStepApprover();
@@ -1243,6 +1354,12 @@
   function updateStepApprover() {
     var type = document.getElementById("stepApproverType");
     if (!type) return;
+    document.getElementById("stepApproverHint").textContent = {
+      role: "Choose a role with at least one active member.",
+      user: "Choose the person who will review this step.",
+      requester_leader: "This step goes to the requester's leader when the request is submitted.",
+      requester: "This step goes to the person who submitted the request.",
+    }[type.value] || "";
     [
       ["stepUserField", "user"],
       ["stepRoleField", "role"],
@@ -1257,7 +1374,38 @@
     });
   }
   var workflowParent = null;
+  var stepTrigger = null;
+  function updateFileApprovers(form) {
+    var panel = form.closest("[data-workflow-version-panel]");
+    var lock = form.elements.document_lock_step_key;
+    var finalFile = form.elements.finalize_step_key;
+    var invalid = !!(lock.value && finalFile?.value && finalFile.selectedIndex <= lock.selectedIndex);
+    var changed = Array.from(form.querySelectorAll("select")).some(function (field) {
+      return !field.selectedOptions[0].defaultSelected;
+    });
+    finalFile?.setAttribute("aria-invalid", String(invalid));
+    form.querySelector("[data-file-feedback]").textContent = invalid
+      ? "The final-file step must come after the locking step."
+      : changed ? "Save or undo these changes before editing steps or publishing." : "";
+    form.querySelector('[type="reset"]').hidden = !changed;
+    form.querySelector('[type="submit"]').disabled = invalid;
+    // Step changes and publication submit different forms, without these selections.
+    panel.querySelectorAll(".workflow-step-actions button, .workflow-version-actions button").forEach(function (button) {
+      if (changed && !button.disabled) {
+        button.dataset.waitForFiles = "";
+        button.disabled = true;
+      } else if (!changed && button.hasAttribute("data-wait-for-files")) {
+        button.disabled = false;
+        delete button.dataset.waitForFiles;
+      }
+    });
+  }
+  document.addEventListener("reset", function (event) {
+    if (event.target.matches(".workflow-files"))
+      setTimeout(function () { updateFileApprovers(event.target); }, 0);
+  });
   document.addEventListener("change", function (event) {
+    if (event.target.matches(".workflow-files select")) updateFileApprovers(event.target.form);
     if (event.target?.id === "stepApproverType") updateStepApprover();
     if (event.target?.hasAttribute("data-workflow-version")) {
       var modal = event.target.closest(".workflow-steps-modal");
@@ -1270,6 +1418,14 @@
     }
   });
   document.addEventListener("click", function (event) {
+    var draftButton = event.target.closest("[data-open-draft]");
+    if (draftButton) {
+      var versions = draftButton.closest(".workflow-steps-modal").querySelector("[data-workflow-version]");
+      versions.value = draftButton.dataset.openDraft;
+      versions.dispatchEvent(new Event("change", { bubbles: true }));
+      versions.focus();
+      return;
+    }
     var button = event.target.closest(".js-workflow-step");
     if (!button) return;
     var form = document.getElementById("stepForm");
@@ -1278,6 +1434,9 @@
     form.reset();
     form.dataset.confirmed = "";
     var record = parse(button, "step-record");
+    // Hidden inputs retain their last value on reset, even after Cancel.
+    form.elements.step_key.value = "";
+    form.elements.confirmed.value = "no";
     form.querySelectorAll("[name]").forEach(function (field) {
       if (Object.hasOwn(record, field.name))
         field.value = record[field.name] ?? "";
@@ -1286,8 +1445,18 @@
       ? "Edit Draft Step"
       : "Create New Step";
     updateStepApprover();
+    syncSearchableControls(form);
+    stepTrigger = button;
     workflowParent = button.closest(".workflow-steps-modal");
+    var stepNumber = record.step_key
+      ? record.step_key.replace(/^step_/, "")
+      : button.closest("[data-workflow-version-panel]").querySelectorAll(".workflow-step-row").length + 1;
+    document.getElementById("stepContext").textContent =
+      workflowParent.dataset.workflowType + " · Step " + stepNumber;
     function showStep() {
+      modal.addEventListener("shown.bs.modal", function () {
+        form.elements.name.focus();
+      }, { once: true });
       window.bootstrap.Modal.getOrCreateInstance(modal).show();
     }
     if (workflowParent) {
@@ -1305,6 +1474,9 @@
         !pendingForm &&
         document.getElementById("stepForm")?.dataset.confirmed !== "yes"
       ) {
+        workflowParent.addEventListener("shown.bs.modal", function () {
+          stepTrigger?.focus();
+        }, { once: true });
         window.bootstrap.Modal.getOrCreateInstance(workflowParent).show();
       }
     });
@@ -1707,6 +1879,30 @@
 
   // Accessible progressive enhancement for all data-searchable dropdowns.
   // The original select stays form-associated and remains the source of truth.
+  function updateBorrowReturnSchedule() {
+    var schedule = document.getElementById("borrowReturnSchedule");
+    var dateField = document.getElementById("borrowReturnDateField");
+    var durationField = document.getElementById("borrowReturnDurationField");
+    var dueDate = document.getElementById("borrowDueOn");
+    var duration = document.getElementById("borrowDuration");
+    if (!schedule || !dateField || !durationField || !dueDate || !duration) return;
+    dateField.hidden = schedule.value !== "date";
+    durationField.hidden = schedule.value !== "duration";
+    if (schedule.value !== "date") dueDate.value = "";
+    if (schedule.value !== "duration") duration.value = "";
+  }
+  document.getElementById("borrowReturnSchedule")?.addEventListener(
+    "change",
+    updateBorrowReturnSchedule,
+  );
+  document.getElementById("borrowReturnSchedule")?.form?.addEventListener(
+    "reset",
+    function () {
+      setTimeout(updateBorrowReturnSchedule, 0);
+    },
+  );
+  updateBorrowReturnSchedule();
+
   var searchableSelects = [];
 
   function syncSearchableControls(root) {
@@ -1715,9 +1911,24 @@
       var select = control.select,
         input = control.input;
       var option = select.options[select.selectedIndex];
-      input.value = select.value && option ? option.textContent.trim() : "";
+      var selected = Array.from(select.selectedOptions || []);
+      var multiSearchOpen =
+        select.multiple &&
+        document.activeElement === input &&
+        input.getAttribute("aria-expanded") === "true";
+      if (!multiSearchOpen) {
+        input.value = select.multiple
+          ? selected.length
+            ? selected.length + (selected.length === 1 ? " document selected" : " documents selected")
+            : ""
+          : select.value && option
+            ? option.textContent.trim()
+            : "";
+      }
       input.placeholder =
-        select.options[0]?.textContent.trim() || "Search and select...";
+        select.dataset.searchPlaceholder ||
+        (select.multiple ? "Search and select documents..." : select.options[0]?.textContent.trim()) ||
+        "Search and select...";
       input.disabled = select.disabled;
       input.required = select.required;
       input.setAttribute("aria-invalid", "false");
@@ -1753,6 +1964,7 @@
         list.className = "searchable-options";
         list.id = input.id + "-list";
         list.setAttribute("role", "listbox");
+        if (select.multiple) list.setAttribute("aria-multiselectable", "true");
         list.hidden = true;
         input.setAttribute("aria-controls", list.id);
 
@@ -1788,6 +2000,17 @@
         }
 
         function choose(value) {
+          if (select.multiple) {
+            var selectedOption = Array.from(select.options).find(function (option) {
+              return option.value === value;
+            });
+            if (!selectedOption) return;
+            selectedOption.selected = !selectedOption.selected;
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+            render(input.value);
+            input.focus();
+            return;
+          }
           select.value = value;
           select.dispatchEvent(new Event("change", { bubbles: true }));
           close();
@@ -1814,9 +2037,11 @@
             row.setAttribute("role", "option");
             row.setAttribute(
               "aria-selected",
-              String(select.value === option.value),
+              String(select.multiple ? option.selected : select.value === option.value),
             );
-            row.textContent = option.textContent.trim();
+            if (select.multiple && option.selected)
+              row.classList.add("is-selected-document");
+            row.textContent = (select.multiple && option.selected ? "✓ " : "") + option.textContent.trim();
             row.addEventListener("pointerdown", function (event) {
               event.preventDefault();
             });
@@ -1860,6 +2085,7 @@
           list.hidden = false;
           positionList();
           input.setAttribute("aria-expanded", "true");
+          if (select.multiple) input.value = "";
           render("");
         }
 
@@ -1869,7 +2095,13 @@
           input.removeAttribute("aria-activedescendant");
           active = -1;
           var chosen = select.options[select.selectedIndex];
-          input.value = select.value && chosen ? chosen.textContent.trim() : "";
+          input.value = select.multiple
+            ? select.selectedOptions.length
+              ? select.selectedOptions.length + (select.selectedOptions.length === 1 ? " document selected" : " documents selected")
+              : ""
+            : select.value && chosen
+              ? chosen.textContent.trim()
+              : "";
         }
 
         input.addEventListener("focus", open);
@@ -1959,6 +2191,12 @@
   if (confirmation)
     confirmation.addEventListener("hidden.bs.modal", function () {
       if (pendingForm && pendingParent) {
+        if (pendingSubmitter && pendingParent.contains(pendingSubmitter)) {
+          var trigger = pendingSubmitter;
+          pendingParent.addEventListener("shown.bs.modal", function () {
+            trigger.focus();
+          }, { once: true });
+        }
         window.bootstrap.Modal.getOrCreateInstance(pendingParent).show();
       }
       pendingParent = null;
@@ -2008,14 +2246,28 @@
       form.requestSubmit(submitter || undefined);
     });
 
+  // When the register has no separate heading, its title is in the top bar.
+  var workflowLabel = document.querySelector(".workflow-register")?.getAttribute("aria-labelledby");
+  var pageTitle = document.querySelector(".topbar-label");
+  if (workflowLabel && pageTitle && !document.getElementById(workflowLabel)) {
+    pageTitle.id = workflowLabel;
+    pageTitle.setAttribute("role", "heading");
+    pageTitle.setAttribute("aria-level", "1");
+  }
+
   // A saved workflow returns to the same editor, refreshed with the latest
   // draft hash and approvals. Alerts take precedence over automatically
   // reopening the builder so modals never overlap.
   function reopenWorkflow() {
-    var match = new URLSearchParams(window.location.search).get("workflow");
+    var url = new URL(window.location.href);
+    var match = url.searchParams.get("workflow");
     if (!match || !/^[0-9]+$/.test(match)) return;
     var editor = document.getElementById("workflowStepsModal-" + match);
     if (!editor) return;
+    var step = url.searchParams.get("step");
+    url.searchParams.delete("workflow");
+    url.searchParams.delete("step");
+    window.history.replaceState(window.history.state, "", url);
     var versions = editor.querySelector("[data-workflow-version]");
     var draft = editor.querySelector(
       '[data-workflow-version-panel][data-draft="yes"]',
@@ -2023,6 +2275,15 @@
     if (versions && draft) {
       versions.value = draft.dataset.workflowVersionPanel;
       versions.dispatchEvent(new Event("change", { bubbles: true }));
+      if (step) {
+        var rows = draft.querySelectorAll(".workflow-step-row");
+        var position = step === "last" ? rows.length : Math.min(Number(step), rows.length);
+        var row = rows[position - 1];
+        if (row) editor.addEventListener("shown.bs.modal", function () {
+          row.scrollIntoView({ block: "nearest" });
+          row.querySelector(".js-workflow-step")?.focus({ preventScroll: true });
+        }, { once: true });
+      }
     }
     window.bootstrap.Modal.getOrCreateInstance(editor).show();
   }

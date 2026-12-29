@@ -2,24 +2,7 @@
 require_once APPPATH . 'services/presentation/request_title.php';
 require_once APPPATH . 'services/documents/scanned_file_presentation.php';
 require_once APPPATH . 'services/request/request_policy.php';
-$actionLabels = [
-  'softcopy_create' => 'Create Softcopy Document',
-  'softcopy_revise' => 'Revise Softcopy Document',
-  'softcopy_cancel' => 'Cancel Softcopy Document',
-  Request_policy::REVISION_TEMPLATE => Request_policy::REVISION_TEMPLATE_LABEL,
-  'external_create' => 'Create External Document',
-  'external_revise' => 'Revise External Document',
-  'scanned_create' => 'Upload Scanned Document',
-  'scanned_update' => 'Update Scanned Document',
-  'scanned_delete' => 'Delete Scanned Document',
-  'scanned_category_create' => 'Create Scanned Category',
-  'hardcopy_create' => 'Create Hardcopy Document',
-  'hardcopy_update' => 'Update Hardcopy Document',
-  'transfer' => 'Transfer Hardcopy Document',
-  'disposal' => 'Dispose Document',
-  'access' => 'Request Document Access',
-  'assignment' => 'Request Document Assignment'
-];
+$actionLabels = Request_policy::ACTION_LABELS;
 $dt_columns = [
   'reference' => 'Request Reference',
   'title' => 'Document Title',
@@ -40,7 +23,7 @@ foreach ($rows as $row) {
       'cells' => [
         'reference' => $row['reference'],
         'title' => $row['document_title'],
-        'type' => 'Physical Transfer Handoff',
+        'type' => Request_policy::HANDOFF_LABEL,
         'subject' => $row['reason'],
         'requester' => $row['requester_name'],
         'status' => $row['status'],
@@ -51,7 +34,7 @@ foreach ($rows as $row) {
         'header' => ['title' => $row['document_title'], 'status' => $row['status']],
         'sections' => [[
           'key' => 'overview',
-          'title' => 'Physical Transfer Handoff',
+          'title' => Request_policy::HANDOFF_LABEL,
           'fields' => [
             'Request Reference' => $row['reference'],
             'Requester / Dispatcher' => $row['requester_name'],
@@ -80,14 +63,16 @@ foreach ($rows as $row) {
   $isTemplate = $row['type'] === Request_policy::REVISION_TEMPLATE;
   $templateDownload = '';
   $templateExpiresOn = NULL;
+  $templateDownloadedAt = NULL;
   $templateExpired = FALSE;
   if ($isTemplate && !$task && $row['status'] === 'approved' && $row['softcopy_status'] === 'active' &&
       (isset($permissions['*']) || !empty($permissions['softcopy'][Request_policy::REVISION_TEMPLATE_ACTION]))) {
     $result = json_decode((string) $row['result'], TRUE);
     if (!empty($result['template_file_id'])) {
       $templateExpiresOn = $result['template_expires_on'] ?? NULL;
+      $templateDownloadedAt = $result['template_downloaded_at'] ?? NULL;
       $templateExpired = Request_policy::revision_template_expired($templateExpiresOn);
-      if (!$templateExpired)
+      if (!$templateExpired && !$templateDownloadedAt)
         $templateDownload = 'files/revision-template/' . (int) $row['id'];
     }
   }
@@ -166,7 +151,7 @@ foreach ($rows as $row) {
   );
   $requestOverview = [
     'Request Reference' => $row['reference'],
-    'Request Action' => $isTemplate ? Request_policy::REVISION_TEMPLATE_LABEL : ucwords(str_replace('_', ' ', $row['type'])),
+    'Request Action' => $actionLabels[$row['type']],
     'Subject / Reason' => $payload['subject'] ?? '',
     'Requested By' => $row['requester_name'],
     'Submitted At' => $row['submitted_at'] ?? '',
@@ -198,8 +183,10 @@ foreach ($rows as $row) {
     ['key' => 'overview', 'title' => 'Request & Ownership', 'fields' => $requestOverview],
     [
       'key' => $documentDomain === 'hardcopy' ? 'storage' : 'revision',
-      'title' => $documentDomain === 'hardcopy' ? 'Proposed Storage & Custody' :
-        ($documentDomain === 'external' ? 'Proposed External Document' : 'Proposed Classification & Revision'),
+      'title' => $row['type'] === 'hardcopy_borrow' ? 'External Borrow Details' :
+        ($row['type'] === 'hardcopy_return' ? 'Return Confirmation Details' :
+        ($documentDomain === 'hardcopy' ? 'Proposed Storage & Custody' :
+        ($documentDomain === 'external' ? 'Proposed External Document' : 'Proposed Classification & Revision'))),
       'fields' => $detail,
       'empty' => 'No additional proposed metadata recorded.'
     ],
@@ -225,14 +212,18 @@ foreach ($rows as $row) {
     ];
   if ($isTemplate) {
     $requestSections[1]['title'] = 'Selected Softcopy Document';
-    if ($templateDownload || $templateExpired)
+    if ($templateDownload || $templateExpired || $templateDownloadedAt)
       $requestSections[] = [
         'key' => 'files', 'title' => 'Revision Template',
         'description' => $templateDownload && $templateExpiresOn
-          ? "Download available through {$templateExpiresOn} (Philippine time)." : '',
-        'fields' => $templateDownload ? ['Editable revision template' => ''] : [],
+          ? 'Download available through ' . (new DateTimeImmutable($templateExpiresOn, new DateTimeZone('Asia/Manila')))->format('M j, Y g:i A') . ' (Philippine time).' : '',
+        'fields' => $templateDownload ? ['Editable revision template' => ''] :
+          ($templateDownloadedAt ? ['Download status' => 'Downloaded once on ' .
+            (new DateTimeImmutable($templateDownloadedAt, new DateTimeZone('Asia/Manila')))->format('M j, Y g:i A') . ' (Philippine time).'] : []),
         'links' => $templateDownload ? [['url' => site_url($templateDownload)]] : [],
-        'empty' => $templateExpired ? "The download expired after {$templateExpiresOn} (Philippine time)." : ''
+        'empty' => $templateExpired ? ($templateExpiresOn
+          ? 'The download expired after ' . (new DateTimeImmutable($templateExpiresOn, new DateTimeZone('Asia/Manila')))->format('M j, Y g:i A') . ' (Philippine time).'
+          : 'This template has no valid expiry and cannot be downloaded.') : ''
       ];
   } elseif (in_array($documentDomain, ['softcopy', 'external'], TRUE)) {
     $filesSection = [
@@ -406,6 +397,8 @@ foreach ($rows as $row) {
   $templateSteps = $isTemplate ? ($snapshot['steps'] ?? []) : [];
   $needsTemplate = $templateSteps && $row['current_node'] === $templateSteps[count($templateSteps) - 1]['key'];
   $decisions = ['approved' => 'Approve', 'rejected' => 'Reject'];
+  if ($row['type'] === 'hardcopy_return' && $task && ($stepIndex ?? -1) === 0)
+    $decisions['approved'] = 'Confirm Return';
   if (!$isTemplate)
     $decisions['returned'] = 'Return';
   if ($task && $row['status'] === 'submitted')
@@ -416,10 +409,12 @@ foreach ($rows as $row) {
         'decision' => $decision,
         'skip_remarks' => $tab === 'scanned',
         'label' => $label,
-        'description' => $decision === 'returned' ? $returnDescription : match ($decision) {
+        'description' => $row['type'] === 'hardcopy_return' && $decision === 'approved' && ($stepIndex ?? -1) === 0
+          ? 'Confirm that every listed hardcopy has physically returned to its recorded location.'
+          : ($decision === 'returned' ? $returnDescription : match ($decision) {
           'approved' => 'Approve this workflow step for ' . $headerTitle . '.',
           'rejected' => 'Reject this request and end its approval workflow.'
-        },
+        }),
         'icon' => $decision === 'approved'
           ? 'fa-solid fa-check'
           : ($decision === 'rejected'
@@ -492,12 +487,14 @@ $dt_filters['status'] = $task ? [
 $dt_badges = ['status'];
 $dt_create = !$task && $canRequest('add') && $allowed_request_types ? 'New Request' : '';
 $dt_path = $path;
+$dt_search_label = 'Search title, action or reference';
 $dt_create_form = '';
 $dt_filter_labels = ['request_category' => 'Category', 'type' => 'Action'];
 ?>
 
 <?php $this->load->view('reusable_components/reusable_datatable', compact(
   'dt_path',
+  'dt_search_label',
   'dt_q',
   'dt_filter',
   'dt_page',

@@ -26,9 +26,20 @@ class Administration extends MY_Controller
             'roles' => 'pages/roles_and_permission/index',
             'workflows' => 'pages/workflow_builder/index'
         ];
-        $this->render(ucwords($kind), $views[$kind], [
+        // Publishing can remove a workflow from the current draft or inactive
+        // filter. Reopen it without inserting a non-matching row in the table.
+        $editors = $rows;
+        if ($kind === 'workflows') {
+            $selected = (int) $this->input->get('workflow');
+            if ($selected > 0 && !in_array($selected, array_column($rows, 'id'))) {
+                [$extra] = $this->Administration_model->workflows('', '', 1, 1, ['workflow_id' => $selected]);
+                $editors = array_merge($rows, $extra);
+            }
+        }
+        $this->render($kind === 'workflows' ? 'Workflow Builder' : ucwords($kind), $views[$kind], [
             'kind' => $kind,
             'rows' => $rows,
+            'workflow_editors' => $editors,
             'total' => $total,
             'table' => $t,
             'roles' => $this->Administration_model->role_options(),
@@ -44,8 +55,10 @@ class Administration extends MY_Controller
         $selected = $this->db->get_where('users', ['id' => (int) $userId])->row_array();
         if (!$selected)
             show_404();
-        $documents = $this->Administration_model->user_assigned_documents($userId);
         $this->audit_event('view/user-assigned-documents', 'users:' . (int) $userId);
+        if ($this->input->get('manage') === '1')
+            redirect('admin/document-assignments?' . http_build_query(['folder' => 'all', 'owner' => (int) $userId]));
+        $documents = $this->Administration_model->user_assigned_documents($userId);
         $sections = [
             [
                 'key' => 'overview',
@@ -109,6 +122,14 @@ class Administration extends MY_Controller
         $table = $this->table_state('assigned_date');
         list($assignmentRows, $total, $table['page']) = $this->Administration_model->document_assignments($domain, $browser, $table);
         $selectedDocuments = array_column($assignmentRows, 'document_id');
+        $users = $this->Administration_model->user_options();
+        $owners = array_column($users, 'name', 'id');
+        // An inactive account can still hold documents but cannot receive new assignments.
+        if ($table['owner'] && !isset($owners[$table['owner']]) && $this->can('users', 'view')) {
+            $owner = $this->db->select('first_name,last_name')->get_where('users', ['id' => $table['owner']])->row_array();
+            if ($owner)
+                $owners[$table['owner']] = trim($owner['first_name'] . ' ' . $owner['last_name']) . ' (Inactive)';
+        }
         $this->render('Assign Documents', 'pages/administration/document_assignments', [
             'selected_domain' => $domain,
             'folder_value' => $browser['folder'],
@@ -123,7 +144,8 @@ class Administration extends MY_Controller
                 $this->Document_model->options_in_folder('hardcopy', $browser, $table['q'], $selectedDocuments) : [],
             'location_options' => $domain === 'hardcopy' ? $this->Document_model->hardcopy_locations() : [],
             'category_options' => $domain === 'softcopy' ? $this->Folder_model->tree('softcopy') : [],
-            'users_list' => $this->Administration_model->user_options(),
+            'users_list' => $users,
+            'assignment_owners' => $owners,
             'assignment_rows' => $assignmentRows
         ]);
     }
@@ -175,7 +197,7 @@ class Administration extends MY_Controller
         $query = ['domain' => in_array($domain, ['hardcopy', 'softcopy'], TRUE) ? $domain : 'hardcopy'];
         if ($folder !== '')
             $query['folder'] = $folder;
-        redirect('admin/document-assignments?' . http_build_query($query));
+        redirect($this->register_url('admin/document-assignments', ['owner'], $query));
     }
     /** Direct assignment of every active Hardcopy currently stored at one location. */
     public function assign_location()
@@ -319,8 +341,10 @@ class Administration extends MY_Controller
     {
         $this->require_permission($module, $action);
         $this->confirmed();
+        $saved = FALSE;
         try {
             $callback();
+            $saved = TRUE;
             $this->notice('Changes saved.');
         } catch (Throwable $e) {
             $this->error_notice($e);
@@ -331,9 +355,23 @@ class Administration extends MY_Controller
             $workflowId = (int) $this->input->post('workflow_id');
 
             if ($workflowId > 0) {
-                $redirect .= "?workflow={$workflowId}";
+                parse_str((string) $this->input->post('return_query'), $submitted);
+                $filters = array_intersect_key($submitted, array_flip([
+                    'q', 'status', 'type', 'publication', 'page', 'limit', 'sort', 'dir'
+                ]));
+                $step = $this->input->post('step_key');
+                if ($step === '' && $saved) {
+                    $filters['step'] = 'last';
+                } elseif (is_string($step) && preg_match('/^step_(\d+)$/', $step, $match)) {
+                    $direction = $saved ? $this->input->post('direction') : '';
+                    $offset = match ($direction) { 'up' => -1, 'down' => 1, default => 0 };
+                    $filters['step'] = (string) ((int) $match[1] + $offset);
+                }
+                $redirect .= '?' . http_build_query(['workflow' => $workflowId] + array_filter($filters, 'is_string'));
             }
         }
+        if ($module === 'users' || $module === 'roles')
+            $redirect = $this->register_url($redirect, ['status', 'role']);
         redirect($redirect);
     }
     public function save_user()
@@ -348,14 +386,14 @@ class Administration extends MY_Controller
                 $this->render(
                     'Temporary Account Credentials',
                     'pages/user/temporary_credentials',
-                    ['account_result' => $result]
+                    ['account_result' => $result, 'return_url' => $this->register_url('admin/users', ['status', 'role'])]
                 );
                 return;
             }
         } catch (Throwable $e) {
             $this->error_notice($e);
         }
-        redirect('admin/users');
+        redirect($this->register_url('admin/users', ['status', 'role']));
     }
     public function deactivate_user()
     {

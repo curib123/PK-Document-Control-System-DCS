@@ -5,11 +5,13 @@ require_once APPPATH . 'services/request/request_policy.php';
 class Request_model extends CI_Model
 {
     private $groups = [
-        'softcopy' => ['softcopy_create', 'softcopy_revise', 'softcopy_cancel', Request_policy::REVISION_TEMPLATE],
+        'softcopy' => ['softcopy_create', 'softcopy_revise', Request_policy::REVISION_TEMPLATE],
         'external' => ['external_create', 'external_revise'],
         'scanned' => ['scanned_create', 'scanned_update', 'scanned_delete', 'scanned_category_create'],
         'hardcopy' => ['hardcopy_create', 'hardcopy_update'],
         'hardcopy-transfer' => ['transfer'],
+        'hardcopy-borrow' => ['hardcopy_borrow'],
+        'hardcopy-return' => ['hardcopy_return'],
         'hardcopy-disposal' => ['disposal'],
         'access-grant' => ['access'],
         'document-assign' => ['assignment']
@@ -24,7 +26,7 @@ class Request_model extends CI_Model
     {
         return array_keys($this->groups);
     }
-    private function scope($tab, $user, $task, $q, $status, $filters = [])
+    private function scope($tab, $user, $task, $q, $status, $filters = [], $withDetails = FALSE)
     {
         $this->db->from('requests r');
         $this->db->where_in('r.type', $tab === '' ? array_merge(...array_values($this->groups)) : $this->types($tab));
@@ -52,12 +54,31 @@ class Request_model extends CI_Model
                     $filters[$key] . ($key === 'to' ? ' 23:59:59' : ' 00:00:00')
                 );
         }
-        if ($q !== '')
+        // Count, page keys and displayed rows must resolve the same requester and document.
+        if ($withDetails || $q !== '') {
+            $this->db->join('users u', 'u.id=r.requested_by')
+                ->join('softcopy_documents sd', 'sd.id=r.softcopy_id', 'left')
+                ->join('hardcopy_documents hd', 'hd.id=r.hardcopy_id', 'left')
+                ->join(
+                    'external_documents ed',
+                    "ed.id=CAST(JSON_UNQUOTE(JSON_EXTRACT(r.payload,'$.external_document_id')) AS UNSIGNED)",
+                    'left',
+                    FALSE
+                );
+        }
+        if ($q !== '') {
+            $types = array_keys(array_filter(Request_policy::ACTION_LABELS,
+                static fn($label) => mb_stripos($label, $q) !== FALSE));
             $this->db->group_start()->like('r.reference', $q)
                 ->or_like('r.type', $q)
-                ->or_where("JSON_UNQUOTE(JSON_EXTRACT(r.payload,'$.subject')) LIKE " .
-                    $this->db->escape('%' . $this->db->escape_like_str($q) . '%') . " ESCAPE '!'", NULL, FALSE)
-                ->group_end();
+                ->or_like("CONCAT_WS(' ',u.first_name,u.last_name)", $q)
+                ->or_like('COALESCE(sd.title,hd.title,ed.title)', $q)
+                ->or_like("LOWER(JSON_UNQUOTE(JSON_EXTRACT(r.payload,'$.title')))", mb_strtolower($q))
+                ->or_like("LOWER(JSON_UNQUOTE(JSON_EXTRACT(r.payload,'$.subject')))", mb_strtolower($q));
+            if ($types)
+                $this->db->or_where_in('r.type', $types);
+            $this->db->group_end();
+        }
     }
 
     public function status_counts($user): array
@@ -84,7 +105,7 @@ class Request_model extends CI_Model
         $this->scope($tab, $user, $task, $q, $status, $filters);
         $total = (int) $this->db->count_all_results();
         $page = min(max(1, $page), max(1, (int) ceil($total / $limit)));
-        $this->scope($tab, $user, $task, $q, $status, $filters);
+        $this->scope($tab, $user, $task, $q, $status, $filters, TRUE);
         $sort = $this->register_sort($filters);
         $direction = ($filters['dir'] ?? 'DESC') === 'ASC' ? 'ASC' : 'DESC';
         $this->db->order_by($sort, $direction)->order_by('r.id', $direction)
@@ -106,12 +127,12 @@ class Request_model extends CI_Model
             $handoffState['status'] = '';
         $source = $this->Transfer_model->register_query($user, $handoffState);
         if ($state['status'] === '') {
-            $this->scope($tab, $user, TRUE, $state['q'], $state['status'], $state);
+            $this->scope($tab, $user, TRUE, $state['q'], $state['status'], $state, TRUE);
             $approvals = $this->db->select(
                 'ws.id AS task_id, 0 AS handoff, r.id AS request_id, r.reference, r.type, r.status,
                  r.created_at, r.updated_at, CONCAT_WS(" ",u.first_name,u.last_name) AS requester_name',
                 FALSE
-            )->join('users u', 'u.id=r.requested_by')->get_compiled_select();
+            )->get_compiled_select();
             $source = "$approvals UNION ALL $source";
         }
         $source = "($source) AS task_register";
@@ -135,7 +156,7 @@ class Request_model extends CI_Model
         }
         $approvalRows = [];
         if ($stepIds) {
-            $this->scope($tab, $user, TRUE, $state['q'], $state['status'], $state);
+            $this->scope($tab, $user, TRUE, $state['q'], $state['status'], $state, TRUE);
             $this->db->where_in('ws.id', $stepIds);
             $approvalRows = array_column($this->register_rows(TRUE), NULL, 'step_id');
         }
@@ -166,23 +187,12 @@ class Request_model extends CI_Model
     private function register_rows($task)
     {
         $this->db->select(
-            'r.*,CONCAT_WS(" ",u.first_name,u.last_name) AS requester_name',
+            'r.*,CONCAT_WS(" ",u.first_name,u.last_name) AS requester_name,' .
+            'COALESCE(sd.title,hd.title,ed.title) AS source_title,' .
+            'COALESCE(sd.document_number,hd.sequence_number,ed.document_number,ed.title) AS source_reference,' .
+            'ed.document_number AS external_source_number,sd.status AS softcopy_status',
             FALSE
-        )->join('users u', 'u.id=r.requested_by')
-            ->join('softcopy_documents sd', 'sd.id=r.softcopy_id', 'left')
-            ->join('hardcopy_documents hd', 'hd.id=r.hardcopy_id', 'left')
-            ->join(
-                'external_documents ed',
-                "ed.id=CAST(JSON_UNQUOTE(JSON_EXTRACT(r.payload,'$.external_document_id')) AS UNSIGNED)",
-                'left',
-                FALSE
-            )
-            ->select(
-                'COALESCE(sd.title,hd.title,ed.title) AS source_title,' .
-                'COALESCE(sd.document_number,hd.sequence_number,ed.document_number,ed.title) AS source_reference,' .
-                'ed.document_number AS external_source_number,sd.status AS softcopy_status',
-                FALSE
-            );
+        );
         if ($task)
             $this->db->select('ws.label AS step_label,ws.id AS step_id');
         $rows = $this->details($this->db->get()->result_array());
@@ -266,8 +276,36 @@ class Request_model extends CI_Model
         ];
         $payloads = [];
         $lookups = [];
+        $hardcopyBorrowIds = [];
+        $returnBorrowDocumentIds = [];
         foreach ($rows as $row)
+        {
             $payloads[$row['id']] = json_decode($row['payload'], TRUE) ?: [];
+            if ($row['type'] === 'hardcopy_borrow')
+                $hardcopyBorrowIds = array_merge($hardcopyBorrowIds, (array) ($payloads[$row['id']]['hardcopy_ids'] ?? []));
+            if ($row['type'] === 'hardcopy_return') {
+                $returnBorrowDocumentIds = array_merge($returnBorrowDocumentIds, array_map('intval',
+                    (array) ($payloads[$row['id']]['borrow_document_ids'] ?? [])));
+                if (empty($payloads[$row['id']]['borrow_document_ids']) && !empty($payloads[$row['id']]['borrow_id']))
+                    $returnBorrowDocumentIds = array_merge($returnBorrowDocumentIds,
+                        array_map('intval', array_column($this->db->get_where('hardcopy_borrow_documents', [
+                            'borrow_id' => (int) $payloads[$row['id']]['borrow_id']
+                        ])->result_array(), 'id')));
+            }
+        }
+        $borrowDocuments = $hardcopyBorrowIds
+            ? array_column($this->db->select('id,title,sequence_number')->from('hardcopy_documents')
+                ->where_in('id', array_unique(array_map('intval', $hardcopyBorrowIds)))->get()->result_array(), NULL, 'id')
+            : [];
+        $returnDetails = [];
+        if ($returnBorrowDocumentIds) {
+            foreach ($this->db->select('bd.id AS borrow_document_id,b.id AS borrow_id,b.borrower_name,b.borrowed_on,b.due_on,
+                d.title,d.sequence_number,l.name AS location_name', FALSE)
+                ->from('hardcopy_borrows b')->join('hardcopy_borrow_documents bd', 'bd.borrow_id=b.id')
+                ->join('hardcopy_documents d', 'd.id=bd.hardcopy_id')->join('locations l', 'l.id=bd.borrowed_location_id', 'left')
+                ->where_in('bd.id', array_unique($returnBorrowDocumentIds))->order_by('d.title')->get()->result_array() as $borrow)
+                $returnDetails[(int) $borrow['borrow_document_id']] = $borrow;
+        }
         foreach ($references as $table => [$label, $fields]) {
             $ids = [];
             foreach ($payloads as $payload)
@@ -348,11 +386,46 @@ class Request_model extends CI_Model
                     $payload['retention_end_date'] ?? NULL
                 );
             }
-            foreach ($references as $table => [$unused, $fields])
+            foreach ($references as $table => [$unused, $fields]) {
                 foreach ($fields as $field => $label) {
                     if (!empty($payload[$field]))
                         $details[$label] = $lookups[$table][(int) $payload[$field]] ?? 'Previously selected record is unavailable';
                 }
+            }
+            if ($row['type'] === 'hardcopy_borrow') {
+                foreach (['borrower_name' => 'Borrower', 'borrow_subsidiary' => 'Subsidiary',
+                    'borrowed_on' => 'Borrow Date', 'due_on' => 'Expected Return Date'] as $field => $label)
+                    if (!empty($payload[$field])) $details[$label] = $payload[$field];
+                if (!empty($payload['duration_days'])) $details['Duration'] = (int) $payload['duration_days'] . ' days';
+                $titles = [];
+                foreach ((array) ($payload['hardcopy_ids'] ?? []) as $documentId) {
+                    $document = $borrowDocuments[(int) $documentId] ?? NULL;
+                    if ($document)
+                        $titles[] = $document['title'] . (!empty($document['sequence_number']) ? ' · ' . $document['sequence_number'] : '');
+                }
+                $details['Hardcopy Documents'] = $titles ? implode('; ', $titles) : 'Selected documents unavailable';
+            }
+            if ($row['type'] === 'hardcopy_return') {
+                if (!empty($payload['returner_name'])) $details['Returned By'] = $payload['returner_name'];
+                $items = [];
+                $documentIds = array_map('intval', (array) ($payload['borrow_document_ids'] ?? []));
+                if (!$documentIds && !empty($payload['borrow_id']))
+                    $documentIds = array_map('intval', array_column($this->db->get_where('hardcopy_borrow_documents', [
+                        'borrow_id' => (int) $payload['borrow_id']
+                    ])->result_array(), 'id'));
+                foreach ($documentIds as $documentId)
+                    if (isset($returnDetails[$documentId])) $items[] = $returnDetails[$documentId];
+                if ($items) {
+                    $details['Borrowers'] = implode('; ', array_values(array_unique(array_column($items, 'borrower_name'))));
+                    $details['Borrow Dates'] = implode('; ', array_values(array_unique(array_column($items, 'borrowed_on'))));
+                    $details['Hardcopies and Recorded Return Locations'] = implode('; ', array_map(
+                        static fn($item) => $item['borrower_name'] . ' · ' . $item['title'] .
+                            (!empty($item['sequence_number']) ? ' · ' . $item['sequence_number'] : '') .
+                            ' → ' . ($item['location_name'] ?: 'Location not recorded'),
+                        $items
+                    ));
+                }
+            }
             if ($row['type'] === 'disposal' && isset($disposals[$row['id']]))
                 $details = array_merge($details, Disposal_details::recorded($disposals[$row['id']]));
             $row['detail_labels'] = $details;

@@ -82,7 +82,7 @@ foreach ($rows as $row) {
         ];
     }
     if ($can_direct && $row['status'] === 'active' && !$hasLockedFile) {
-        $buttons[] = ['type' => 'edit', 'label' => 'Edit'];
+        $buttons[] = ['type' => 'edit', 'title' => 'Edit External Document'];
     }
     if ($can_dispose && $row['status'] === 'active') {
         $buttons[] = [
@@ -149,6 +149,7 @@ $dt_filters = [
 if (!empty($owner_options)) {
     $dt_filters['owner'] = ['' => 'All Owners'] + array_column($owner_options, 'name', 'id');
 }
+$dt_filter_defaults = ['status' => 'active'];
 $dt_filter_values = [
     'status' => $table['status'] ?? 'active',
     'category' => !empty($table['category']) ? $table['category'] : '',
@@ -158,28 +159,13 @@ $dt_filter_values = [
     'to' => $table['to'] ?? ''
 ];
 $dt_badges = ['status'];
-$dt_create = $can_direct ? 'Add New External Document' : '';
+$dt_create = $can_direct ? 'Upload External Document' : '';
 $dt_extra_params = ['folder' => $folder_value, 'layout' => $table['layout']];
 $dt_folder_browser = $folder_browser;
 $dt_folder_domain = 'external';
 $activeLayout = $table['layout'] === 'folder' ? 'folder' : 'table';
-$layoutLink = static function ($target) use ($folder_params, $folder_value) {
-    $params = array_merge($folder_params, [
-        'folder' => $folder_value,
-        'layout' => $target,
-        'page' => 1
-    ]);
-    return site_url('documents/external') . '?' . http_build_query($params);
-};
 ?>
 
-<div class="document-layout-bar">
-    <div class="document-layout-description">
-        <strong><i class="fa-solid fa-folder-open" aria-hidden="true"></i> External Document Browser</strong>
-        <small>Choose a layout to browse external document categories.</small>
-    </div>
-    <?php $this->load->view('reusable_components/document_layout_switcher', compact('activeLayout', 'layoutLink')); ?>
-</div>
 <div class="document-register-listing" data-doc-domain="external" data-layout="<?= html_escape($activeLayout) ?>">
 <?php $this->load->view('reusable_components/reusable_datatable', compact(
     'dt_path',
@@ -195,6 +181,7 @@ $layoutLink = static function ($target) use ($folder_params, $folder_value) {
     'dt_sortable',
     'dt_filters',
     'dt_filter_values',
+    'dt_filter_defaults',
     'dt_date_filters',
     'dt_badges',
     'dt_create',
@@ -205,7 +192,8 @@ $layoutLink = static function ($target) use ($folder_params, $folder_value) {
 </div>
 
 <?php if ($can_direct): ?>
-    <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editTitle" aria-hidden="true">
+    <div class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" id="editModal" tabindex="-1"
+        aria-labelledby="editTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
                 <form id="editForm" method="post" enctype="multipart/form-data" action="<?= site_url('documents/external/direct') ?>"

@@ -5,7 +5,11 @@
   if (!host || !window.fetch || !window.AbortController) return;
   var form = host.querySelector("#tableFilter");
   var status = host.querySelector("[data-table-status]");
+  var dialogs = document.querySelector("[data-table-dialogs]");
   if (!form || !status) return;
+  var viewSwitcher = host.querySelector(".document-layout-switch");
+  var listing = host.closest(".document-register-listing");
+  var folderState;
   host.setAttribute("data-live-ready", "yes");
   var timer,
     controller,
@@ -40,6 +44,50 @@
       status.append(button);
     }
   }
+  function folderContext() {
+    var params = new URLSearchParams(new FormData(form));
+    params.delete("layout");
+    params.delete("page");
+    return params.toString();
+  }
+
+  // Switch the results only. Keep the same controls, focus and filter form.
+  function syncView(next, results) {
+    if (!viewSwitcher) return;
+    var incoming = next.querySelector(".document-layout-switch");
+    var nextListing = next.closest(".document-register-listing");
+    var current = form.elements.layout.value;
+    var layout = next.querySelector('[name="layout"]')?.value;
+    if (!incoming || !layout) throw new Error("Unable to switch views. Please try again.");
+    if (current !== layout) {
+      if (current === "folder") {
+        folderState = { context: folderContext(), open: new Set() };
+        host.querySelectorAll("[data-folder-key] > details[open]").forEach(function (node) {
+          folderState.open.add(node.parentElement.dataset.folderKey);
+        });
+      }
+      if (layout === "folder" && folderState && folderState.context === folderContext()) {
+        results.querySelectorAll("[data-folder-key] > details").forEach(function (node) {
+          node.open = folderState.open.has(node.parentElement.dataset.folderKey);
+        });
+      }
+      results.classList.add("view-changed");
+    } else {
+      folderState = null;
+    }
+    if (listing && nextListing) {
+      listing.dataset.layout = nextListing.dataset.layout;
+      listing.classList.toggle("hardcopy-table", nextListing.classList.contains("hardcopy-table"));
+    }
+    viewSwitcher.querySelectorAll("[data-layout-choice]").forEach(function (link) {
+      var choice = link.dataset.layoutChoice;
+      link.href = incoming.querySelector('[data-layout-choice="' + choice + '"]').href;
+      link.classList.toggle("is-active", choice === layout);
+      if (choice === layout) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
   async function update(url, historyMode) {
     cancel();
     var ticket = version;
@@ -73,13 +121,22 @@
       var fragment = new DOMParser().parseFromString(html, "text/html");
       var next = fragment.querySelector("[data-live-table]");
       var results = next && next.querySelector("[data-table-results]");
-      if (!results)
+      var nextDialogs = dialogs && fragment.querySelector("[data-table-dialogs]");
+      if (!results || (dialogs && !nextDialogs))
         throw new Error(
           "Unable to read the updated records. Please try again.",
         );
       var active = document.activeElement;
       var focusName =
         active && active.closest("[data-table-results]") ? active.name : "";
+      // Row-specific dialogs live outside the card so its overflow cannot clip them.
+      if (dialogs) {
+        dialogs.querySelectorAll(".modal").forEach(function (modal) {
+          window.bootstrap?.Modal.getInstance?.(modal)?.dispose();
+        });
+        dialogs.replaceChildren(...nextDialogs.childNodes);
+      }
+      syncView(next, results);
       host.querySelector("[data-table-results]").replaceWith(results);
       // Keep the search input (including caret/IME), date controls and forms alive.
       Array.from(form.elements).forEach(function (field) {
@@ -104,20 +161,8 @@
           historyMode === "replace" ? "replaceState" : "pushState";
         window.history[historyMethod]({ pkTable: true }, "", url.href);
       }
-      // Layout switch links must carry the current search and filters.
-      document
-        .querySelectorAll(".document-layout-choice")
-        .forEach(function (link) {
-          var destination = new URL(url.href);
-          destination.searchParams.set(
-            "layout",
-            new URL(link.href).searchParams.get("layout"),
-          );
-          destination.searchParams.set("page", "1");
-          link.href = destination.href;
-        });
       message("");
-      document.dispatchEvent(new Event("pk:table-updated"));
+      document.dispatchEvent(new CustomEvent("pk:table-updated", { detail: { source: fragment } }));
     } catch (error) {
       if (ticket !== version) return;
       message(
@@ -141,19 +186,18 @@
       form.requestSubmit();
     }, 250);
   }
-  form.querySelector('[name="q"]').addEventListener("input", schedule);
-  form
-    .querySelector('[name="q"]')
-    .addEventListener("compositionstart", function () {
-      composing = true;
-      cancel();
-    });
-  form
-    .querySelector('[name="q"]')
-    .addEventListener("compositionend", function () {
-      composing = false;
-      schedule();
-    });
+  // A late search response must never detach an editor the user just opened.
+  if (dialogs) dialogs.addEventListener("show.bs.modal", cancel);
+  var search = form.querySelector('[name="q"]');
+  search.addEventListener("input", schedule);
+  search.addEventListener("compositionstart", function () {
+    composing = true;
+    cancel();
+  });
+  search.addEventListener("compositionend", function () {
+    composing = false;
+    schedule();
+  });
   document.addEventListener("submit", function (event) {
     if (event.target !== form) return;
     event.preventDefault();
@@ -170,7 +214,7 @@
     )
       form.requestSubmit();
   });
-  host.addEventListener("click", function (event) {
+  function navigate(event) {
     if (
       event.defaultPrevented ||
       event.button !== 0 ||
@@ -189,10 +233,29 @@
     )
       return;
     event.preventDefault();
+    if (link.matches("[data-layout-choice]")) {
+      if (!form.reportValidity()) return;
+      var target = link.dataset.layoutChoice;
+      if (target === form.elements.layout.value && !controller) return;
+      // Include a search typed just before the click, even during debounce.
+      var changed = controller || search.value !== (new URL(location.href).searchParams.get("q") || "");
+      url = formUrl();
+      url.searchParams.set("layout", target);
+      url.searchParams.set("page", changed ? "1" : host.querySelector("[data-table-results]").dataset.page);
+    }
     update(url, "push");
-  });
+  }
+  host.addEventListener("click", navigate);
   window.addEventListener("popstate", function () {
+    // Disposing an open dialog during a table swap leaves Bootstrap's scroll
+    // lock behind. Let the destination page rebuild the whole modal stack.
+    if (dialogs && document.body.classList.contains("modal-open")) {
+      window.location.reload();
+      return;
+    }
     update(new URL(window.location.href), "none");
   });
   window.addEventListener("pagehide", cancel);
+  // The search field is interactive before this deferred script has loaded.
+  if (search.value !== search.defaultValue) schedule();
 })();

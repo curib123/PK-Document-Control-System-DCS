@@ -121,23 +121,22 @@ fully offline browser database.
    [database/pk_dts.sql](database/pk_dts.sql) with phpMyAdmin or the MySQL client.
    The file is a complete baseline: it already contains every migration in
    [database/migrations](database/migrations), so **do not run the migrations
-   after importing it**. It includes sample accounts and records. Import it only
+   after importing it**. It includes default roles, permissions, workflows, settings and one inactive admin account. Import it only
    into the intended empty database; there are no `DROP` statements, so a
    populated database is refused rather than overwritten. For an existing
    installation, use the upgrade notes below.
 5. Set the database configuration below if your connection differs from the
    local defaults.
-6. If needed, create an Administrator account:
+6. Activate the initial administrator on a new installation:
 
    ```powershell
-   C:\xampp\php\php.exe tools/create_admin.php your_admin_username
+   C:\xampp\php\php.exe tools/create_admin.php admin
    ```
 
    Enter the requested name, position and password. Password input is visible,
    and the password needs at least 9 characters. An active Administrator role
-   must already exist in the database (the baseline provides it). The baseline's
-   sample accounts have passwords you do not know: deactivate them under
-   Administration → Users before real use.
+   must already exist in the database (the baseline provides it). This initializes the inactive seed account once.
+   It cannot reset an existing administrator's password.
 7. Open the [local dashboard](http://localhost/pk_document_tracking_system/dashboard)
    and sign in.
 
@@ -261,6 +260,36 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/sync_local_xampp.p
 ```
 
 The script defaults to `C:\xampp\htdocs\pk_document_tracking_system` and `http://localhost/pk_document_tracking_system/`. Both checkouts must have clean working trees, and the served checkout must be able to fast-forward to the development branch. The script updates tracked files and verifies HTTP asset hashes. It does not import database changes or replace private storage. Reload the browser after syncing.
+
+## Reset a local Windows installation
+
+Close active work and leave MySQL running. Double-click `tools\PK-DCS-Reset.exe` from
+this checkout. It launches `tools/reset.php` using XAMPP PHP. The default XAMPP
+folder is `C:\xampp`. Set `XAMPP_HOME` for a different location. The local account
+needs permission to create and drop a temporary database. Configure encrypted
+backups as described below before resetting.
+
+Check the displayed installation, database and recovery folder. Press Enter
+to cancel or type `RESET pk_dts` and press Enter. Keep the window open until it
+finishes. The program blocks web requests during the reset and creates a
+verified encrypted recovery archive before clearing data. It stops if another
+backup or restore is running.
+
+The reset keeps the active `admin` account and password, restores the configuration
+from `database/pk_dts.sql` and clears other users, master data, documents, requests,
+history, previews and sessions. Existing backup archives remain available.
+Sign in again and set up users, approvers, leaders and master data before use.
+To undo a reset, restore the displayed recovery ZIP through Backup & Restore.
+Sessions are excluded from backups.
+
+Rebuild the launcher from the repository root in PowerShell with
+
+~~~powershell
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /out:tools\PK-DCS-Reset.exe tools\ResetLauncher.cs
+python tools/tests/reset_windows.py
+~~~
+
+The test uses a temporary installation and a disposable MariaDB database.
 
 ## Maintain backups
 

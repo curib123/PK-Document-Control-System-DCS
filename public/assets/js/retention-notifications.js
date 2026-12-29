@@ -32,11 +32,17 @@
     });
   }
   document.addEventListener('click', function (event) {
-    if (event.target.closest('[data-scan-alarm-enable]')) {
+    var button = event.target.closest('[data-scan-alarm-enable]');
+    if (button) {
       soundEnabled = true;
       try { localStorage.setItem('pk-scan-alarm-sound', 'yes'); } catch (_) {}
       enableAudio();
-      event.target.textContent = 'Reminder sound enabled';
+      var message = 'Reminder sound enabled';
+      button.title = message;
+      button.setAttribute('aria-label', message);
+      (button.querySelector('[data-sound-label]') || button).textContent = message;
+      var shortLabel = button.querySelector('[data-sound-short]');
+      if (shortLabel) shortLabel.textContent = 'Sound on';
       setTimeout(sound, 100);
     } else if (soundEnabled) enableAudio();
   });
@@ -63,6 +69,8 @@
       root.hasAttribute("data-login-transition") ||
       root.hasAttribute("data-logout-active") ||
       root.hasAttribute("data-auth-history-gate") ||
+      // Bootstrap locks the page before the backdrop and dialog finish fading in.
+      document.body.classList.contains("modal-open") ||
       document.querySelector(".modal.show, .modal.showing, .modal.hiding") ||
       document.querySelector('form[aria-busy="true"]') ||
       document.activeElement?.matches(
@@ -157,8 +165,11 @@
     }
   }
 
-  document.addEventListener("hidden.bs.modal", present);
-  modal.addEventListener("hidden.bs.modal", present);
+  document.addEventListener("hidden.bs.modal", function () {
+    // Let a confirmation or a suspended review reclaim focus first.
+    window.clearTimeout(retryTimer);
+    retryTimer = window.setTimeout(present, 0);
+  });
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) {
       poll();

@@ -6,7 +6,9 @@ class Dashboard extends MY_Controller
     {
         $this->require_permission('dashboard', 'view');
         require_once APPPATH . 'services/dashboard/dashboard_service.php';
+        require_once APPPATH . 'services/administration/system_information_service.php';
         $data = (new Dashboard_service())->summary($this->user);
+        $data['login_branding'] = (new System_information_service())->sections('login')['login']['content'] ?? [];
         $data['login_transition'] = $this->session->flashdata('login_transition') === TRUE;
         $this->session->unset_userdata('login_transition');
         $this->render('Dashboard', 'pages/dashboard/index', $data);

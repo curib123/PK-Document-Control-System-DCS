@@ -11,17 +11,6 @@
   gap: 12px;
   margin-bottom: 14px;
 }
-.document-assignments-page .assignments-heading h2 {
-  margin: 0;
-  color: var(--ui-ink-950);
-  font-size: 18px;
-  font-weight: 650;
-}
-.document-assignments-page .assignments-heading p {
-  margin: 5px 0 0;
-  color: var(--ui-ink-600);
-  font-size: 12px;
-}
 .document-assignments-page .btn,
 #assignmentModal .btn {
   display: inline-flex;
@@ -42,7 +31,7 @@
   width: fit-content;
   max-width: 100%;
   gap: 4px;
-  margin: 0 0 14px;
+  margin: 0;
   padding: 4px;
   border: 1px solid var(--ui-line);
   border-radius: 10px;
@@ -94,8 +83,8 @@
 #assignmentModal .form-label {
   display: block;
   margin: 0 0 5px;
-  color: var(--ui-ink-600);
-  font-size: 11px;
+  color: var(--ui-ink-800);
+  font-size: var(--ui-label);
 }
 .document-assignments-page .form-control,
 .document-assignments-page .form-select,
@@ -111,73 +100,6 @@
 }
 .document-assignments-page .assignments-register {
   min-width: 0;
-}
-.document-assignments-page .assignments-register > [data-live-table] {
-  display: grid;
-  grid-template-columns: minmax(220px, 1fr) auto;
-  border-radius: 12px;
-  box-shadow: none;
-}
-.document-assignments-page .table-toolbar {
-  min-width: 0;
-  padding: 12px 16px;
-}
-.document-assignments-page .table-search {
-  min-width: 0;
-}
-.document-assignments-page .table-filters {
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px 12px 0;
-}
-.document-assignments-page .table-filters select {
-  min-width: 0;
-  min-height: 38px;
-  height: 38px;
-  flex-basis: 210px;
-}
-.document-assignments-page [data-table-results],
-.document-assignments-page [data-table-status] {
-  grid-column: 1 / -1;
-  min-width: 0;
-}
-.document-assignments-page .table {
-  min-width: 620px;
-  margin: 0;
-}
-.document-assignments-page .table thead th {
-  padding: 10px 14px;
-  font-size: 10px;
-  letter-spacing: 0.04em;
-}
-.document-assignments-page .table tbody td {
-  padding: 11px 14px;
-  font-size: 12px;
-  line-height: 1.6;
-}
-.document-assignments-page .table tbody td:first-child {
-  font-weight: 550;
-}
-.document-assignments-page .table .table-actions-column,
-.document-assignments-page .table .table-actions-cell {
-  min-width: 132px;
-}
-.document-assignments-page .table-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-}
-.document-assignments-page .table-footer > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.document-assignments-page .table-footer .form-select {
-  width: auto;
-  min-height: 34px;
 }
 #assignmentModal .modal-dialog {
   width: calc(100% - 24px);
@@ -214,18 +136,15 @@
   margin-bottom: 0;
 }
 @media (max-width: 767.98px) {
-  .document-assignments-page .assignments-heading h2 {
-    font-size: 17px;
-  }
-  .document-assignments-page .assignments-heading > div {
-    flex-basis: 100%;
-  }
+  .document-assignments-page .assignments-heading { gap: 8px; }
+  .document-assignments-page .assignments-heading > .btn { width: 100%; }
   .document-assignments-page .assignments-tabs {
     width: 100%;
   }
   .document-assignments-page .assignments-tabs .tab-link {
-    flex: 1;
-    white-space: normal;
+    flex: 1 1 auto;
+    white-space: nowrap;
+    padding-inline: 4px;
     text-align: center;
     font-size: 11px;
   }
@@ -233,21 +152,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
-  .document-assignments-page .assignments-register > [data-live-table] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .document-assignments-page .table-toolbar {
-    padding: 12px 12px 6px;
-  }
-  .document-assignments-page .table-filters {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding: 6px 12px 12px;
-  }
-  .document-assignments-page .table-filters select {
-    width: 100%;
-    max-width: none;
-  }
+
 }
 @media (max-width: 575.98px) {
   .document-assignments-page .assignments-location-fields,
@@ -262,44 +167,66 @@
 .modal-backdrop.show,
 .fallback-backdrop.show {
   background: var(--ui-ink-950);
-  opacity: 0.55;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-}
-.modal.show {
-  backdrop-filter: blur(4px);
+  opacity: 0.45;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 .modal-dialog .modal-content {
   border: 1px solid var(--ui-line) !important;
-  border-radius: 19px;
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 22px 68px color-mix(in srgb, var(--ui-shadow-ink) 28%, transparent);
+  box-shadow: 0 14px 46px color-mix(in srgb, var(--ui-shadow-ink) 18%, transparent);
 }
 .modal-dialog .modal-header {
-  padding: 20px 24px;
+  padding: 14px var(--ui-panel-inset);
   background: var(--surface);
   border-bottom: 1px solid var(--ui-line);
 }
 .modal-dialog .modal-header .modal-title {
-  font-weight: 650;
-  letter-spacing: -0.3px;
+  margin-right: 8px;
+  font-weight: var(--ui-title-weight);
+  font-size: var(--ui-title);
+  letter-spacing: -0.2px;
   color: var(--ui-ink-900);
 }
 .modal-dialog .modal-body {
-  padding: 22px 24px;
-  line-height: 1.65;
+  padding: 16px var(--ui-panel-inset);
+  line-height: 1.5;
   max-height: min(72vh, 760px);
   overflow-y: auto;
 }
+.modal-dialog .modal-body .row.g-3 {
+  --bs-gutter-x: 14px;
+  --bs-gutter-y: 12px;
+}
+.modal-dialog .modal-body .mb-3 { margin-bottom: 12px !important; }
 .modal-dialog .modal-footer {
   border-top: 1px solid var(--ui-line);
   background: var(--ui-surface-soft);
-  padding: 15px 23px;
-  gap: 9px;
+  flex-wrap: nowrap;
+  align-items: center;
+  padding: 10px var(--ui-panel-inset);
+  gap: 8px;
 }
-.modal-dialog .form-control,
-.modal-dialog .form-select {
-  border-radius: 10px;
+.modal-dialog .modal-footer > * { margin: 0; }
+.modal-dialog .modal-footer .btn { white-space: nowrap; }
+.modal-dialog .modal-header .btn-close {
+  box-sizing: border-box;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin: -5px -5px -5px auto;
+  border-radius: var(--ui-control-radius);
+  background-size: 12px;
+}
+.modal-dialog .modal-header .btn-close:hover {
+  background-color: var(--ui-surface-muted);
+}
+@media (max-width: 400px) {
+  .modal-dialog .modal-footer .btn {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
 }
 .modal-dialog .form-control:focus,
 .modal-dialog .form-select:focus {
@@ -311,10 +238,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--ui-line);
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid transparent;
+  border-radius: var(--ui-control-radius);
+  font-size: 17px;
   background: var(--surface);
   color: var(--ui-ink-700);
   cursor: pointer;
@@ -354,7 +282,7 @@
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--ui-line);
-  border-radius: 17px;
+  border-radius: var(--radius);
   box-shadow: 0 18px 48px color-mix(in srgb, var(--ui-shadow-ink) 17%, transparent);
   overflow: hidden;
   z-index: 1090;
@@ -450,13 +378,13 @@
 }
 @media (max-width: 768px) {
   .modal-dialog .modal-body {
-    padding: 16px;
+    padding: 14px;
   }
   .modal-dialog .modal-header {
-    padding: 15px 17px;
+    padding: 12px 14px;
   }
   .modal-dialog .modal-footer {
-    padding: 13px 17px;
+    padding: 9px 12px;
   }
   #viewModal .doc-modal-body {
     padding: 13px;
@@ -465,8 +393,9 @@
     margin-left: auto;
   }
   .notification-inbox {
-    right: -96px;
-    max-height: 70vh;
+    position: fixed;
+    inset: 62px 12px auto auto;
+    max-height: calc(100dvh - 78px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -24,12 +24,14 @@ class Audit_context
         'archive_date','previous_status','new_revision_level','new_effective_date','effective_date','date_received','date_released','page_number',
         'first_name','middle_name','last_name','require_password_change','domain','original_name','extension','mime_type','size','fingerprint',
         'allocated_by','allocated_at','approved_by','approved_at','rejected_by','rejected_at','rejection_reason','uploaded_by','created_by','source_request_id',
+        'returned_by','returned_by_name','return_confirmed_by','returner_name','borrow_id','returned_location_id','borrower_name','borrowed_on','due_on','returned_at','borrowed_area_id','borrowed_specific_id','borrowed_asset_id','borrowed_location_id',
         'granted_by','granted_at','revoked_by','disposal_action','disposed_by','disposed_at'];
     public const PROPOSAL = ['subject','remarks','title','description','document_number','external_document_number',
         'generated_document_number','generated_series_number','category_id','external_category_id','scanned_category_id',
         'parent_id','subsidiary_id','recipient_id','destination_location_id','destination_area_id','destination_asset_id',
         'destination_specific_id','effective_date','page_number','expires_at','revision_level','retention_start_date',
-        'retention_end_date','disposal_reason','disposal_other','date_received','date_released','creation_reason'];
+        'retention_end_date','disposal_reason','disposal_other','date_received','date_released','creation_reason',
+        'borrower_name','borrow_subsidiary','borrowed_on','due_on','duration_days','borrow_id','returner_name'];
 
     public function __construct($db, string $route, array $post)
     {
@@ -103,6 +105,30 @@ class Audit_context
                     $payload = json_decode((string)($row['payload'] ?? ''), TRUE);
                     if (!is_array($payload)) continue;
                     $proposal = array_filter(array_intersect_key($payload, array_flip(self::PROPOSAL)), 'is_scalar');
+                    if (($row['type'] ?? '') === 'hardcopy_borrow') {
+                        $proposal['hardcopy_ids'] = array_values(array_unique(array_filter(array_map(
+                            'intval', (array) ($payload['hardcopy_ids'] ?? [])
+                        ))));
+                    }
+                    if (($row['type'] ?? '') === 'hardcopy_return') {
+                        $itemIds = array_values(array_unique(array_filter(array_map(
+                            'intval', (array) ($payload['borrow_document_ids'] ?? [])
+                        ))));
+                        if (!$itemIds && !empty($payload['borrow_id'])) {
+                            $items = $this->rows('hardcopy_borrow_documents', 'borrow_id', [(int) $payload['borrow_id']], FALSE);
+                            $itemIds = array_map(static fn($item) => (int) $item['id'], $items);
+                        } else {
+                            $items = $this->rows('hardcopy_borrow_documents', 'id', $itemIds, FALSE);
+                        }
+                        foreach ($items as $item) {
+                            $this->add('hardcopy_borrows', (int) $item['borrow_id']);
+                            $this->add('hardcopy_documents', (int) $item['hardcopy_id']);
+                        }
+                    }
+                    if (($row['type'] ?? '') === 'hardcopy_return')
+                        $proposal['borrow_document_ids'] = array_values(array_unique(array_filter(array_map(
+                            'intval', (array) ($payload['borrow_document_ids'] ?? [])
+                        ))));
                     if ($proposal) $out['request_details:' . $row['id']] = $proposal;
                     foreach (['scanned_document_id'=>'scanned_documents','external_document_id'=>'external_documents'] as $key=>$target)
                         if (!empty($payload[$key])) $this->add($target,(int)$payload[$key]);
@@ -125,6 +151,7 @@ class Audit_context
             ['scanned_category_allocations','category_id',$this->targets['scanned_categories'] ?? []],
             ['workflow_versions','workflow_id',$this->targets['workflows'] ?? []],
             ['transfers','request_id',$this->targets['requests'] ?? []],
+            ['hardcopy_borrow_documents','borrow_id',$this->targets['hardcopy_borrows'] ?? []],
             ['user_roles','user_id',$this->targets['users'] ?? []],
             ['role_permissions','role_id',$this->targets['roles'] ?? []]
         ];

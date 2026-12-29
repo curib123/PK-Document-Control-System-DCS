@@ -1,15 +1,15 @@
 <?php
 $canRole = function ($action) use ($permissions) {
   return isset($permissions['*']) || !empty($permissions['roles'][$action]); };
-$dt_columns = ['name' => 'Role', 'active' => 'Status', 'permissions' => 'Actions'];
+$dt_columns = ['name' => 'Role', 'active' => 'Status', 'permissions' => 'Permissions'];
 $dt_rows = [];
 foreach ($rows as $r) {
   $perms = $grants[$r['id']] ?? [];
   $reserved = strcasecmp($r['name'], 'Administrator') === 0;
   $unused = empty($r['user_count']) && empty($r['workflow_count']) && empty($r['request_count']);
-  $buttons = [['type' => 'view']];
+  $buttons = [];
   if (!$reserved && $canRole('edit'))
-    $buttons[] = ['type' => 'edit'];
+    $buttons[] = ['type' => 'edit', 'title' => 'Edit Role'];
   if (!$reserved && $unused && $r['active'] && $canRole('edit'))
     $buttons[] = [
       'type' => 'action',
@@ -109,10 +109,16 @@ $dt_create = $canRole('add') ? 'Add Role' : '';
                     aria-hidden="true"></span><span>Active role</span></span></label></div>
           </div>
           <div class="permission-section-heading">
-            <h3 class="fs-6 fw-semibold mb-1">Module Permissions</h3>
-            <p class="mb-0">Select the actions this role can use.</p>
+            <div>
+              <h3 class="fs-6 fw-semibold mb-1">Module Permissions</h3>
+              <p class="mb-0" id="permissionCount" role="status">Select the actions this role can use.</p>
+            </div>
+            <input class="form-control" type="search" id="permissionSearch" autocomplete="off"
+              placeholder="Find a module or action" aria-label="Find a module or action"
+              aria-controls="permissionGroups">
           </div>
-          <div class="row g-3 permission-groups">
+          <p id="permissionEmpty" class="text-secondary small mb-0" hidden>No matching permissions. Clear the search to see all modules.</p>
+          <div class="row g-3 permission-groups" id="permissionGroups">
             <?php $groups = [];
             foreach ($permission_rows as $p)
               $groups[$p['module_key']]['label'] = $p['module_label'];
@@ -134,6 +140,7 @@ $dt_create = $canRole('add') ? 'Add Role' : '';
               </div><?php endforeach; ?>
           </div>
         </div>
+        <input type="hidden" name="return_query" value="">
         <input type="hidden" name="confirmed" value="no">
         <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>"
           value="<?= $this->security->get_csrf_hash() ?>">

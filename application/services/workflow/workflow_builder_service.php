@@ -133,6 +133,9 @@ class Workflow_builder_service
             ];
             Workflow_graph::validate(['steps' => [$step]], TRUE);
             $step['approver'] = $this->resolved_approver($type, $value);
+            // The single-step validation above uses step_1. Restore the route
+            // key before persist() looks up the locking and final-file steps.
+            $step['key'] = $key !== '' ? $key : 'step_' . (count($graph['steps']) + 1);
             if ($key === '') {
                 if (count($graph['steps']) >= 30)
                     throw new DomainException('A workflow supports at most 30 steps.');

@@ -14,6 +14,8 @@ class Document_scope
             return '1=1';
         if (empty($permissions[$domain]['direct']))
             return '1=0';
+        if ($domain === 'hardcopy' && !empty($permissions['documents']['access_all']))
+            return '1=1';
         if ($domain === 'hardcopy')
             return $alias . '.holder_id=' . $id;
         unset($permissions['documents']['view_all'], $permissions['documents']['view_granted']);

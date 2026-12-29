@@ -24,9 +24,6 @@ class Softcopy_direct_service
             return $this->correct($post, (int) $actorId);
         }
         $service->validate_type($type);
-        if ($type === 'softcopy_cancel') {
-            throw new DomainException('Direct softcopy cancellation is not available.');
-        }
         $subject = trim((string) ($post['subject'] ?? ''));
         if ($subject === '' || mb_strlen($subject) > 255) {
             throw new DomainException('Subject / reason is required (maximum 255 characters).');

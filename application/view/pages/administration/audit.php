@@ -26,13 +26,7 @@ $descending = $table['dir'] === 'DESC';
 ?>
 <section class="workspace-card activity-log" data-live-table aria-labelledby="activity-title">
     <header class="activity-heading">
-        <h1 id="activity-title"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Activity Logs</h1>
-        <div>
-            <a data-table-clear href="<?= $base ?>" <?= $filtered ? '' : 'hidden' ?>>Clear filters</a>
-            <button class="btn btn-light btn-sm" type="submit" form="tableFilter">
-                <i class="fa-solid fa-rotate" aria-hidden="true"></i> Refresh
-            </button>
-        </div>
+      
     </header>
     <div class="activity-filters">
         <form id="tableFilter" method="get" action="<?= $base ?>" autocomplete="off">

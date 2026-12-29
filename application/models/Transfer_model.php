@@ -1,5 +1,6 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
+require_once APPPATH . 'services/request/request_policy.php';
 
 class Transfer_model extends CI_Model
 {
@@ -41,8 +42,9 @@ class Transfer_model extends CI_Model
             $this->db->where('t.created_at >=', $state['from'] . ' 00:00:00');
         if ($state['to'] !== '')
             $this->db->where('t.created_at <=', $state['to'] . ' 23:59:59');
-        if ($state['q'] !== '') {
+        if ($state['q'] !== '' && mb_stripos(Request_policy::HANDOFF_LABEL, $state['q']) === FALSE) {
             $this->db->group_start()->like('r.reference', $state['q'])->or_like('r.type', $state['q'])
+                ->or_like("CONCAT_WS(' ',requester.first_name,requester.last_name)", $state['q'])
                 ->or_like('d.title', $state['q'])->or_like('t.reason', $state['q'])->group_end();
         }
         return $this->db->select(

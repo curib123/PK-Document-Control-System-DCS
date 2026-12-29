@@ -4,6 +4,26 @@ final class Request_policy
     public const REVISION_TEMPLATE = 'softcopy_revision_template';
     public const REVISION_TEMPLATE_ACTION = 'request_revision_template';
     public const REVISION_TEMPLATE_LABEL = 'Request Template for Revision';
+    public const HANDOFF_LABEL = 'Physical Transfer Handoff';
+    public const ACTION_LABELS = [
+        'softcopy_create' => 'Create Softcopy Document',
+        'softcopy_revise' => 'Revise Softcopy Document',
+        self::REVISION_TEMPLATE => self::REVISION_TEMPLATE_LABEL,
+        'external_create' => 'Create External Document',
+        'external_revise' => 'Revise External Document',
+        'scanned_create' => 'Upload Scanned Document',
+        'scanned_update' => 'Update Scanned Document',
+        'scanned_delete' => 'Delete Scanned Document',
+        'scanned_category_create' => 'Create Scanned Category',
+        'hardcopy_create' => 'Create Hardcopy Document',
+        'hardcopy_update' => 'Update Hardcopy Document',
+        'transfer' => 'Transfer Hardcopy Document',
+        'hardcopy_borrow' => 'Borrow Hardcopy Documents',
+        'hardcopy_return' => 'Return Borrowed Hardcopy Documents',
+        'disposal' => 'Dispose Document',
+        'access' => 'Request Document Access',
+        'assignment' => 'Request Document Assignment'
+    ];
 
     public static function deletable(?array $request, int $actor): bool
     {
@@ -18,7 +38,6 @@ final class Request_policy
         $modules = [
             'softcopy_create' => 'softcopy',
             'softcopy_revise' => 'softcopy',
-            'softcopy_cancel' => 'softcopy',
             self::REVISION_TEMPLATE => 'softcopy',
             'scanned_create' => 'scanned_documents',
             'scanned_update' => 'scanned_documents',
@@ -29,6 +48,8 @@ final class Request_policy
             'hardcopy_create' => 'hardcopy',
             'hardcopy_update' => 'hardcopy',
             'transfer' => 'transfer',
+            'hardcopy_borrow' => 'transfer',
+            'hardcopy_return' => 'transfer',
             'assignment' => 'assignment',
             'access' => 'access',
             'disposal' => 'disposal'
@@ -53,18 +74,25 @@ final class Request_policy
 
     public static function validate_revision_template_expiry($value): string
     {
-        if (!is_string($value) || !preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $value) ||
-            !($date = DateTimeImmutable::createFromFormat('!Y-m-d', $value)) ||
-            $date->format('Y-m-d') !== $value || self::revision_template_expired($value)) {
-            throw new DomainException('Choose a valid download expiry date of today or later.');
+        $timezone = new DateTimeZone('Asia/Manila');
+        $date = is_string($value) && preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}\z/', $value)
+            ? DateTimeImmutable::createFromFormat('!Y-m-d\\TH:i', $value, $timezone) : FALSE;
+        $now = new DateTimeImmutable('now', $timezone);
+        if (!$date || $date->format('Y-m-d\\TH:i') !== $value || $date <= $now || $date > $now->modify('+1 day')) {
+            throw new DomainException('Choose a download expiry within the next 24 hours.');
         }
-        return $value;
+        return $date->format('Y-m-d H:i:s');
     }
 
     public static function revision_template_expired(?string $expiresOn): bool
     {
-        // Older approvals have no expiry. New approvals include the whole selected day.
-        return $expiresOn !== NULL && $expiresOn < date('Y-m-d');
+        if ($expiresOn === NULL || trim($expiresOn) === '')
+            return TRUE;
+        $timezone = new DateTimeZone('Asia/Manila');
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $expiresOn, $timezone);
+        if (!$date && preg_match('/\\A\\d{4}-\\d{2}-\\d{2}\\z/', $expiresOn))
+            $date = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $expiresOn . ' 23:59:59', $timezone);
+        return !$date || $date <= new DateTimeImmutable('now', $timezone);
     }
 
     public static function editable(?array $request, int $actor, string $type, array $post): void
