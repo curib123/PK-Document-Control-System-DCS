@@ -114,17 +114,21 @@ def exercise(browser, base):
     task_notice.get_by_role('button', name='Close notification').click()
     expect(task_notice).to_be_hidden()
     decision_url = base + '/my-tasks/softcopy/decide'
-    today = datetime.now(timezone(timedelta(hours=8))).date()
-    yesterday = today - timedelta(days=1)
+    now = datetime.now(timezone(timedelta(hours=8))).replace(second=0, microsecond=0)
+    expires = now + timedelta(hours=2)
+    valid_expiry = expires.strftime('%Y-%m-%dT%H:%M')
+    yesterday = now - timedelta(days=1)
     template = document_template()
     template_upload = {'name': 'revision-template.docx', 'mimeType': 'application/octet-stream', 'buffer': template}
     post(outsider, decision_url, id=request_id, decision='approved')
     post(dco, decision_url, id=request_id, decision='approved')
-    for expiry_fields in ({}, {'template_expires_on': str(yesterday)}, {'template_expires_on': '2099-02-30'}):
+    for expiry_fields in ({}, {'template_expires_on': yesterday.strftime('%Y-%m-%dT%H:%M')},
+                          {'template_expires_on': (now + timedelta(hours=25)).strftime('%Y-%m-%dT%H:%M')},
+                          {'template_expires_on': '2099-02-30T12:00'}):
         post(dco, decision_url, id=request_id, decision='approved', files={'final_file': template_upload}, **expiry_fields)
         assert sql(f'SELECT status FROM requests WHERE id={request_id}') == 'submitted'
         assert sql("SELECT COUNT(*) FROM files WHERE purpose='revision_template'") == '0'
-    post(dco, decision_url, id=request_id, decision='approved', template_expires_on=str(today),
+    post(dco, decision_url, id=request_id, decision='approved', template_expires_on=valid_expiry,
          files={'final_file': {'name': 'readonly.pdf', 'mimeType': 'application/pdf', 'buffer': b'%PDF-1.4\n'}})
     assert sql(f'SELECT status FROM requests WHERE id={request_id}') == 'submitted'
     assert sql("SELECT COUNT(*) FROM files WHERE purpose='revision_template'") == '0'
@@ -140,23 +144,26 @@ def exercise(browser, base):
     upload = approval.get_by_label('Editable revision template')
     expect(upload).to_have_attribute('required', '')
     expect(approval.locator('#actionFinalDownload')).to_be_hidden()
-    expiry = approval.get_by_label('Download expiry date')
+    expiry = approval.get_by_label('Download expiry')
     expect(expiry).to_have_attribute('required', '')
-    expect(expiry).to_have_attribute('min', str(today))
+    assert expiry.get_attribute('min') < valid_expiry < expiry.get_attribute('max')
     upload.set_input_files(template_upload)
     assert not approval.locator('form').evaluate('(form) => form.checkValidity()')
-    expiry.fill(str(today))
+    expiry.fill(valid_expiry)
     approval.get_by_role('button', name='Upload and Approve').click()
     expect(dco.locator('#appAlertModal')).to_contain_text('Approval decision recorded.')
     assert sql(f'SELECT status FROM requests WHERE id={request_id}') == 'approved'
-    assert sql(f"SELECT JSON_UNQUOTE(JSON_EXTRACT(result,'$.template_expires_on')) FROM requests WHERE id={request_id}") == str(today)
+    stored_expiry = expires.strftime('%Y-%m-%d %H:%M:%S')
+    assert sql(f"SELECT JSON_UNQUOTE(JSON_EXTRACT(result,'$.template_expires_on')) FROM requests WHERE id={request_id}") == stored_expiry
     assert sql('SELECT current_revision_id FROM softcopy_documents WHERE id=1') == '1'
+    notice = requester.locator('#taskNotificationModal')
+    requester.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    expect(notice).to_contain_text('ready to download', timeout=20000)
+    notice.get_by_role('button', name='Close notification').click()
     requester.reload()
     download = requester.get_by_role('link', name='Download Template', exact=True)
     expect(download).to_be_visible()
-    response = requester.request.get(download.get_attribute('href'))
-    assert response.ok and response.body() == template
-    assert 'revision-template.docx' in response.headers['content-disposition']
+    download_href = download.get_attribute('href')
     assert outsider.request.get(download_url).status == 404
     assert dco.request.get(download_url).status == 404
     template_id = sql("SELECT id FROM files WHERE purpose='revision_template'")
@@ -166,22 +173,30 @@ def exercise(browser, base):
     approved_row.get_by_role('button', name='View', exact=True).click()
     details = requester.locator('#viewModal')
     details.get_by_role('tab', name='Revision Template').click()
-    expect(details.get_by_role('tabpanel', name='Revision Template')).to_contain_text(f'Download available through {today}')
+    def display_date(value):
+        return f"{value:%b} {value.day}, {value.year} {value.hour % 12 or 12}:{value:%M %p} (Philippine time)"
+
+    expect(details.get_by_role('tabpanel', name='Revision Template')).to_contain_text(f'Download available through {display_date(expires)}')
     expect(details.get_by_role('link', name='Download Editable revision template')).to_be_visible()
 
     # A previously shared URL is blocked even if the requester kept it open.
-    sql(f"UPDATE requests SET result=JSON_SET(result,'$.template_expires_on','{yesterday}') WHERE id={request_id}")
+    sql(f"UPDATE requests SET result=JSON_SET(result,'$.template_expires_on','{yesterday:%Y-%m-%d %H:%M:%S}') WHERE id={request_id}")
     assert requester.request.get(download_url).status == 410
     assert outsider.request.get(download_url).status == 404
     requester.reload()
     expect(download).to_have_count(0)
     approved_row.get_by_role('button', name='View', exact=True).click()
     details.get_by_role('tab', name='Revision Template').click()
-    expect(details.get_by_role('tabpanel', name='Revision Template')).to_contain_text(f'The download expired after {yesterday}')
+    expect(details.get_by_role('tabpanel', name='Revision Template')).to_contain_text(f'The download expired after {display_date(yesterday)}')
     expect(details.get_by_role('link', name='Download Editable revision template')).to_have_count(0)
 
     sql(f"UPDATE requests SET result=JSON_REMOVE(result,'$.template_expires_on') WHERE id={request_id}")
-    assert requester.request.get(download_url).body() == template
+    assert requester.request.get(download_url).status == 410
+    sql(f"UPDATE requests SET result=JSON_SET(result,'$.template_expires_on','{stored_expiry}') WHERE id={request_id}")
+    response = requester.request.get(download_href)
+    assert response.ok and response.body() == template
+    assert 'revision-template.docx' in response.headers['content-disposition']
+    assert requester.request.get(download_url).status == 410
 
     requester.goto(base + '/documents/softcopy?layout=table&folder=all&q=Handwashing')
     requester.get_by_role('link', name=LABEL, exact=True).first.click()
@@ -225,6 +240,10 @@ def exercise(browser, base):
     assert sql(f'SELECT status FROM requests WHERE id={rejected}') == 'submitted'
     post(dco, decision_url, id=rejected, decision='rejected', remark='Fixture rejection')
     assert sql(f'SELECT status FROM requests WHERE id={rejected}') == 'rejected'
+    dismiss(requester)
+    requester.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    expect(notice).to_contain_text('Rejected.', timeout=20000)
+    notice.get_by_role('button', name='Close notification').click()
     assert requester.request.get(base + '/files/revision-template/' + rejected).status == 404
     assert sql("SELECT COUNT(*) FROM files WHERE purpose='revision_template'") == '1'
 
@@ -278,8 +297,20 @@ def main():
               OR (module_key='scanned_documents' AND action_key='request')
               OR (module_key='dashboard' AND action_key='view');
             INSERT INTO scanned_categories (id,name,created_by,approved_by) VALUES (50,'Rollback fixture',101,103);
-            UPDATE softcopy_documents SET created_by=101 WHERE id=1;
-            UPDATE files SET locked_at=NOW() WHERE id=(SELECT file_id FROM softcopy_revisions WHERE id=1);
+            INSERT INTO categories (id,name,folder_name,code_pattern,created_by)
+                VALUES (1,'Procedures','Procedures','PR-001',103);
+            INSERT INTO softcopy_documents (id,document_number,title,category_id,created_by,creation_source,creation_reason)
+                VALUES (1,'PR-001','Handwashing',1,101,'direct','Template fixture');
+            INSERT INTO files (id,original_name,storage_name,size,mime_type,fingerprint,extension,uploaded_by,
+                domain,document_id,purpose,status,stage,locked_at,locked_by)
+                VALUES (1,'Handwashing.txt','{secrets.token_hex(32)}',1,'text/plain',REPEAT('a',64),'txt',101,
+                    'softcopy',1,'creation','approved','final',NOW(),103);
+            INSERT INTO softcopy_revisions (id,document_id,revision_number,reason,effective_date,page_number,
+                document_title,new_revision_level,new_effective_date,date_received,date_released,approval_date,
+                file_id,uploaded_by,approved_by)
+                VALUES (1,1,1,'Template fixture',CURDATE(),1,'Handwashing','00',CURDATE(),CURDATE(),CURDATE(),
+                    CURDATE(),1,101,103);
+            UPDATE softcopy_documents SET current_revision_id=1 WHERE id=1;
         """)
         with socket.socket() as sock:
             sock.bind(('127.0.0.1', 0))
