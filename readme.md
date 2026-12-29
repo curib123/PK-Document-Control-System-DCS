@@ -82,8 +82,9 @@ version even when the approved file is locked. Approval preserves the original f
 Direct replacement of a locked file remains disabled.
 
 To get an editable revision template, choose **Request Template for Revision** on an active softcopy.
-The Document Control Officer uploads a Word, Excel, or text file and sets its download expiry at approval.
-The requester can download it from **My Requests** through the end of that date in Philippine time.
+The Document Control Officer uploads a Word, Excel, or text file and sets a deadline within
+the next 24 hours. The requester can download it once from **My Requests** before the
+displayed deadline in Philippine time.
 
 Hardcopy registration and editing use direct actions. New hardcopy creation or
 update requests and new softcopy cancellation requests are unavailable. Eligible
