@@ -30,6 +30,9 @@ an editable PowerPoint copy.
 Use the local [dashboard](http://localhost/pk_document_tracking_system/dashboard)
 when the application is running; you will be asked to sign in if needed.
 
+On the sign-in page, your password is hidden by default. Select the eye icon
+inside the password field to show it, then select the crossed-out eye to hide it again.
+
 ## What you can do
 
 | Area | Main tasks |
