@@ -4,7 +4,8 @@
     <label class="form-label" for="<?= html_escape($subsidiary_field_id) ?>">Subsidiary <span class="optional-label">(optional)</span></label>
     <div class="searchable-select">
         <input class="form-control searchable-input" type="text" id="<?= html_escape($subsidiary_field_id) ?>"
-            name="subsidiary_name" maxlength="150" autocomplete="off" role="combobox" data-combobox="subsidiary"
+            name="<?= html_escape($subsidiary_field_name ?? 'subsidiary_name') ?>"
+            maxlength="<?= (int) ($subsidiary_max_length ?? 150) ?>" autocomplete="off" role="combobox" data-combobox="subsidiary"
             aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false"
             placeholder="Select or type a subsidiary">
     </div>

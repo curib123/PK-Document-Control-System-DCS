@@ -16,15 +16,12 @@
     <?php endforeach; ?>
   </datalist>
 </div>
-<div class="col-md-6">
-  <label class="form-label" for="borrowSubsidiary">Subsidiary <span class="optional-label">(optional)</span></label>
-  <select class="form-select" id="borrowSubsidiary" name="borrow_subsidiary" data-searchable autocomplete="off">
-    <option value="">No subsidiary selected</option>
-    <?php foreach ($borrow_subsidiary_options as $name): ?>
-      <option value="<?= html_escape($name) ?>"><?= html_escape($name) ?></option>
-    <?php endforeach; ?>
-  </select>
-</div>
+<?php $this->load->view('reusable_components/subsidiary_field', [
+  'subsidiary_field_id' => 'borrowSubsidiary',
+  'subsidiary_field_name' => 'borrow_subsidiary',
+  'subsidiary_max_length' => 190,
+  'subsidiary_options' => $borrow_subsidiary_options
+]); ?>
 <div class="col-md-6">
   <label class="form-label" for="borrowedOn">Borrow Date</label>
   <input class="form-control" type="date" id="borrowedOn" name="borrowed_on" required

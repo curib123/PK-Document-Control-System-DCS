@@ -264,8 +264,6 @@ class Request_service
                 throw new DomainException('Enter the external borrower name and select at least one hardcopy document.');
             if (mb_strlen($subsidiary) > 190)
                 throw new DomainException('The subsidiary name is too long.');
-            if ($subsidiary !== '' && !$this->ci->db->get_where('subsidiaries', ['name' => $subsidiary])->row_array())
-                throw new DomainException('Select a subsidiary recorded in External Documents.');
             if (!$validDate($borrowedOn))
                 throw new DomainException('Choose a valid borrow date.');
             if ($dueOn !== '' && (!$validDate($dueOn) || $dueOn < $borrowedOn))

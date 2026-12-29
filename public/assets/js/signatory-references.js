@@ -202,8 +202,9 @@
       event.preventDefault();
       if (list.hidden || current !== input) open(input);
       highlight(active + (event.key === "ArrowDown" ? 1 : -1));
-    } else if (event.key === "Enter" && !list.hidden && current === input) {
-      // Never submit the form from an open list; it either picks or just closes.
+    } else if (event.key === "Enter" && !event.isComposing && current === input &&
+        (!list.hidden || input.name === "borrow_subsidiary")) {
+      // Keep typed text without submitting, even when no subsidiaries are saved.
       event.preventDefault();
       if (active >= 0 && rowsShown[active]) rowsShown[active].click();
       else close();
