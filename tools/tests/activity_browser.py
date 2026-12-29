@@ -51,7 +51,8 @@ def exercise(page, base):
     page.get_by_role('link', name='Previous page').click()
     expect(rows).to_have_count(10)
     assert ids() == first_page
-    page.get_by_role('button', name='Refresh').click()
+    # Reopen the filter without the pagination cutoff to include new activity.
+    page.goto(url + f'?period=custom&from={day}&to={day}')
     expect(total).to_have_text('15')
     page.locator('.activity-sort').click()
     expect(rows.first).to_have_attribute('data-event-reference', 'ACT-20250318-0001')

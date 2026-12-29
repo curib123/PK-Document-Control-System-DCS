@@ -17,19 +17,11 @@ $url = static function (array $overrides = []) use ($base, $dt_filter_values) {
 $dt_link = static fn($page) => $url(['page'=>$page, 'until'=>$until]);
 $filtered = $table['period'] !== 'all' || $table['q'] !== '' || $table['status'] !== '' ||
     $table['type'] !== '' || $table['actor'] !== '' || $table['record'] !== '';
-$icons = [
-    'views'=>'fa-eye', 'auth'=>'fa-right-to-bracket', 'requests'=>'fa-clipboard-check',
-    'documents'=>'fa-file-lines', 'files'=>'fa-folder-open', 'places'=>'fa-location-dot',
-    'admin'=>'fa-gear', 'system'=>'fa-circle-info', 'other'=>'fa-clock-rotate-left'
-];
 $descending = $table['dir'] === 'DESC';
 ?>
-<section class="workspace-card activity-log" data-live-table aria-labelledby="activity-title">
-    <header class="activity-heading">
-      
-    </header>
-    <div class="activity-filters">
-        <form id="tableFilter" method="get" action="<?= $base ?>" autocomplete="off">
+<section class="workspace-card record-register activity-log" data-live-table aria-label="Activity Logs">
+    <div class="table-toolbar">
+        <form class="table-search" id="tableFilter" method="get" action="<?= $base ?>" autocomplete="off">
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
             <input class="form-control" type="search" name="q" maxlength="100" aria-label="Search activity"
                 placeholder="Search user, IP, record or value" value="<?= html_escape($table['q']) ?>">
@@ -38,12 +30,15 @@ $descending = $table['dir'] === 'DESC';
                 <input type="hidden" name="<?= $key ?>" value="<?= html_escape($dt_filter_values[$key]) ?>">
             <?php endforeach; ?>
         </form>
+    </div>
+    <div class="table-filters">
         <select class="form-select" form="tableFilter" aria-label="Activity type" name="type" data-auto-submit autocomplete="off">
             <?php foreach (Audit_describer::TYPES as $key=>$label): ?>
                 <option value="<?= $key ?>" <?= $key === $table['type'] ? 'selected' : '' ?>><?= html_escape($label) ?></option>
             <?php endforeach; ?>
         </select>
         <?php require APPPATH . 'view/reusable_components/table_dates.php'; ?>
+        <a class="btn btn-light" href="<?= $base ?>" data-table-clear <?= $filtered ? '' : 'hidden' ?>>Clear</a>
     </div>
     <div class="table-update-status" data-table-status role="status" aria-live="polite" hidden></div>
     <div data-table-results>
@@ -70,11 +65,6 @@ $descending = $table['dir'] === 'DESC';
                     </a>
                 <?php endforeach; ?>
             </nav>
-            <a class="activity-sort" href="<?= html_escape($url(['dir'=>$descending ? 'asc' : 'desc', 'until'=>$until])) ?>"
-                aria-label="Show <?= $descending ? 'oldest' : 'newest' ?> activity first">
-                <i class="fa-solid <?= $descending ? 'fa-arrow-down-wide-short' : 'fa-arrow-up-wide-short' ?>" aria-hidden="true"></i>
-                <span><?= $descending ? 'Newest first' : 'Oldest first' ?></span>
-            </a>
         </div>
         <?php if (!$rows): ?>
             <div class="empty-state" role="status">
@@ -83,13 +73,21 @@ $descending = $table['dir'] === 'DESC';
                 <?php if ($filtered): ?><a href="<?= $base ?>">Clear filters to see all activity</a><?php endif; ?>
             </div>
         <?php else: ?>
-        <table class="activity-table" aria-label="Activity Logs">
+        <div class="table-responsive" data-record-layout="table">
+        <table class="table table-hover align-middle activity-table" aria-label="Activity Logs">
             <thead><tr>
                 <th scope="col">Activity</th>
                 <th scope="col">User / IP address</th>
-                <th scope="col" aria-sort="<?= $descending ? 'descending' : 'ascending' ?>">Recorded (PHT)</th>
+                <th scope="col" aria-sort="<?= $descending ? 'descending' : 'ascending' ?>">
+                    <a class="table-sort is-sorted activity-sort"
+                        href="<?= html_escape($url(['dir'=>$descending ? 'asc' : 'desc', 'until'=>$until])) ?>"
+                        aria-label="Show <?= $descending ? 'oldest' : 'newest' ?> activity first">
+                        Recorded (PHT)
+                        <i class="fa-solid <?= $descending ? 'fa-sort-down' : 'fa-sort-up' ?>" aria-hidden="true"></i>
+                    </a>
+                </th>
                 <th scope="col">Result</th>
-                <th scope="col"><span class="visually-hidden">View</span></th>
+                <th scope="col" class="text-end table-actions-column">Actions</th>
             </tr></thead>
             <tbody>
             <?php foreach ($rows as $row):
@@ -124,44 +122,46 @@ $descending = $table['dir'] === 'DESC';
             ?>
                 <tr data-record-id="<?= (int) $row['id'] ?>" data-event-reference="<?= $row['reference'] ?>"
                     data-row-view="<?= html_escape(json_encode($display, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE)) ?>">
-                    <td class="table-cell-view activity-main">
-                        <div class="activity-description">
-                            <span class="activity-icon activity-<?= $row['type'] ?>">
-                                <i class="fa-solid <?= $icons[$row['type']] ?>" aria-hidden="true"></i>
-                            </span>
-                            <div>
-                                <button type="button" class="js-view" data-bs-toggle="modal" data-bs-target="#viewModal"
-                                    aria-label="View <?= html_escape($event['title']) ?> · <?= $row['reference'] ?>">
-                                    <?= html_escape($event['title']) ?>
-                                </button>
-                                <div class="activity-caption">
-                                    <span><?= html_escape($second) ?></span>
-                                    <?php if ($event['count']): ?>
-                                        <small><?= $event['count'] ?> <?= $event['count'] === 1 ? 'change' : 'changes' ?></small>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
+                    <td class="table-cell-view" data-column="title" data-label="Activity" tabindex="0" role="button"
+                        aria-label="View <?= html_escape($event['title']) ?> details">
+                        <?= html_escape($event['title']) ?>
+                        <div class="activity-caption">
+                            <span><?= html_escape($second) ?></span>
+                            <?php if ($event['count']): ?>
+                                <small><?= $event['count'] ?> <?= $event['count'] === 1 ? 'change' : 'changes' ?></small>
+                            <?php endif; ?>
                         </div>
                     </td>
-                    <td class="table-cell-view activity-user">
-                        <a href="<?= html_escape($url(['actor'=>(string) $row['actor_id']])) ?>" title="Filter by this user"><?= html_escape($row['actor_name']) ?></a>
-                        <span><?= html_escape($address) ?></span>
+                    <td class="table-cell-view activity-user" data-column="actor" data-label="User / IP address">
+                        <div>
+                            <a href="<?= html_escape($url(['actor'=>(string) $row['actor_id']])) ?>" title="Filter by this user"><?= html_escape($row['actor_name']) ?></a>
+                            <span><?= html_escape($address) ?></span>
+                        </div>
                     </td>
-                    <td class="table-cell-view activity-time">
+                    <td class="table-cell-view activity-time" data-column="recorded" data-label="Recorded (PHT)">
                         <time datetime="<?= html_escape($row['timestamp']) ?>"><?= $stamp->format('M j, Y') ?>
                             <span><?= $stamp->format('g:i:s A') ?></span>
                         </time>
                     </td>
-                    <td class="table-cell-view activity-outcome">
-                        <span class="activity-badge is-<?= $row['status'] ?>"><?= ucfirst($row['status']) ?></span>
+                    <td class="table-cell-view" data-column="status" data-label="Result">
+                        <span class="badge-status status-<?= $row['status'] ?>"><?= ucfirst($row['status']) ?></span>
                     </td>
-                    <td class="table-cell-view activity-open" title="View activity record">
-                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    <td class="table-actions-cell">
+                        <div class="table-actions">
+                            <div class="record-actions-horizontal">
+                                <button type="button" class="btn-icon record-action record-action-view js-view"
+                                    data-bs-toggle="modal" data-bs-target="#viewModal"
+                                    aria-label="View <?= html_escape($event['title']) ?> &middot; <?= $row['reference'] ?>">
+                                    <i class="fa-regular fa-eye" aria-hidden="true"></i><span>View</span>
+                                </button>
+                            </div>
+                        </div>
                     </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
+        </div>
         <?php endif; ?>
         <?php require APPPATH . 'view/reusable_components/table_footer.php'; ?>
     </div>
