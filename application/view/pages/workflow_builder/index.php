@@ -300,7 +300,6 @@ $dt_custom_layout = TRUE;
                 </div>
               <?php elseif ($canEdit && $draft): ?>
                 <div class="workflow-version-actions">
-                  <button class="btn btn-light" type="button" data-bs-dismiss="modal">Close</button>
                   <button type="button" class="btn btn-primary" data-open-draft="<?= (int) $draft['id'] ?>">
                     Return to Draft
                   </button>
@@ -308,22 +307,19 @@ $dt_custom_layout = TRUE;
               <?php endif; ?>
             </div>
           <?php endforeach; ?>
-        <?php if (!$draft || !$canEdit): ?>
+        <?php if (!$draft && $canEdit): ?>
           <div class="workflow-version-actions">
-            <button class="btn btn-light" type="button" data-bs-dismiss="modal">Close</button>
-            <?php if ($canEdit): ?>
-              <form method="post" action="<?= site_url('admin/workflows/clone') ?>"
-                data-confirm="<?= $versions ? 'Create an editable copy of the latest version (version ' . (int) $versions[0]['version_number'] . ')?' : 'Create the first draft for this workflow?' ?>" autocomplete="off">
-                <input type="hidden" name="id" value="<?= (int) $workflow['id'] ?>">
-                <input type="hidden" name="return_query">
-                <input type="hidden" name="workflow_id" value="<?= (int) $workflow['id'] ?>">
-                <input type="hidden" name="confirmed" value="no">
-                <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>"
-                  value="<?= $this->security->get_csrf_hash() ?>">
-                <button type="submit" class="btn btn-primary"><i
-                    class="fa-solid fa-code-branch" aria-hidden="true"></i><?= $versions ? 'Create Next Draft' : 'Start First Draft' ?></button>
-              </form>
-            <?php endif; ?>
+            <form method="post" action="<?= site_url('admin/workflows/clone') ?>"
+              data-confirm="<?= $versions ? 'Create an editable copy of the latest version (version ' . (int) $versions[0]['version_number'] . ')?' : 'Create the first draft for this workflow?' ?>" autocomplete="off">
+              <input type="hidden" name="id" value="<?= (int) $workflow['id'] ?>">
+              <input type="hidden" name="return_query">
+              <input type="hidden" name="workflow_id" value="<?= (int) $workflow['id'] ?>">
+              <input type="hidden" name="confirmed" value="no">
+              <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>"
+                value="<?= $this->security->get_csrf_hash() ?>">
+              <button type="submit" class="btn btn-primary"><i
+                  class="fa-solid fa-code-branch" aria-hidden="true"></i><?= $versions ? 'Create Next Draft' : 'Start First Draft' ?></button>
+            </form>
           </div>
         <?php endif; ?>
       </div>

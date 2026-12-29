@@ -307,6 +307,7 @@
   border-top: 1px solid var(--ui-line);
   background: var(--ui-surface-soft);
 }
+.workflow-version-actions > :only-child { margin-inline-start: auto; }
 .workflow-version-actions .btn { white-space: nowrap; min-height: 42px; font-size: var(--ui-label); }
 .workflow-steps-modal .btn-outline-primary {
   border-color: var(--ui-brand-200);
