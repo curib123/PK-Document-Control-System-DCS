@@ -54,7 +54,7 @@ def check_register(page, base, path):
         if path.startswith('documents/') or path == 'places/scanned-categories':
             check_toolbar_switch(page)
         overflow = page.evaluate("""() => {
-            const selectors = 'html, .record-register, .table-responsive, .table-toolbar, .table-filters, '
+            const selectors = 'html, .record-register, .table-responsive, .table-toolbar, .table-toolbar .btn, .table-filters, '
                 + '.record-register th, .record-register td, .record-actions-horizontal > :is(button, a), .table-footer';
             return Array.from(document.querySelectorAll(selectors))
                 .filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1)

@@ -78,7 +78,12 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL, $layoutOv
                 href="<?= html_escape(site_url($toolbarAction['url'])) ?>"
                 aria-label="<?= html_escape($toolbarAction['label']) ?>" title="<?= html_escape($toolbarAction['label']) ?>">
                 <i class="<?= html_escape($toolbarAction['icon'] ?? 'fa-solid fa-arrow-up-right-from-square') ?>" aria-hidden="true"></i>
-                <span><?= html_escape($toolbarAction['label']) ?></span>
+                <?php if (!empty($toolbarAction['short_label'])): ?>
+                    <span class="table-create-label"><?= html_escape($toolbarAction['label']) ?></span>
+                    <span class="table-create-short" aria-hidden="true"><?= html_escape($toolbarAction['short_label']) ?></span>
+                <?php else: ?>
+                    <span><?= html_escape($toolbarAction['label']) ?></span>
+                <?php endif; ?>
             </a>
         <?php endforeach; ?>
         <?php if (!empty($dt_folder_browser)): ?>

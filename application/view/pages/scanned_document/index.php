@@ -55,7 +55,8 @@ $dt_sortable = ['title', 'created_at', 'updated_at', 'retention_end_date']; $dt_
 $dt_toolbar_actions = [];
 if (isset($permissions['*']) || (!empty($permissions['requests']['add']) && ($can('request') || !empty($permissions['scanned_categories']['request'])))) {
     $dt_toolbar_actions[] = [
-        'label' => 'Upload Scanned Document', 'icon' => 'fa-solid fa-cloud-arrow-up', 'intent' => 'primary',
+        'label' => 'Upload Scanned Document', 'short_label' => 'Upload',
+        'icon' => 'fa-solid fa-cloud-arrow-up', 'intent' => 'primary',
         'url' => 'my-requests?request_category=scanned&action=scanned_create'
     ];
 }
