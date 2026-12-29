@@ -98,11 +98,15 @@ $renderDocument = function (array $dt_row) use ($dt_columns, $dt_folder_domain) 
     <li class="doc-tree-file" data-record-id="<?= (int) $dt_row['id'] ?>">
         <span class="doc-tree-file-icon" aria-hidden="true"><i class="fa-regular <?= html_escape($fileIcon) ?>"></i></span>
         <div class="doc-tree-file-content">
-            <button class="doc-tree-file-name js-view" type="button"
-                data-title="<?= ($dt_row['record_kind'] ?? '') === 'folder' ? 'View Folder Details' : 'View Document Details' ?>" data-display="<?= html_escape(json_encode(
-                    $dt_row['display'],
-                    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
-                )) ?>" aria-label="View <?= html_escape($title) ?> details"><?= html_escape($displayName) ?></button>
+            <?php if (!empty($dt_row['display'])): ?>
+                <button class="doc-tree-file-name js-view" type="button"
+                    data-title="<?= ($dt_row['record_kind'] ?? '') === 'folder' ? 'View Folder Details' : 'View Document Details' ?>" data-display="<?= html_escape(json_encode(
+                        $dt_row['display'],
+                        JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+                    )) ?>" aria-label="View <?= html_escape($title) ?> details"><?= html_escape($displayName) ?></button>
+            <?php else: ?>
+                <span class="doc-tree-file-name"><?= html_escape($displayName) ?></span>
+            <?php endif; ?>
             <?php if ($fileName !== '' && $fileName !== $title): ?>
                 <span class="doc-tree-document-title"><?= html_escape($title) ?></span>
             <?php endif; ?>
