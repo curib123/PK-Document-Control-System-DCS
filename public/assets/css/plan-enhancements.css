@@ -6,13 +6,6 @@
   gap: 8px;
   white-space: nowrap;
 }
-@container register (min-width: 820px) {
-  .assignment-actions {
-    grid-area: 1 / 3;
-    align-self: center;
-    margin-right: 14px;
-  }
-}
 @container register (max-width: 560px) {
   .assignment-actions { display: grid; grid-template-columns: auto 1fr; }
   .assignment-actions .btn { padding-inline: 8px; }

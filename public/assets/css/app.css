@@ -788,6 +788,8 @@ a {
 
 .status-approved,
 .status-active,
+.status-published,
+.status-success,
 .status-completed,
 .status-1 {
   color: var(--ui-green-700);
@@ -795,6 +797,7 @@ a {
 }
 
 .status-pending,
+.status-draft-in-progress,
 .status-submitted,
 .status-for-transfer,
 .status-in-transit,
@@ -809,6 +812,7 @@ a {
 }
 
 .status-rejected,
+.status-failed,
 .status-cancelled,
 .status-disposed,
 .status-0 {

@@ -40,9 +40,17 @@ def check_toolbar_switch(page):
 
 def check_register(page, base, path):
     open_page(page, base, path)
+    register = page.locator('.workspace-card.record-register[data-live-table]')
+    expect(register).to_have_count(1)
     expect(page.locator('[data-table-clear]')).to_be_hidden()
     for width in (320, 390, 600, 768, 1024, 1248, 1366):
         page.set_viewport_size(dict(width=width, height=760))
+        assert register.evaluate("""card => {
+            const toolbar = card.querySelector('.table-toolbar').getBoundingClientRect();
+            const filters = card.querySelector('.table-filters').getBoundingClientRect();
+            return !filters.height || (filters.top >= toolbar.bottom - 1 &&
+                Math.abs(filters.width - toolbar.width) < 1);
+        }"""), (path, width, 'filters must be below the search toolbar')
         if path.startswith('documents/') or path == 'places/scanned-categories':
             check_toolbar_switch(page)
         overflow = page.evaluate("""() => {
@@ -440,7 +448,8 @@ def main():
         registers = [
             'my-requests', 'admin/users', 'admin/roles', 'documents/hardcopy', 'documents/softcopy',
             'documents/external', 'documents/scanned', 'admin/document-assignments', 'places/area',
-            'places/location', 'places/softcopy-categories', 'places/scanned-categories', 'admin/backups',
+            'places/specific', 'places/asset', 'places/location', 'places/softcopy-categories',
+            'places/external-categories', 'places/scanned-categories', 'admin/backups', 'admin/workflows',
         ]
         for path in registers:
             check_register(page, base, path)

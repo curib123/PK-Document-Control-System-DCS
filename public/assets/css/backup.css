@@ -88,9 +88,6 @@
 .backup-workspace td:first-child {
   overflow-wrap: anywhere;
 }
-.backup-workspace .table {
-  min-width: 740px;
-}
 @media (max-width: 575.98px) {
   .backup-restore-fields {
     grid-template-columns: minmax(0, 1fr);

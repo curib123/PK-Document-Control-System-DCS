@@ -51,31 +51,6 @@
 .record-register .table-search input::placeholder { color: var(--ui-ink-600); }
 .record-register .table-toolbar > .btn { max-width: 100%; }
 
-/* A short filter list fits next to the search box and the create action. */
-.inline-filters {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-}
-.inline-filters > * { grid-column: 1 / -1; min-width: 0; }
-@container register (min-width: 820px) {
-  .inline-filters .table-toolbar { display: contents; }
-  .inline-filters .table-search {
-    grid-area: 1 / 1;
-    width: auto;
-    margin: 12px 8px 12px 14px;
-  }
-  .inline-filters .table-filters {
-    grid-area: 1 / 2;
-    padding: 12px 14px 12px 0;
-    flex-wrap: nowrap;
-  }
-  .inline-filters .table-filters select { width: 176px; }
-  .inline-filters .table-toolbar > .btn {
-    grid-area: 1 / 3;
-    align-self: center;
-    margin-right: 14px;
-  }
-}
 .record-register .table-responsive .table {
   table-layout: fixed;
   min-width: 0;
@@ -83,7 +58,7 @@
 .record-register .table tr > :is(th, td) {
   min-width: 0;
   max-width: none;
-  padding: 8px 9px;
+  padding: 7px 8px;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -223,46 +198,50 @@
   .scan-tools .btn i { display: none; }
 }
 
-/* Keep the layout switch at the end of the register toolbar. */
-.page-content:has(> .document-register-listing) {
+/* All registers place search and actions above the filters. */
+.page-content:has(.record-register) {
   max-width: none;
   padding: clamp(8px, 1.25vw, 15px);
 }
-.record-register .table-toolbar.document-tools {
+.record-register .table-toolbar {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-auto-flow: column;
 }
-.record-register:not(.inline-filters) .table-filters {
+.record-register .table-filters {
   display: grid;
   grid-template-columns: 1fr 1.25fr 1.25fr 1fr;
   align-items: end;
   gap: 8px;
   padding: 0 14px 12px;
 }
-.record-register:not(.inline-filters) .table-filters :is(select, label, input) {
+.record-register .table-filters :is(select, label, input) {
   min-width: 0;
   max-width: none;
   width: 100%;
 }
-.record-register:not(.inline-filters) .table-filters .form-select { padding-right: 30px; }
+.record-register .table-filters .form-select { padding-right: 30px; }
+.record-register .table-filters:has(> [data-table-clear]:only-child[hidden]) { display: none; }
+.record-register .table-filters:has(> select:only-of-type):not(:has(.table-date-filter)) {
+  grid-template-columns: minmax(0, 1fr);
+}
 .record-register .table-date-filter > :is(select, input) { flex: 1 1 100%; }
-.record-register:not(.inline-filters) .table-filters [data-table-clear] {
+.record-register .table-filters [data-table-clear] {
   grid-column: -1;
   grid-row: 1;
 }
 @container register (min-width: 660px) {
-  .record-register:not(.inline-filters) .table-filters:not(:has(.table-date-filter, > select:nth-of-type(3))) {
-    grid-template-columns: 1fr 1fr;
+  .record-register .table-filters:not(:has(> :nth-child(3):is(select, .table-date-filter))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .record-register:not(.inline-filters) .table-filters:has(.table-date-filter):not(:has(> select:nth-of-type(3))) {
+  .record-register .table-filters:has(> .table-date-filter:nth-child(3)) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @container register (660px <= width < 800px) {
-  .record-register:not(.inline-filters) .table-filters { grid-template-columns: 1fr 1.2fr 1.2fr 1.2fr; }
-  .record-register:not(.inline-filters) .table-filters .form-select { padding-inline: 8px 26px; font-size: 12px; }
-  .record-register:not(.inline-filters) .table-filters [data-date-custom] { grid-column: span 2; }
+  .record-register .table-filters { grid-template-columns: 1fr 1.2fr 1.2fr 1.2fr; }
+  .record-register .table-filters .form-select { padding-inline: 8px 26px; font-size: 12px; }
+  .record-register .table-filters [data-date-custom] { grid-column: span 2; }
 }
 .table-create-short { display: none; }
 @container register (width < 720px) {
@@ -279,18 +258,18 @@
   .record-register .document-tools .document-layout-choice { min-height: 34px; padding-inline: 10px; }
 }
 @container register (width < 660px) {
-  .record-register:not(.inline-filters) .table-filters {
+  .record-register .table-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 0 10px 10px;
   }
-  .record-register:not(.inline-filters) .table-filters [data-table-clear] {
+  .record-register .table-filters [data-table-clear] {
     grid-column: 1 / -1;
     grid-row: auto;
   }
 }
 @container register (width < 340px) {
-  .record-register:not(.inline-filters) .table-filters [type="date"] { padding-inline: 5px; }
-  .document-register-listing .record-register .table thead tr { column-gap: 8px; padding-inline: 10px; }
+  .record-register .table-filters [type="date"] { padding-inline: 5px; }
+  .record-register .table thead tr { column-gap: 8px; padding-inline: 10px; }
 }
 
 /* The six compact hardcopy columns fit down to 660px. Keep the shared
@@ -300,13 +279,6 @@
   .hardcopy-table [data-table-results] { container: stackable / inline-size; }
 }
 @container register (min-width: 660px) {
-  .hardcopy-table .table tr > :is(th, td) {
-    min-width: 0;
-    padding: 7px 8px;
-  }
-  .hardcopy-table .table tr > :first-child { padding-left: 14px; }
-  .hardcopy-table .table tr > :last-child { padding-right: 14px; }
-  .hardcopy-table .table thead th { padding-block: 10px; }
   /* Leave all remaining space to Document Title. */
   .hardcopy-table .table th[data-column="sequence_number"] { width: 104px; }
   .hardcopy-table .table th:is([data-column="location_name"], [data-column="holder_name"]) { width: 16%; }
@@ -401,8 +373,8 @@
     margin-left: 0;
     padding-left: 0;
   }
+  .record-register .table-toolbar:not(.document-tools) { grid-auto-flow: row; }
   .record-register .table-toolbar {
-    flex-direction: column;
     align-items: stretch;
     padding: 10px 10px 8px;
     gap: 8px;

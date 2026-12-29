@@ -42,10 +42,8 @@ $dt_link = function ($page, $sortOverride = NULL, $dirOverride = NULL, $layoutOv
     if ($layoutOverride !== NULL) $params['layout'] = $layoutOverride;
     return site_url($dt_path) . '?' . http_build_query($params);
 };
-$dt_inline_filters = empty($dt_date_filters) && empty($dt_folder_browser) && count($dt_filters) <= 2;
-$dt_register_class = !empty($dt_custom_layout) ? '' : ' record-register' . ($dt_inline_filters ? ' inline-filters' : '');
 ?>
-<div class="workspace-card<?= $dt_register_class ?>" data-live-table>
+<div class="workspace-card record-register" data-live-table>
     <div class="table-toolbar<?= empty($dt_folder_browser) ? '' : ' document-tools' ?>">
         <form id="tableFilter" class="table-search" method="get" action="<?= site_url($dt_path) ?>" autocomplete="off">
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
