@@ -2,10 +2,7 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 // Database-backed Location Upsert: no hardcoded area/specific/asset records.
 ?>
-<div class="col-12">
-    <h3 class="fs-6 fw-bold mb-1">Location details</h3>
-    <p class="text-secondary small mb-0">Name the Location and set its order within the selected Specific.</p>
-</div>
+
 <div class="col-12">
     <label class="form-label" for="location-name">Location Name</label>
     <input class="form-control" id="location-name" name="name" type="text" maxlength="150"
