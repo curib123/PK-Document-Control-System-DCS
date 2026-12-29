@@ -16,7 +16,7 @@ $ownerQuery = $owner ? '&owner=' . (int) $owner : '';
   </button>
 </div>
 <nav class="document-layout-switch assignments-tabs" aria-label="Assignment document type">
-  <?php foreach (['hardcopy' => ['Hardcopy / Places', 'fa-folder'], 'softcopy' => ['Softcopy / Categories', 'fa-file-lines']] as $key => [$label, $icon]): ?>
+  <?php foreach (['hardcopy' => ['Hardcopy', 'fa-folder'], 'softcopy' => ['Softcopy', 'fa-file-lines']] as $key => [$label, $icon]): ?>
     <a class="document-layout-choice <?= $domain === $key ? 'is-active' : '' ?>"
       href="<?= html_escape(site_url('admin/document-assignments') . '?domain=' . $key . $ownerQuery) ?>"
       <?= $domain === $key ? 'aria-current="page"' : '' ?>>
