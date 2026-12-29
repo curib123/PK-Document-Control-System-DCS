@@ -50,7 +50,7 @@ the same button opens the navigation drawer.
 | **Backup External Documents** | Manage documents received from outside the organization, using separate categories, revisions and downloads. |
 | **My Requests** | Submit and track document requests, including requests for editable Softcopy revision templates. |
 | **My Tasks** | Review assigned requests and complete transfer dispatch or receipt. |
-| **Document Assignments** | Assign individual documents, hardcopies at a Location, or softcopies in a category and its subcategories. |
+| **Document Assignments** | Choose **Assign Document** for one record or **Assign All** for a location or category. The bulk action includes all active documents in that location or category branch, even those outside the current search. |
 | **Activity Logs** | Search by user, IP address, action, activity ID, record or changed value. Filter by date, type or result. Open an activity to compare values and follow **User activity** or **Record history**. |
 | **System Administration** | Manage accounts, permissions, approval routes, backups and recovery. |
 

@@ -796,7 +796,7 @@ SECTIONS = [
                  dict(title='Choose what to assign', shot='assign-page', marks=['tabs', 'single', 'all'],
                       do=['Open **Hardcopy / Places** or **Softcopy / Categories**.',
                           'Select **Assign Document** to assign one document.',
-                          'Or choose a place or category and a user, then **Assign All**.']),
+                          'For a group, select **Assign All**, choose a location or category and a user, then confirm.']),
                  dict(title='Assign one document', shot='assign-modal', marks=['document', 'user', 'save'],
                       do=['Choose the document.', 'Choose the **Assigned User**.', 'Select **Save Assignment**.']),
              ]),
