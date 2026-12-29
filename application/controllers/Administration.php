@@ -130,7 +130,7 @@ class Administration extends MY_Controller
             if ($owner)
                 $owners[$table['owner']] = trim($owner['first_name'] . ' ' . $owner['last_name']) . ' (Inactive)';
         }
-        $this->render('Assign Documents', 'pages/administration/document_assignments', [
+        $this->render('Document Assignments', 'pages/administration/document_assignments', [
             'selected_domain' => $domain,
             'folder_value' => $browser['folder'],
             'folder_browser' => $browser,

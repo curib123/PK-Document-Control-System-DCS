@@ -31,6 +31,7 @@ foreach ([
     'places'       => 'Master Data',
     'my-requests' => 'Requests & Workflow',
     'my-tasks'    => 'Requests & Workflow',
+    'admin/document-assignments' => 'Document Control',
     'admin/'       => 'System Administration',
 ] as $prefix => $label) {
     if (strpos($path, $prefix) === 0) {
