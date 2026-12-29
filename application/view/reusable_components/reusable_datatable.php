@@ -59,6 +59,9 @@ $dt_register_class = !empty($dt_custom_layout) ? '' : ' record-register' . ($dt_
                 <input type="hidden" name="<?= html_escape($key) ?>" value="<?= html_escape($value) ?>">
             <?php endforeach; ?>
         </form>
+        <?php if (!empty($dt_toolbar_view)): ?>
+            <?php $this->load->view($dt_toolbar_view, $dt_toolbar_data ?? []); ?>
+        <?php endif; ?>
         <?php if (!empty($dt_create)): ?>
             <button type="button" class="btn btn-primary text-nowrap<?= $dt_create_form === '' ? '' : ' js-edit' ?>" data-bs-toggle="modal"
                 data-bs-target="#editModal" <?= $dt_create_form === '' ? 'data-new-request' : 'data-target="' . html_escape($dt_create_form) . '" data-record="{}"' ?>

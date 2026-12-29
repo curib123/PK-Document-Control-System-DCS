@@ -1716,29 +1716,29 @@ a {
   min-height: 0;
 }
 
-:is(#editModal, #passwordModal, #signatoryModal, #assignmentModal, .backup-modal) .modal-dialog {
+:is(#editModal, #passwordModal, #signatoryModal, #assignmentModal, #bulkAssignmentModal, .backup-modal) .modal-dialog {
   --form-gap: clamp(8px, 2dvh, 24px);
   margin-block: var(--form-gap);
   min-height: calc(100dvh - 2 * var(--form-gap));
   max-height: calc(100dvh - 2 * var(--form-gap));
 }
 
-:is(#editModal, #passwordModal, #signatoryModal, #assignmentModal, .backup-modal) .modal-content {
+:is(#editModal, #passwordModal, #signatoryModal, #assignmentModal, #bulkAssignmentModal, .backup-modal) .modal-content {
   max-height: inherit;
 }
 
-:is(#editModal, #passwordModal, #signatoryModal, #assignmentModal, .backup-modal) .modal-content .modal-body {
+:is(#editModal, #passwordModal, #signatoryModal, #assignmentModal, #bulkAssignmentModal, .backup-modal) .modal-content .modal-body {
   max-height: none;
   overscroll-behavior: contain;
   scroll-padding-block: 16px;
 }
 
-:is(#editModal, #passwordModal, #signatoryModal, #assignmentModal, .backup-modal) .modal-footer > .btn {
+:is(#editModal, #passwordModal, #signatoryModal, #assignmentModal, #bulkAssignmentModal, .backup-modal) .modal-footer > .btn {
   margin: 0;
 }
 
 @media (max-height: 520px) {
-  :is(#editModal, #passwordModal, #signatoryModal, #assignmentModal, .backup-modal) .modal-content :is(.modal-header, .modal-footer) {
+  :is(#editModal, #passwordModal, #signatoryModal, #assignmentModal, #bulkAssignmentModal, .backup-modal) .modal-content :is(.modal-header, .modal-footer) {
     padding-block: 8px;
   }
 }

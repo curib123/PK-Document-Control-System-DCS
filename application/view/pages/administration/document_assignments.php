@@ -2,6 +2,8 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 $domain = $selected_domain;
 $ownerQuery = $table['owner'] ? '&owner=' . (int) $table['owner'] : '';
+$isHardcopy = $domain === 'hardcopy';
+$bulkTitle = $isHardcopy ? 'Assign by Location' : 'Assign by Category';
 ?>
 
 <section class="document-assignments-page" aria-label="Document assignments">
@@ -15,91 +17,8 @@ $ownerQuery = $table['owner'] ? '&owner=' . (int) $table['owner'] : '';
         </a>
       <?php endforeach; ?>
     </nav>
-    <button type="button" class="btn btn-primary js-edit" data-bs-toggle="modal" data-bs-target="#assignmentModal" id="newAssignment"
-      data-target="#assignmentForm" data-title="Assign Document"
-      data-record="<?= html_escape(json_encode(['recipient_id' => (int) $table['owner']])) ?>">Assign Document</button>
   </div>
 
-  <?php if ($domain === 'hardcopy'): ?>
-    <section class="workspace-card assignments-location-card">
-      <form class="assignments-location-form" method="post"
-        action="<?= site_url('admin/document-assignments/location') ?>"
-        data-confirm="Assign all active Hardcopy documents in this Location to the selected user?" autocomplete="off">
-        <div class="assignments-location-fields row g-3 align-items-end">
-          <div class="col-lg-5">
-            <label class="form-label" for="locationAssignmentPlace">Location</label>
-            <select class="form-select" id="locationAssignmentPlace" name="location_id" data-searchable required
-              autocomplete="off">
-              <option value="">Choose Location</option>
-              <?php foreach ($location_options as $place): ?>
-                <option value="<?= (int) $place['id'] ?>"><?= html_escape($place['name']) ?>
-                </option>
-              <?php endforeach; ?>
-            </select>
-          </div>
-          <div class="col-lg-5">
-            <label class="form-label" for="locationAssignmentUser">Assigned User</label>
-            <select class="form-select" id="locationAssignmentUser" name="recipient_id" data-searchable required
-              autocomplete="off">
-              <option value="">Choose active user</option>
-              <?php foreach ($users_list as $person): ?>
-                <option value="<?= (int) $person['id'] ?>" <?= (int) $table['owner'] === (int) $person['id'] ? 'selected' : '' ?>><?= html_escape($person['name']) ?></option>
-              <?php endforeach; ?>
-            </select>
-          </div>
-          <div class="col-lg-2">
-            <button class="btn btn-primary w-100" type="submit">
-              <i class="fa-solid fa-user-check me-1" aria-hidden="true"></i> Assign All
-            </button>
-          </div>
-        </div>
-        <input type="hidden" name="confirmed" value="no">
-        <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>"
-          value="<?= $this->security->get_csrf_hash() ?>">
-      </form>
-    </section>
-  <?php else: ?>
-    <section class="workspace-card assignments-location-card">
-      <form class="assignments-location-form" method="post" id="categoryAssignmentForm"
-        action="<?= site_url('admin/document-assignments/category') ?>"
-        data-confirm="Assign all active Softcopy documents in this category and all its subcategories to this user?" autocomplete="off">
-        <div class="assignments-location-fields row g-3 align-items-end">
-          <div class="col-lg-5">
-            <label class="form-label" for="categoryAssignmentCategory">Category / Subcategory</label>
-            <select class="form-select" id="categoryAssignmentCategory" name="category_id" data-searchable required>
-              <option value="">Choose a parent category or subcategory</option>
-              <?php foreach ($category_options['nodes'] as $key => $category):
-                $chain = [$category['name']];
-                $parent = $category['parent'];
-                while ($parent !== '' && isset($category_options['nodes'][$parent])) {
-                  array_unshift($chain, $category_options['nodes'][$parent]['name']);
-                  $parent = $category_options['nodes'][$parent]['parent'];
-                }
-                $categoryId = (int) substr($key, 9); ?>
-                <option value="<?= $categoryId ?>" <?= $folder_value === $key ? 'selected' : '' ?>><?= html_escape(implode(' / ', $chain)) ?></option>
-              <?php endforeach; ?>
-            </select>
-          </div>
-          <div class="col-lg-5">
-            <label class="form-label" for="categoryAssignmentUser">Assigned User</label>
-            <select class="form-select" id="categoryAssignmentUser" name="recipient_id" data-searchable required>
-              <option value="">Choose an active user</option>
-              <?php foreach ($users_list as $person): ?>
-                <option value="<?= (int) $person['id'] ?>" <?= (int) $table['owner'] === (int) $person['id'] ? 'selected' : '' ?>><?= html_escape($person['name']) ?></option>
-              <?php endforeach; ?>
-            </select>
-          </div>
-          <div class="col-lg-2">
-            <button class="btn btn-primary w-100" type="submit">
-              <i class="fa-solid fa-user-check me-1" aria-hidden="true"></i> Assign All
-            </button>
-          </div>
-        </div>
-        <input type="hidden" name="confirmed" value="no">
-        <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>" value="<?= $this->security->get_csrf_hash() ?>">
-      </form>
-    </section>
-  <?php endif; ?>
   <div class="assignments-register">
     <?php
     $dt_path = 'admin/document-assignments';
@@ -124,7 +43,8 @@ $ownerQuery = $table['owner'] ? '&owner=' . (int) $table['owner'] : '';
     $dt_filters = ['owner' => ['' => 'All Assigned Users'] + $assignment_owners];
     $dt_filter_values = ['owner' => $table['owner']];
     $dt_badges = [];
-    $dt_create = '';
+    $dt_toolbar_view = 'pages/administration/assignment_actions';
+    $dt_toolbar_data = ['owner' => $table['owner'], 'bulkTitle' => $bulkTitle];
     $this->load->view('reusable_components/reusable_datatable', compact(
       'dt_path',
       'dt_extra_params',
@@ -142,7 +62,8 @@ $ownerQuery = $table['owner'] ? '&owner=' . (int) $table['owner'] : '';
       'dt_filters',
       'dt_filter_values',
       'dt_badges',
-      'dt_create'
+      'dt_toolbar_view',
+      'dt_toolbar_data'
     ));
     ?>
   </div>
@@ -159,7 +80,7 @@ $ownerQuery = $table['owner'] ? '&owner=' . (int) $table['owner'] : '';
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <div class="assignments-modal-grid row g-3">
+          <div class="row g-3">
             <input type="hidden" name="document_domain" value="<?= html_escape($domain) ?>">
             <input type="hidden" name="folder" value="<?= html_escape($folder_value) ?>">
             <div class="col-md-6" data-document-domain="<?= html_escape($domain) ?>">
@@ -181,8 +102,8 @@ $ownerQuery = $table['owner'] ? '&owner=' . (int) $table['owner'] : '';
                 <?php endforeach; ?>
               </select>
             </div>
-            <div class="assignments-help col-12">
-              <p class="form-text mb-0">Use the page search or a specific folder to narrow the document choices.</p>
+            <div class="col-12">
+              <p class="form-text mb-0">Use the register search to narrow the list of documents.</p>
             </div>
           </div>
         </div>
@@ -192,6 +113,77 @@ $ownerQuery = $table['owner'] ? '&owner=' . (int) $table['owner'] : '';
         <div class="modal-footer">
           <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
           <button class="btn btn-primary" type="submit">Save Assignment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<?php
+$scope = $isHardcopy ? 'location' : 'category';
+?>
+<div class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" id="bulkAssignmentModal"
+  tabindex="-1" aria-labelledby="bulkAssignmentTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <form id="bulkAssignmentForm" method="post" action="<?= site_url('admin/document-assignments/' . $scope) ?>"
+        data-confirm="<?= $isHardcopy
+          ? 'Assign all active hardcopies at this location to the selected user?'
+          : 'Assign all active softcopies in this category and its subcategories to the selected user?' ?>"
+        autocomplete="off">
+        <div class="modal-header">
+          <h2 class="modal-title fs-6" id="bulkAssignmentTitle"><?= $bulkTitle ?></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <?php if ($isHardcopy): ?>
+                <label class="form-label" for="locationAssignmentPlace">Location</label>
+                <select class="form-select" id="locationAssignmentPlace" name="location_id" data-searchable required>
+                  <option value="">Choose a location</option>
+                  <?php foreach ($location_options as $place): ?>
+                    <option value="<?= (int) $place['id'] ?>"><?= html_escape($place['name']) ?></option>
+                  <?php endforeach; ?>
+                </select>
+              <?php else: ?>
+                <label class="form-label" for="categoryAssignmentCategory">Category / Subcategory</label>
+                <select class="form-select" id="categoryAssignmentCategory" name="category_id" data-searchable required>
+                  <option value="">Choose a category or subcategory</option>
+                  <?php foreach ($category_options['nodes'] as $key => $category):
+                    $chain = [$category['name']];
+                    $parent = $category['parent'];
+                    while ($parent !== '' && isset($category_options['nodes'][$parent])) {
+                      array_unshift($chain, $category_options['nodes'][$parent]['name']);
+                      $parent = $category_options['nodes'][$parent]['parent'];
+                    }
+                    $categoryId = (int) substr($key, 9); ?>
+                    <option value="<?= $categoryId ?>" <?= $folder_value === $key ? 'selected' : '' ?>><?= html_escape(implode(' / ', $chain)) ?></option>
+                  <?php endforeach; ?>
+                </select>
+              <?php endif; ?>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="bulkAssignmentUser">Assigned User</label>
+              <select class="form-select" id="bulkAssignmentUser" name="recipient_id" data-searchable required>
+                <option value="">Choose an active user</option>
+                <?php foreach ($users_list as $person): ?>
+                  <option value="<?= (int) $person['id'] ?>"><?= html_escape($person['name']) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+            <div class="col-12">
+              <p class="form-text mb-0"><?= $isHardcopy
+                ? 'This assigns every active hardcopy at the selected location, including documents outside the current search.'
+                : 'This assigns every active softcopy in the selected category and its subcategories, including documents outside the current search.' ?></p>
+            </div>
+          </div>
+        </div>
+        <input type="hidden" name="confirmed" value="no">
+        <input type="hidden" name="<?= $this->security->get_csrf_token_name() ?>" value="<?= $this->security->get_csrf_hash() ?>">
+        <div class="modal-footer">
+          <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" type="submit">Assign All</button>
         </div>
       </form>
     </div>
