@@ -66,7 +66,8 @@ Open **My Requests** or **My Tasks** in the sidebar to see all your records in o
 Use the category, action, status, or date filters to narrow the results. Select **New Request**
 and choose an action. **Save Draft** keeps the request in My Requests for later editing.
 If you have submission permission, **Submit Request** sends it directly to the approval workflow.
-Count badges appear only when there is at least one draft, returned request, or pending task.
+The **My Requests** badge counts requests needing attention or with unread updates.
+The **My Tasks** badge counts pending tasks.
 
 To get an editable revision template, choose **Request Template for Revision** on an active softcopy.
 The Document Control Officer uploads a Word, Excel, or text file and sets its download expiry at approval.
@@ -75,6 +76,19 @@ The requester can download it from **My Requests** through the end of that date 
 Hardcopy registration and editing use direct actions. New hardcopy creation or
 update requests and new softcopy cancellation requests are unavailable. Eligible
 unsubmitted drafts can be cancelled; older request histories remain readable.
+
+### Borrow and return hardcopies
+
+1. In **My Requests**, select **New Request** and choose **Borrow Hardcopy Documents**.
+   Select one or more records and enter the borrower and borrow date.
+2. Under **Return Schedule**, leave the date open, set an expected return date,
+   or enter a duration in days. If a due date is set, the requester and Document
+   Control Officer receive reminders on that date and daily until return is confirmed.
+3. To record a full or partial return, choose **Return Borrowed Hardcopy Documents**
+   in a new request. Select only the items being returned and enter who returned them.
+4. The first approver checks that each selected item is back at its recorded
+   location and selects **Confirm Return** in **My Tasks**. Any items left out
+   of the request remain on loan.
 
 ## Set up a local copy
 
@@ -193,6 +207,19 @@ after the System Information settings. It adds an empty `organization_members`
 table. The database backup includes members, reporting order and profile
 thumbnails. Existing About Us structure text remains available as optional
 notes. Chart membership is independent of accounts and approval assignments.
+
+For existing installations missing hardcopy borrowing or returns, apply only
+the missing scripts in this order. The partial return script depends on the
+return location fields added by the workflow script.
+
+1. [Create the borrowing tables](database/migrations/20261221_hardcopy_borrow_requests.sql)
+2. [Add return locations and the confirmation workflow](database/migrations/20261221_hardcopy_return_workflow.sql)
+3. [Track return confirmations per document](database/migrations/20261221_hardcopy_partial_return.sql)
+
+Two independent scripts add [sign-in customization defaults](database/migrations/20261221_login_branding.sql)
+and [request notification receipts](database/migrations/20261221_request_notification_receipts.sql).
+The receipts script marks existing submitted, approved, rejected and completed
+requests as seen so the badge reflects subsequent updates.
 
 Publish the guide and DFD in **System Administration → System Settings**.
 Only accounts with an active **Administrator** role can publish. The guide and
