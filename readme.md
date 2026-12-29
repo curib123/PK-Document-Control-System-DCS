@@ -76,6 +76,11 @@ If a form is in use, the alert waits. When several updates arrive for the same r
 before the alert appears, only the latest is shown. Select an update to find the record
 in **My Requests**. Closing the alert leaves the sidebar badge unchanged.
 
+To revise an active softcopy, open **My Requests → New Request → Revise Softcopy Document**.
+Search **Existing Softcopy Document** by title or document number. You can submit a new
+version even when the approved file is locked. Approval preserves the original file lock.
+Direct replacement of a locked file remains disabled.
+
 To get an editable revision template, choose **Request Template for Revision** on an active softcopy.
 The Document Control Officer uploads a Word, Excel, or text file and sets its download expiry at approval.
 The requester can download it from **My Requests** through the end of that date in Philippine time.
@@ -291,6 +296,7 @@ python tools/tests/dashboard_scope_browser.py
 python tools/tests/system_information_browser.py
 python tools/tests/organization_browser.py
 python tools/tests/revision_template_browser.py
+python tools/tests/locked_softcopy_revision_browser.py
 python tools/tests/scanned_browser.py
 python tools/tests/softcopy_manual_number_browser.py
 ```
