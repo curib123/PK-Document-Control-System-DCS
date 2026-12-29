@@ -116,6 +116,8 @@ def check_review(page, base):
     expect(decisions).to_have_text(['Reject', 'Return', 'Approve'])
     for width in (1366, 600, 390, 320):
         page.set_viewport_size(dict(width=width, height=565))
+        expect(review.locator('.modal-footer [data-bs-dismiss]')).to_be_hidden()
+        expect(review.locator('.modal-header .btn-close')).to_be_visible()
         boxes = [button.bounding_box() for button in decisions.all()]
         assert all(a['y'] == b['y'] and a['x'] + a['width'] < b['x']
                    for a, b in zip(boxes, boxes[1:])), (width, boxes)
