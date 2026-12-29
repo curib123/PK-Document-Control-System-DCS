@@ -94,6 +94,9 @@ unsubmitted drafts can be cancelled; older request histories remain readable.
 
 1. In **My Requests**, select **New Request** and choose **Borrow Hardcopy Documents**.
    Select one or more records and enter the borrower and borrow date.
+   You can leave **Subsidiary** blank, choose a suggestion, or type a name and press
+   **Enter**. A typed name stays with the borrow request and does not change the
+   subsidiary list in External Documents.
 2. Under **Return Schedule**, leave the date open, set an expected return date,
    or enter a duration in days. If a due date is set, the requester and Document
    Control Officer receive reminders on that date and daily until return is confirmed.
@@ -298,6 +301,7 @@ python tools/tests/system_information_browser.py
 python tools/tests/organization_browser.py
 python tools/tests/revision_template_browser.py
 python tools/tests/locked_softcopy_revision_browser.py
+python tools/tests/borrow_subsidiary_browser.py
 python tools/tests/scanned_browser.py
 python tools/tests/softcopy_manual_number_browser.py
 ```
