@@ -35,19 +35,28 @@ inside the password field to show it, then select the crossed-out eye to hide it
 
 ## What you can do
 
+On desktop, use the menu button to collapse the sidebar to icons or expand it
+again. Hover over an icon to see its label. The browser remembers your choice
+and keeps the sidebar scroll position as you navigate within a tab. On mobile,
+the same button opens the navigation drawer.
+
 | Area | Main tasks |
 | --- | --- |
 | **System Information** | Expand the sidebar menu and open **Contact Us**, **About Us**, **User Guide** or **DFD (Data Flow Diagram)**. Each page is read-only for all signed-in users. Anyone can browse the published contacts below **Sign In** using the arrows. |
-| **Manage System Information** | Administrators can publish text and PDFs under **System Administration**. Choose **Add contact** for each person or office, or **Edit** beside an existing entry to change or remove it. Choose **Edit chart** beside About Us to manage members, photos and reporting relationships. |
-| **Hardcopy Documents** | Register physical records, track their holder and storage location, and review retention dates. |
-| **Softcopy Documents** | Manage approved electronic files and revisions. Open **View → Document Files** for authorized downloads and file history. |
-| **External Documents** | Manage documents received from outside the organization, using separate categories, revisions and downloads. |
-| **Scanned Documents** | Request uploads, updates, removals, or new scanned folders. See the [Scanned Documents guide](docs/scanned-documents.md). |
+| **System Settings** | Under **System Administration**, administrators can publish text and PDFs, add or edit contacts, and use **Edit chart** beside About Us to manage members, photos and reporting relationships. |
+| **Hardcopy Location Tracking** | Register physical records, track their holder and storage location, and review retention dates. |
+| **Approved Softcopy Documents** | Manage approved electronic files and revisions. Open **View → Document Files** for authorized downloads and file history. |
+| **Backup Internal Documents** | Request uploads, updates, removals, or new scanned folders. See the [Scanned Documents guide](docs/scanned-documents.md). |
+| **Backup External Documents** | Manage documents received from outside the organization, using separate categories, revisions and downloads. |
 | **My Requests** | Submit and track document requests, including requests for editable Softcopy revision templates. |
 | **My Tasks** | Review assigned requests and complete transfer dispatch or receipt. |
 | **Document Assignments** | Assign individual documents, hardcopies at a Location, or softcopies in a category and its subcategories. |
 | **Activity Logs** | Search by user, IP address, action, activity ID, record or changed value. Filter by date, type or result. Open an activity to compare values and follow **User activity** or **Record history**. |
-| **Administration** | Manage accounts, permissions, approval routes, backups and recovery. |
+| **System Administration** | Manage accounts, permissions, approval routes, backups and recovery. |
+
+To customize the public sign-in page, open **System Administration → System Settings**
+and choose **System and Login Customization**. Administrators can update the system
+name, description, feature cards, logo and background image.
 
 Search, Table and Folder views, filters, notifications, and light/dark mode help
 with daily work. A browser installation option is available when supported;
@@ -185,7 +194,7 @@ table. The database backup includes members, reporting order and profile
 thumbnails. Existing About Us structure text remains available as optional
 notes. Chart membership is independent of accounts and approval assignments.
 
-Publish the guide and DFD in **System Administration → Manage System Information**.
+Publish the guide and DFD in **System Administration → System Settings**.
 Only accounts with an active **Administrator** role can publish. The guide and
 DFD each accept one PDF up to 15 MB. Both use private document storage and are
 included in normal backups.
