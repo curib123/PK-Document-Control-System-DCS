@@ -86,15 +86,13 @@
   border-top: 1px solid var(--ui-line);
   background: var(--ui-surface-soft);
 }
-#viewModal .modal-footer > .btn:has(+ #viewReviewActions[hidden]),
-#fileHistoryModal .modal-footer > .btn:last-child {
-  margin-inline-start: auto;
+#viewModal .doc-modal-footer:not(:has(> :not([hidden]))) {
+  display: none;
 }
 
 @media (max-height: 520px), (max-width: 575.98px) {
   #viewModal.is-document-view .doc-modal-navigation { position: static; }
   #viewModal.is-document-view .doc-modal-footer { padding: 8px 12px; }
-  #viewModal.is-document-view .doc-modal-footer > .btn { margin-block: 0; }
 }
 #viewModal .modal-header .btn-close,
 #fileHistoryModal .modal-header .btn-close,
@@ -130,7 +128,6 @@
   box-shadow: none;
 }
 #viewModal .modal-footer .btn,
-#fileHistoryModal .modal-footer .btn,
 #viewModal.is-document-view .doc-modal-download,
 #fileHistoryModal .file-history-item .btn {
   display: inline-flex;
@@ -142,21 +139,8 @@
   font-size: 12px;
   font-weight: 600;
 }
-#viewModal .modal-footer > .btn,
-#fileHistoryModal .modal-footer .btn {
-  min-width: 88px;
-  border: 1px solid var(--ui-line-strong);
-  background: var(--surface);
-  color: var(--ui-ink-800);
-}
-#viewModal .modal-footer > .btn:hover,
-#fileHistoryModal .modal-footer .btn:hover {
-  background: var(--ui-surface-muted);
-  color: var(--ui-ink-950);
-}
-
-/* Task reviews use the header close control and reserve the footer for decisions. */
-#viewModal .doc-modal-footer:has(#viewReviewActions:not([hidden])) > :is(.doc-modal-footnote, .btn) {
+/* Reserve the task review footer for decisions. */
+#viewModal .doc-modal-footer:has(#viewReviewActions:not([hidden])) .doc-modal-footnote {
   display: none;
 }
 #viewModal #viewReviewActions {
@@ -416,8 +400,7 @@
     flex: 1;
     min-width: 0;
   }
-  #viewModal .modal-footer .btn,
-  #fileHistoryModal .modal-footer .btn {
+  #viewModal .modal-footer .btn {
     flex-shrink: 0;
   }
   #fileHistoryModal .file-history-header > div {
