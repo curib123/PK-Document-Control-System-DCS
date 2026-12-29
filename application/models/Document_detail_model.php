@@ -77,33 +77,50 @@ class Document_detail_model extends CI_Model
         $borrowsByDoc = [];
         if ($domain === 'hardcopy' && $can('transfer', 'view') && $this->db->table_exists('hardcopy_borrows')) {
             $borrows = $this->db->query(
-                "SELECT bd.hardcopy_id,b.id AS borrow_id,b.borrower_name,bd.returned_by_name,b.borrowed_on,b.due_on,
-                    CASE WHEN bd.returned_at IS NULL THEN 'borrowed' ELSE 'returned' END AS status,
+                "SELECT bd.hardcopy_id,b.id AS borrow_id,b.borrower_name,b.borrowed_on,b.due_on,b.created_at,
+                    CONCAT_WS(' ',approver.first_name,approver.last_name) AS approved_by,
+                    approver.position_title AS approver_position,
                     bd.returned_at,returned_location.name AS returned_location,
-                    CONCAT_WS(' ',confirmer.first_name,confirmer.last_name) AS return_confirmed_by
+                    COALESCE(bd.returned_by_name,IF(bd.returned_at=b.returned_at,b.returned_by_name,NULL)) AS returned_by_name,
+                    CONCAT_WS(' ',confirmer.first_name,confirmer.last_name) AS return_confirmed_by,
+                    confirmer.position_title AS confirmer_position
                  FROM hardcopy_borrow_documents bd
                  JOIN hardcopy_borrows b ON b.id=bd.borrow_id
+                 JOIN users approver ON approver.id=b.approved_by
                  LEFT JOIN locations returned_location ON returned_location.id=bd.returned_location_id
-                 LEFT JOIN users confirmer ON confirmer.id=bd.return_confirmed_by
+                 LEFT JOIN users confirmer ON confirmer.id=COALESCE(bd.return_confirmed_by,
+                    IF(bd.returned_at=b.returned_at,b.returned_by,NULL))
                  WHERE bd.hardcopy_id IN ($placeholders)
                  ORDER BY b.id DESC",
                 $ids
             )->result_array();
             foreach ($borrows as $borrow) {
-                $details = 'Borrowed on ' . $borrow['borrowed_on'];
-                if (!empty($borrow['due_on'])) $details .= ' · expected return ' . $borrow['due_on'];
-                if ($borrow['status'] === 'returned')
-                    $details .= ' · returned ' . $borrow['returned_at'] .
-                        (!empty($borrow['returned_by_name']) ? ' by ' . $borrow['returned_by_name'] : '') .
-                        (!empty($borrow['returned_location']) ? ' to ' . $borrow['returned_location'] : '') .
-                        (!empty($borrow['return_confirmed_by']) ? ' · confirmed by ' . $borrow['return_confirmed_by'] : '');
-                $borrowsByDoc[(int) $borrow['hardcopy_id']][] = [
-                    'step_label' => $borrow['borrower_name'],
-                    'borrow_reference' => 'Borrow #' . $borrow['borrow_id'],
-                    'status' => $borrow['status'],
-                    'created_at' => $borrow['borrowed_on'],
+                $documentId = (int) $borrow['hardcopy_id'];
+                $reference = 'Borrow #' . $borrow['borrow_id'];
+                // The borrow date is entered by the requester and has no time of day.
+                $details = 'Borrowed by ' . $borrow['borrower_name'] . ' on ' . $borrow['borrowed_on'];
+                if (!empty($borrow['due_on']))
+                    $details .= ' · expected return ' . $borrow['due_on'];
+                $borrowsByDoc[$documentId][] = [
+                    'step_label' => $reference,
+                    'action' => 'borrow_recorded',
+                    'created_at' => $borrow['created_at'],
+                    'user_name' => $borrow['approved_by'],
+                    'position_title' => $borrow['approver_position'],
                     'comments' => $details
                 ];
+                if (!empty($borrow['returned_at'])) {
+                    $borrowsByDoc[$documentId][] = [
+                        'step_label' => $reference,
+                        'action' => 'return_confirmed',
+                        'created_at' => $borrow['returned_at'],
+                        'user_name' => $borrow['return_confirmed_by'] ?: 'Confirmer not recorded',
+                        'position_title' => $borrow['confirmer_position'],
+                        'comments' => 'Returned' .
+                            (!empty($borrow['returned_by_name']) ? ' by ' . $borrow['returned_by_name'] : '') .
+                            (!empty($borrow['returned_location']) ? ' to ' . $borrow['returned_location'] : '')
+                    ];
+                }
             }
         }
         if ($domain === 'hardcopy' && $can('transfer', 'view')) {
