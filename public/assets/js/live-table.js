@@ -7,7 +7,7 @@
   var status = host.querySelector("[data-table-status]");
   var dialogs = document.querySelector("[data-table-dialogs]");
   if (!form || !status) return;
-  var viewSwitcher = host.querySelector(".document-layout-switch");
+  var viewSwitcher = host.querySelector(".document-tools .document-layout-switch");
   var listing = host.closest(".document-register-listing");
   var folderState;
   host.setAttribute("data-live-ready", "yes");
@@ -226,6 +226,8 @@
       return;
     var link = event.target.closest("a[href]");
     if (!link || link.target || link.hasAttribute("download")) return;
+    // Switching assignment types also replaces both assignment forms outside the table.
+    if (link.closest(".assignments-tabs")) return;
     var url = new URL(link.href, window.location.href);
     if (
       url.origin !== window.location.origin ||

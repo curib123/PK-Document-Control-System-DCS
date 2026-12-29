@@ -1,23 +1,11 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 $domain = $selected_domain;
-$ownerQuery = $table['owner'] ? '&owner=' . (int) $table['owner'] : '';
 $isHardcopy = $domain === 'hardcopy';
 $bulkTitle = $isHardcopy ? 'Assign by Location' : 'Assign by Category';
 ?>
 
 <section class="document-assignments-page" aria-label="Document assignments">
-
-  <div class="assignments-heading">
-    <nav class="tab-bar assignments-tabs" aria-label="Assignment document type">
-      <?php foreach (['hardcopy' => 'Hardcopy / Places', 'softcopy' => 'Softcopy / Categories'] as $key => $label): ?>
-        <a class="tab-link <?= $domain === $key ? 'active' : '' ?>"
-          href="<?= html_escape(site_url('admin/document-assignments') . '?domain=' . $key . $ownerQuery) ?>" <?= $domain === $key ? 'aria-current="page"' : '' ?>>
-          <?= html_escape($label) ?>
-        </a>
-      <?php endforeach; ?>
-    </nav>
-  </div>
 
   <div class="assignments-register">
     <?php
@@ -44,7 +32,7 @@ $bulkTitle = $isHardcopy ? 'Assign by Location' : 'Assign by Category';
     $dt_filter_values = ['owner' => $table['owner']];
     $dt_badges = [];
     $dt_toolbar_view = 'pages/administration/assignment_actions';
-    $dt_toolbar_data = ['owner' => $table['owner'], 'bulkTitle' => $bulkTitle];
+    $dt_toolbar_data = ['owner' => $table['owner'], 'bulkTitle' => $bulkTitle, 'domain' => $domain];
     $this->load->view('reusable_components/reusable_datatable', compact(
       'dt_path',
       'dt_extra_params',

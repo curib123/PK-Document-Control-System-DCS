@@ -53,6 +53,17 @@ def check_register(page, base, path):
         }"""), (path, width, 'filters must be below the search toolbar')
         if path.startswith('documents/') or path == 'places/scanned-categories':
             check_toolbar_switch(page)
+        if path == 'admin/document-assignments':
+            tabs = register.locator('.table-toolbar > .assignments-tabs:last-child')
+            expect(tabs.locator('a')).to_have_text(['Hardcopy / Places', 'Softcopy / Categories'])
+            assert tabs.evaluate("""nav => {
+                const [search, actions] = nav.parentElement.children;
+                const a = search.getBoundingClientRect(), b = actions.getBoundingClientRect();
+                const c = nav.getBoundingClientRect();
+                return (a.right <= b.left || a.bottom <= b.top) &&
+                    (b.right <= c.left || b.bottom <= c.top) &&
+                    [...nav.children].every(link => link.scrollWidth <= link.clientWidth + 1);
+            }"""), ('assignment toolbar overlap', width)
         overflow = page.evaluate("""() => {
             const selectors = 'html, .record-register, .table-responsive, .table-toolbar, .table-toolbar .btn, .table-filters, '
                 + '.record-register th, .record-register td, .record-actions-horizontal > :is(button, a), .table-footer';
@@ -298,6 +309,8 @@ def check_assignments(page, base):
         expect(page.locator('#bulkAssignmentModal')).to_be_hidden()
 
     def check_bulk(scope, user):
+        expected_tab = 'Hardcopy / Places' if scope == 'location' else 'Softcopy / Categories'
+        expect(page.locator('.assignments-tabs [aria-current=page]')).to_have_text(expected_tab)
         page.locator('#newBulkAssignment').click()
         modal = page.locator('#bulkAssignmentModal')
         expect(modal.locator('.modal-title')).to_have_text('Assign by ' + scope.title())

@@ -656,7 +656,7 @@
   box-shadow: 0 1px 4px color-mix(in srgb, var(--ui-shadow-ink) 12%, transparent);
 }
 
-.document-layout-switch:has([data-layout-choice="folder"][aria-current])::before {
+.document-layout-switch:has(> .document-layout-choice:nth-child(2)[aria-current])::before {
   transform: translateX(calc(100% + 2px));
 }
 

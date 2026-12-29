@@ -1,52 +1,32 @@
 /* Planned global UI improvements; all palette values from colors.css. */
 /* Compact document assignments, scoped away from other registers. */
-.document-assignments-page .assignments-heading { margin-bottom: 14px; }
 .assignment-actions {
   display: flex;
   gap: 8px;
   white-space: nowrap;
 }
-@container register (max-width: 560px) {
+.assignments-tabs .document-layout-choice {
+  white-space: nowrap;
+}
+@container register (max-width: 880px) {
+  .assignments-register .record-register .table-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-auto-flow: row;
+  }
+  .assignments-register .table-search { grid-column: 1 / -1; }
+}
+@container register (max-width: 700px) {
+  .assignments-register .record-register .table-toolbar { grid-template-columns: minmax(0, 1fr); }
   .assignment-actions { display: grid; grid-template-columns: auto 1fr; }
   .assignment-actions .btn { padding-inline: 8px; }
+  .assignments-tabs .document-layout-choice { min-height: 36px; padding-inline: 4px; }
+}
+@container register (max-width: 400px) {
+  .assignments-tabs .document-layout-choice-icon { display: none; }
+  .assignments-tabs .document-layout-choice { font-size: 11px; white-space: normal; text-align: center; }
 }
 @container register (max-width: 340px) {
   .assignment-actions .btn i { display: none; }
-}
-.document-assignments-page .assignments-tabs {
-  display: flex;
-  width: fit-content;
-  max-width: 100%;
-  gap: 4px;
-  margin: 0;
-  padding: 4px;
-  border: 1px solid var(--ui-line);
-  border-radius: 10px;
-  background: var(--ui-surface-muted);
-}
-.document-assignments-page .assignments-tabs .tab-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 7px;
-  font-size: 12px;
-}
-.document-assignments-page .assignments-tabs .tab-link.active {
-  background: var(--surface);
-  color: var(--ui-brand-800);
-  box-shadow: 0 1px 3px color-mix(in srgb, var(--ui-shadow-ink) 8%, transparent);
-}
-@media (max-width: 767.98px) {
-  .document-assignments-page .assignments-tabs { width: 100%; }
-  .document-assignments-page .assignments-tabs .tab-link {
-    flex: 1 1 auto;
-    padding-inline: 4px;
-    text-align: center;
-    font-size: 11px;
-  }
 }
 
 .modal-backdrop.show,
