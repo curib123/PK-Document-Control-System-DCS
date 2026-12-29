@@ -2253,10 +2253,11 @@
     });
 
   // When the register has no separate heading, its title is in the top bar.
-  var workflowLabel = document.querySelector(".workflow-register")?.getAttribute("aria-labelledby");
+  var register = document.querySelector(".record-register");
   var pageTitle = document.querySelector(".topbar-label");
-  if (workflowLabel && pageTitle && !document.getElementById(workflowLabel)) {
-    pageTitle.id = workflowLabel;
+  if (register && pageTitle) {
+    var headingId = register.parentElement.getAttribute("aria-labelledby");
+    if (headingId && !document.getElementById(headingId)) pageTitle.id = headingId;
     pageTitle.setAttribute("role", "heading");
     pageTitle.setAttribute("aria-level", "1");
   }
