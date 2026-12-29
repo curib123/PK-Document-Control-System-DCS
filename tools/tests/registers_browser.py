@@ -129,7 +129,8 @@ def check_review(page, base):
         page.set_viewport_size(dict(width=width, height=565))
         expect(review.locator('.modal-footer [data-bs-dismiss]')).to_have_count(0)
         expect(review.locator('.modal-header .btn-close')).to_be_visible()
-        boxes = [button.bounding_box() for button in decisions.all()]
+        # Read one animation frame so modal transitions cannot skew the comparison.
+        boxes = decisions.evaluate_all('buttons => buttons.map(b => b.getBoundingClientRect().toJSON())')
         assert all(a['y'] == b['y'] and a['x'] + a['width'] < b['x']
                    for a, b in zip(boxes, boxes[1:])), (width, boxes)
     for decision in ('approved', 'rejected', 'returned'):
@@ -270,13 +271,16 @@ def check_categories(page, base):
     expect(page.locator('.doc-tree-file')).to_have_count(2)
     expect(page.locator('.table-footer')).to_contain_text('of 2 records')
     page.locator('[data-tree-action=expand]').click()
-    page.locator('.doc-tree-file-name').first.click()
-    expect(page.locator('#viewModal')).to_be_visible()
-    page.locator('#viewModal [data-bs-dismiss]').first.click()
+    expect(page.locator('.doc-tree-file-name')).to_have_count(2)
+    expect(page.locator('.doc-tree-file .js-view, #viewModal')).to_have_count(0)
+    page.locator('.doc-tree-file .js-edit').first.click()
+    expect(page.locator('#editModal')).to_be_visible()
+    page.locator('#editModal .btn-close').click()
+    expect(page.locator('#editModal')).to_be_hidden()
     page.locator('.doc-folder-breadcrumb a').first.click()
     expect(roots).to_have_count(3)
     expect(page.locator('#rowLimit')).to_have_value('25')
-    print('PASS Master Data navigation, folder sorting, branch totals, view and breadcrumbs')
+    print('PASS Master Data navigation, folder sorting, branch totals, edit and breadcrumbs')
 
 
 def check_assignments(page, base):
@@ -449,7 +453,7 @@ def main():
             'my-requests', 'admin/users', 'admin/roles', 'documents/hardcopy', 'documents/softcopy',
             'documents/external', 'documents/scanned', 'admin/document-assignments', 'places/area',
             'places/specific', 'places/asset', 'places/location', 'places/softcopy-categories',
-            'places/external-categories', 'places/scanned-categories', 'admin/backups', 'admin/workflows',
+            'places/external-categories', 'places/scanned-categories', 'admin/backups', 'admin/workflows', 'admin/audit',
         ]
         for path in registers:
             check_register(page, base, path)
