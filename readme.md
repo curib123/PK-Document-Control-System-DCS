@@ -69,6 +69,13 @@ If you have submission permission, **Submit Request** sends it directly to the a
 The **My Requests** badge counts requests needing attention or with unread updates.
 The **My Tasks** badge counts pending tasks.
 
+When a reviewer approves a step, returns a request, or rejects it, the requester gets
+an automatic alert. Transfer recipients also trigger an alert when they confirm receipt.
+The app checks for updates on page load and every 15 seconds while the tab is visible.
+If a form is in use, the alert waits. When several updates arrive for the same request
+before the alert appears, only the latest is shown. Select an update to find the record
+in **My Requests**. Closing the alert leaves the sidebar badge unchanged.
+
 To get an editable revision template, choose **Request Template for Revision** on an active softcopy.
 The Document Control Officer uploads a Word, Excel, or text file and sets its download expiry at approval.
 The requester can download it from **My Requests** through the end of that date in Philippine time.
