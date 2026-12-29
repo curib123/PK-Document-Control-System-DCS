@@ -34,9 +34,9 @@ if ($softcopyDirect && !isset($signatory_options)) {
         <option value="">Choose a document</option>
         <?php foreach ($softcopy_options as $item): ?>
             <option value="<?= (int) $item['id'] ?>" data-softcopy-record="<?= html_escape(json_encode($item)) ?>"
-                <?= !empty($item['file_locked_at']) ? 'data-softcopy-locked disabled' : '' ?>>
+                <?= $softcopyDirect && !empty($item['file_locked_at']) ? 'disabled' : '' ?>>
                 <?= html_escape($item['document_number'] . ' · ' . $item['title'] .
-                    (!empty($item['file_locked_at']) ? ' (Locked - read-only)' : '')) ?>
+                    ($softcopyDirect && !empty($item['file_locked_at']) ? ' (Locked - read-only)' : '')) ?>
             </option>
         <?php endforeach; ?>
     </select>
@@ -126,7 +126,9 @@ if ($softcopyDirect && !isset($signatory_options)) {
             : 'Attach the file for approver review. An existing uploaded file can be retained when editing the draft.' ?>
     </small>
     <small class="form-text" data-file-autofill-note hidden></small>
-    <small class="form-text">Approved locked documents remain available to view and download, but cannot be revised.</small>
+    <small class="form-text"><?= $softcopyDirect
+        ? 'For a locked document, use Revise Softcopy in My Requests.'
+        : 'Approved revisions create a new version and preserve existing file locks.' ?></small>
     <small class="form-text" data-locked-attachment-message hidden>
         This attachment was locked by the designated approver. Keep the existing file; replacement is unavailable.
     </small>

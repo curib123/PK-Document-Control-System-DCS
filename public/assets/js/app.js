@@ -976,9 +976,6 @@
     var directSeriesWrap = select.form.querySelector("[data-direct-series-edit]");
     var directSeriesField = select.form.querySelector('[name="series_number"]');
     var selectedSoftcopy = select.form.querySelector('[name="softcopy_id"]');
-    selectedSoftcopy?.querySelectorAll("[data-softcopy-locked]").forEach(function (option) {
-      option.disabled = operation !== "softcopy_revision_template";
-    });
     var editSeries = select.form.dataset.softcopyDirect === "yes" &&
       (operation === "softcopy_revise" || operation === "softcopy_correct") &&
       !!selectedSoftcopy?.value;

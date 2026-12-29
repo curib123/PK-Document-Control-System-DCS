@@ -387,8 +387,6 @@ class Request_service
         $fileField = $creation ? 'controlled_file_id' : 'revision_file_id';
         if (in_array($type, ['softcopy_create', 'softcopy_revise', 'external_create', 'external_revise'], TRUE)) {
             if ($type === 'softcopy_revise') {
-                require_once APPPATH . 'services/softcopy/softcopy_operation_service.php';
-                (new Softcopy_operation_service())->assert_document_unlocked($softcopyId);
                 if (
                     !$this->ci->db->get_where('softcopy_documents', [
                         'id' => $softcopyId,

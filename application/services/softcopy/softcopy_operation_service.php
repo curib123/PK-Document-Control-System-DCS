@@ -263,7 +263,9 @@ class Softcopy_operation_service
         }
 
         if ($type === 'softcopy_revise') {
-            $this->assert_document_unlocked((int) $softcopyId);
+            // An approved request adds a separate revision and preserves the locked file.
+            if ($requestId === NULL)
+                $this->assert_document_unlocked((int) $softcopyId);
             $this->validate_revision($payload);
             $series = $requestId === NULL && array_key_exists('series_number', $payload)
                 && $payload['series_number'] !== NULL
