@@ -1241,6 +1241,7 @@ class Request_service
                         'version' => (int) $next['version'] + 1
                     ]);
                     $this->ci->db->where('id', $id)->update('requests', ['current_node' => $next['node_key']]);
+                    $updateMessage = 'Step approved. Awaiting ' . $next['label'] . '.';
                 } else {
                     $result = $template
                         ? $this->approve_revision_template($r, $graph, $user, $finalUpload, $fileService, $approvedAt, $templateExpiry)
@@ -1270,6 +1271,8 @@ class Request_service
                     if ($r['type'] === 'softcopy_revise')
                         $cleanupDocumentId = (int) $r['softcopy_id'];
                     $status = $r['type'] === 'transfer' || $template ? 'approved' : 'completed';
+                    $updateMessage = $template ? 'Approved. Your revision template is ready to download.'
+                        : ($r['type'] === 'transfer' ? 'Approved. Ready for dispatch.' : 'Approved and completed.');
                     $this->ci->db->where('id', $id)->update('requests', [
                         'status' => $status,
                         'result' => json_encode($result),
@@ -1280,6 +1283,7 @@ class Request_service
             } elseif ($decision === 'returned') {
                 $discardedFinalId = $this->discard_final_file($r);
                 if ($index === 0) {
+                    $updateMessage = 'Returned to you for changes. Review the remarks in My Requests.';
                     $this->ci->db->where('id', $id)->update('requests', [
                         'status' => 'returned',
                         'current_node' => NULL,
@@ -1293,6 +1297,7 @@ class Request_service
                         ->where('id <', (int) $step['id'])->order_by('id', 'DESC')->limit(1)->get()->row_array();
                     if (!$previous || $previous['node_key'] !== $keys[$index - 1] || $previous['status'] !== 'approved')
                         throw new DomainException('Previous workflow step is unavailable.');
+                    $updateMessage = 'Returned to ' . $previous['label'] . ' for review.';
                     // Preserve the returned status and all decision details.
                     // Reactivation changes only task status; each subsequent
                     // decision appends another immutable history entry.
@@ -1314,9 +1319,12 @@ class Request_service
                 ]);
                 require_once APPPATH . 'services/files/file_service.php';
                 $r['status'] = 'rejected';
+                $updateMessage = 'Rejected. Open My Requests to review the decision.';
                 $discardedFinalId = $this->discard_final_file($r);
                 $cleanupFileId = (new File_service())->retire_request_attachment($r, (int) $user['id'], trim($comment));
             }
+            $this->ci->load->model('Notification_model');
+            $this->ci->Notification_model->notify_requester($r, (int) $user['id'], $updateMessage);
             if ($this->ci->db->trans_status() === FALSE)
                 throw new DomainException('Approval decision failed.');
             if ($this->ci->db->trans_commit() === FALSE)

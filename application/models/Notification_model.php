@@ -9,6 +9,8 @@ require_once APPPATH . 'services/request/request_policy.php';
  */
 class Notification_model extends CI_Model
 {
+    private const REQUEST_UPDATE = 'Request update';
+
     private $tabs = [
         'softcopy' => ['softcopy_create', 'softcopy_revise', Request_policy::REVISION_TEMPLATE],
         'external' => ['external_create', 'external_revise'],
@@ -170,6 +172,70 @@ class Notification_model extends CI_Model
             'limit' => $limit,
             'pages' => $pages
         ];
+    }
+
+    /** Called inside the decision transaction. Keep only the latest pending update per request. */
+    public function notify_requester(array $request, int $actorId, string $message): void
+    {
+        $target = [
+            'user_id' => (int) $request['requested_by'],
+            'request_id' => (int) $request['id'],
+            'title' => self::REQUEST_UPDATE
+        ];
+        $this->db->where($target)->where('read_at IS NULL', NULL, FALSE)
+            ->update('notifications', ['read_at' => date('Y-m-d H:i:s')]);
+        if ($target['user_id'] !== $actorId) {
+            $this->db->insert('notifications', $target + [
+                'message' => $message,
+                'version' => (int) $request['version']
+            ]);
+        }
+    }
+
+    /** Request popups are independent of the My Requests unread badge. */
+    public function pending_request_updates(array $user, int $limit = 100): array
+    {
+        if ($limit < 1)
+            return [];
+        $uid = (int) $user['id'];
+        $rows = $this->db->select('n.id,n.message AS label,r.reference,r.type,r.payload')
+            ->from('notifications n')
+            // A revised draft or resubmission supersedes the previous submission's alert.
+            ->join('requests r', 'r.id=n.request_id AND r.version=n.version AND r.requested_by=n.user_id')
+            ->where('n.user_id', $uid)->where('n.title', self::REQUEST_UPDATE)
+            ->where('n.read_at IS NULL', NULL, FALSE)
+            ->where_in('r.status', ['submitted', 'returned', 'approved', 'completed', 'rejected'])
+            ->order_by('n.id')->limit($limit)->get()->result_array();
+        $updates = [];
+        foreach ($rows as $row) {
+            $tab = $this->tabForType($row['type']);
+            if ($tab === NULL)
+                continue;
+            $updates[] = [
+                'id' => (int) $row['id'], 'key' => 'request:' . $row['id'], 'kind' => 'request', 'tab' => $tab,
+                'reference' => $row['reference'], 'title' => $this->taskTitle($row), 'label' => $row['label']
+            ];
+        }
+        return $updates;
+    }
+
+    /** Only one tab can claim a still-current update, even on simultaneous polls. */
+    public function claim_request_updates(array $user, array $keys): array
+    {
+        $shown = [];
+        foreach ($this->pending_request_updates($user) as $update) {
+            if (!in_array($update['key'], $keys, TRUE))
+                continue;
+            $this->db->query(
+                'UPDATE notifications n JOIN requests r ON r.id=n.request_id
+                 SET n.read_at=NOW() WHERE n.id=? AND n.user_id=? AND n.read_at IS NULL
+                 AND r.requested_by=n.user_id AND r.version=n.version AND n.title=?',
+                [$update['id'], (int) $user['id'], self::REQUEST_UPDATE]
+            );
+            if ($this->db->affected_rows() === 1)
+                $shown[] = $update;
+        }
+        return $shown;
     }
 
     /** Unseen approval occurrences, always scoped to the server-loaded identity. */

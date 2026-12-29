@@ -232,6 +232,16 @@ try {
     $folders->save(['id'=>$creatorFolder, 'version'=>1, 'name'=>'Creator Folder', 'user_ids'=>[3]], $allocator);
     verify(in_array($creatorFolder, $folders->usable_ids($uploader), TRUE), 'allocate-only account can allocate an existing folder');
     denied(fn() => $folders->save(['id'=>$creatorFolder, 'version'=>2, 'name'=>'Renamed without permission', 'user_ids'=>[3]], $allocator), 'allocate-only account cannot rename folders');
+    $alerts = $ci->Notification_model;
+    $updates = $alerts->pending_request_updates($uploader);
+    verify(count($updates) > 0 && $updates[0]['label'] === 'Approved and completed.', 'completed approval alerts the requester');
+    verify(!$alerts->pending_request_updates($outsider), 'another user receives no requester updates');
+    $alerts->claim_request_updates($uploader, array_column($updates, 'key'));
+    verify(!$alerts->pending_request_updates($uploader), 'claimed approval updates do not repeat');
+    $service->decide('scanned', $pendingFolder, $dco, 'rejected', 'Unable to approve');
+    $rejections = $alerts->pending_request_updates($uploader);
+    verify(count($rejections) === 1 && str_starts_with($rejections[0]['label'], 'Rejected.'), 'rejection alerts the requester');
+    $alerts->claim_request_updates($uploader, array_column($rejections, 'key'));
     echo "$count integration checks passed\n";
     if (in_array('--keep', $argv, TRUE)) {
         $fixture->query("INSERT INTO requests(reference,type,requested_by,payload)

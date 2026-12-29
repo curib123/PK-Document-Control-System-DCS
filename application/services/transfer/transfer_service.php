@@ -123,6 +123,10 @@ class Transfer_service
                         'status' => 'completed',
                         'completed_at' => date('Y-m-d H:i:s')
                     ]);
+                    $this->ci->load->model('Notification_model');
+                    $this->ci->Notification_model->notify_requester(
+                        $request, (int) $actor['id'], 'Transfer completed. The recipient confirmed receipt.'
+                    );
                 }
                 $this->ci->db->insert('workflow_history', [
                     'request_id' => $transfer['request_id'],
