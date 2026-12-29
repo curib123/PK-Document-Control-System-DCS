@@ -30,21 +30,33 @@ an editable PowerPoint copy.
 Use the local [dashboard](http://localhost/pk_document_tracking_system/dashboard)
 when the application is running; you will be asked to sign in if needed.
 
+On the sign-in page, your password is hidden by default. Select the eye icon
+inside the password field to show it, then select the crossed-out eye to hide it again.
+
 ## What you can do
+
+On desktop, use the menu button to collapse the sidebar to icons or expand it
+again. Hover over an icon to see its label. The browser remembers your choice
+and keeps the sidebar scroll position as you navigate within a tab. On mobile,
+the same button opens the navigation drawer.
 
 | Area | Main tasks |
 | --- | --- |
 | **System Information** | Expand the sidebar menu and open **Contact Us**, **About Us**, **User Guide** or **DFD (Data Flow Diagram)**. Each page is read-only for all signed-in users. Anyone can browse the published contacts below **Sign In** using the arrows. |
-| **Manage System Information** | Administrators can publish text and PDFs under **System Administration**. Choose **Add contact** for each person or office, or **Edit** beside an existing entry to change or remove it. Choose **Edit chart** beside About Us to manage members, photos and reporting relationships. |
-| **Hardcopy Documents** | Register physical records, track their holder and storage location, and review retention dates. |
-| **Softcopy Documents** | Manage approved electronic files and revisions. Open **View → Document Files** for authorized downloads and file history. |
-| **External Documents** | Manage documents received from outside the organization, using separate categories, revisions and downloads. |
-| **Scanned Documents** | Request uploads, updates, removals, or new scanned folders. See the [Scanned Documents guide](docs/scanned-documents.md). |
+| **System Settings** | Under **System Administration**, administrators can publish text and PDFs, add or edit contacts, and use **Edit chart** beside About Us to manage members, photos and reporting relationships. |
+| **Hardcopy Location Tracking** | Register physical records, track their holder and storage location, and review retention dates. |
+| **Approved Softcopy Documents** | Manage approved electronic files and revisions. Open **View → Document Files** for authorized downloads and file history. |
+| **Backup Internal Documents** | Request uploads, updates, removals, or new scanned folders. See the [Scanned Documents guide](docs/scanned-documents.md). |
+| **Backup External Documents** | Manage documents received from outside the organization, using separate categories, revisions and downloads. |
 | **My Requests** | Submit and track document requests, including requests for editable Softcopy revision templates. |
 | **My Tasks** | Review assigned requests and complete transfer dispatch or receipt. |
 | **Document Assignments** | Assign individual documents, hardcopies at a Location, or softcopies in a category and its subcategories. |
 | **Activity Logs** | Search by user, IP address, action, activity ID, record or changed value. Filter by date, type or result. Open an activity to compare values and follow **User activity** or **Record history**. |
-| **Administration** | Manage accounts, permissions, approval routes, backups and recovery. |
+| **System Administration** | Manage accounts, permissions, approval routes, backups and recovery. |
+
+To customize the public sign-in page, open **System Administration → System Settings**
+and choose **System and Login Customization**. Administrators can update the system
+name, description, feature cards, logo and background image.
 
 Search, Table and Folder views, filters, notifications, and light/dark mode help
 with daily work. A browser installation option is available when supported;
@@ -54,7 +66,8 @@ Open **My Requests** or **My Tasks** in the sidebar to see all your records in o
 Use the category, action, status, or date filters to narrow the results. Select **New Request**
 and choose an action. **Save Draft** keeps the request in My Requests for later editing.
 If you have submission permission, **Submit Request** sends it directly to the approval workflow.
-Count badges appear only when there is at least one draft, returned request, or pending task.
+The **My Requests** badge counts requests needing attention or with unread updates.
+The **My Tasks** badge counts pending tasks.
 
 To get an editable revision template, choose **Request Template for Revision** on an active softcopy.
 The Document Control Officer uploads a Word, Excel, or text file and sets its download expiry at approval.
@@ -63,6 +76,19 @@ The requester can download it from **My Requests** through the end of that date 
 Hardcopy registration and editing use direct actions. New hardcopy creation or
 update requests and new softcopy cancellation requests are unavailable. Eligible
 unsubmitted drafts can be cancelled; older request histories remain readable.
+
+### Borrow and return hardcopies
+
+1. In **My Requests**, select **New Request** and choose **Borrow Hardcopy Documents**.
+   Select one or more records and enter the borrower and borrow date.
+2. Under **Return Schedule**, leave the date open, set an expected return date,
+   or enter a duration in days. If a due date is set, the requester and Document
+   Control Officer receive reminders on that date and daily until return is confirmed.
+3. To record a full or partial return, choose **Return Borrowed Hardcopy Documents**
+   in a new request. Select only the items being returned and enter who returned them.
+4. The first approver checks that each selected item is back at its recorded
+   location and selects **Confirm Return** in **My Tasks**. Any items left out
+   of the request remain on loan.
 
 ## Set up a local copy
 
@@ -182,7 +208,20 @@ table. The database backup includes members, reporting order and profile
 thumbnails. Existing About Us structure text remains available as optional
 notes. Chart membership is independent of accounts and approval assignments.
 
-Publish the guide and DFD in **System Administration → Manage System Information**.
+For existing installations missing hardcopy borrowing or returns, apply only
+the missing scripts in this order. The partial return script depends on the
+return location fields added by the workflow script.
+
+1. [Create the borrowing tables](database/migrations/20261221_hardcopy_borrow_requests.sql)
+2. [Add return locations and the confirmation workflow](database/migrations/20261221_hardcopy_return_workflow.sql)
+3. [Track return confirmations per document](database/migrations/20261221_hardcopy_partial_return.sql)
+
+Two independent scripts add [sign-in customization defaults](database/migrations/20261221_login_branding.sql)
+and [request notification receipts](database/migrations/20261221_request_notification_receipts.sql).
+The receipts script marks existing submitted, approved, rejected and completed
+requests as seen so the badge reflects subsequent updates.
+
+Publish the guide and DFD in **System Administration → System Settings**.
 Only accounts with an active **Administrator** role can publish. The guide and
 DFD each accept one PDF up to 15 MB. Both use private document storage and are
 included in normal backups.
