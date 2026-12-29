@@ -333,6 +333,18 @@ foreach ($rows as $row) {
     'destination_specific_id' => $payload['destination_specific_id'] ?? '',
     'destination_asset_id' => $payload['destination_asset_id'] ?? ''
   ];
+  if ($row['type'] === 'hardcopy_borrow') {
+    $duration = (int) ($payload['duration_days'] ?? 0);
+    $record += [
+      'borrower_name' => $payload['borrower_name'] ?? '',
+      'borrow_subsidiary' => $payload['borrow_subsidiary'] ?? '',
+      'borrowed_on' => $payload['borrowed_on'] ?? '',
+      'return_schedule' => $duration ? 'duration' : (!empty($payload['due_on']) ? 'date' : 'none'),
+      'duration_days' => $duration ?: '',
+      'due_on' => $duration ? '' : ($payload['due_on'] ?? ''),
+      'hardcopy_ids[]' => $payload['hardcopy_ids'] ?? []
+    ];
+  }
   $buttons = [$task
     ? ['type' => 'view', 'label' => 'Review request', 'primary' => TRUE, 'icon' => 'fa-solid fa-file-circle-check']
     : ['type' => 'view']];

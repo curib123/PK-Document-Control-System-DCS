@@ -720,7 +720,12 @@
       ) {
         field.dataset.pendingValue = record[field.name];
       }
-      if (field.type === "checkbox")
+      if (field.type === "select-multiple" && Array.isArray(record[field.name])) {
+        var selected = new Set(record[field.name].map(String));
+        Array.from(field.options).forEach(function (option) {
+          option.selected = selected.has(option.value);
+        });
+      } else if (field.type === "checkbox")
         field.checked = !!Number(record[field.name]);
       else field.value = record[field.name] == null ? "" : record[field.name];
     });
