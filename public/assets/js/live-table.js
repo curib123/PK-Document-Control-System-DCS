@@ -256,6 +256,10 @@
     update(new URL(window.location.href), "none");
   });
   window.addEventListener("pagehide", cancel);
-  // The search field is interactive before this deferred script has loaded.
-  if (search.value !== search.defaultValue) schedule();
+  // Search and filters are interactive before this deferred script has loaded.
+  var filterChanged = Array.from(host.querySelectorAll("select[data-auto-submit]")).some(function (field) {
+    var initial = field.querySelector("option[selected]") || field.options[0];
+    return field.form === form && initial && field.value !== initial.value;
+  });
+  if (filterChanged || search.value !== search.defaultValue) schedule();
 })();
