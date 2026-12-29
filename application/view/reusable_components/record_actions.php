@@ -85,7 +85,7 @@
                 ? 'danger' : 'primary';
             ?>
             <?php $actionClass = $group === 'review_buttons'
-                ? 'btn btn-sm ' . ['approved' => 'btn-primary', 'returned' => 'btn-outline-secondary', 'rejected' => 'btn-outline-danger'][$button['decision']]
+                ? 'btn btn-sm ' . ['approved' => 'btn-success', 'returned' => 'btn-outline-secondary', 'rejected' => 'btn-outline-danger'][$button['decision']]
                 : 'btn-icon record-action record-action-' . $intent; ?>
             <button type="button" class="<?= $actionClass ?> js-action"
                 title="<?= html_escape($label) ?>" aria-label="<?= html_escape($label) ?>"

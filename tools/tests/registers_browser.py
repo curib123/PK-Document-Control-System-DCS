@@ -107,10 +107,18 @@ def check_search(page, base, path, cases):
 def check_review(page, base):
     check_register(page, base, 'my-tasks')
     page.set_viewport_size(dict(width=320, height=565))
-    page.locator('.js-view').first.click()
+    page.get_by_role('row').filter(has_text='DEMO-2026-002').get_by_role(
+        'button', name='Review request', exact=True).click()
     review = page.locator('#viewModal')
     expect(review.locator('#viewDocumentFootnote')).to_be_hidden()
     expect(review.locator('#viewDocumentStatus')).to_be_visible()
+    decisions = review.locator('#viewReviewActions button')
+    expect(decisions).to_have_text(['Reject', 'Return', 'Approve'])
+    for width in (1366, 600, 390, 320):
+        page.set_viewport_size(dict(width=width, height=565))
+        boxes = [button.bounding_box() for button in decisions.all()]
+        assert all(a['y'] == b['y'] and a['x'] + a['width'] < b['x']
+                   for a, b in zip(boxes, boxes[1:])), (width, boxes)
     for decision in ('approved', 'rejected', 'returned'):
         trigger = review.locator(f'[data-decision="{decision}"]')
         expect(trigger).to_be_in_viewport(ratio=1)
