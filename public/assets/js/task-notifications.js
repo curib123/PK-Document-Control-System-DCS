@@ -1,9 +1,13 @@
-/* Durable once-only approval alerts. The server owns eligibility and shown state. */
+/* Once-only approval and requester alerts. The server owns eligibility and shown state. */
 (function () {
   "use strict";
   var modal = document.getElementById("taskNotificationModal");
   if (!modal || !window.fetch || !window.bootstrap) return;
   var list = document.getElementById("taskNotificationList");
+  var title = document.getElementById("taskNotificationTitle");
+  var message = document.getElementById("taskNotificationMessage");
+  var approvalTitle = title.textContent;
+  var approvalMessage = message.textContent;
   var queue = [],
     readyTasks = [],
     seen = new Set(),
@@ -86,11 +90,23 @@
   }
   function render(tasks) {
     list.replaceChildren();
-    var taskPrefix = new URL(
+    var hasUpdates = tasks.some(function (task) { return task.kind === "request"; });
+    var hasApprovals = tasks.some(function (task) { return task.kind !== "request"; });
+    title.textContent = approvalTitle;
+    message.textContent = approvalMessage;
+    if (hasUpdates) {
+      title.textContent = hasApprovals ? "Tasks and request updates" : "Request updates";
+      message.textContent = hasApprovals
+        ? "Open an approval task or review an update to your request."
+        : "Select a request to see its latest status and review history.";
+    }
+    var basePath = new URL(
       modal.dataset.pendingUrl,
       window.location.origin,
-    ).pathname.replace(/notifications\/tasks$/, "my-tasks");
+    ).pathname.replace(/notifications\/tasks$/, "");
     tasks.forEach(function (task) {
+      var update = task.kind === "request";
+      var target = basePath + (update ? "my-requests" : "my-tasks");
       var item = document.createElement("li");
       item.className = "task-notification-item";
       var url;
@@ -100,14 +116,14 @@
       var safe =
         url &&
         url.origin === window.location.origin &&
-        (url.pathname === taskPrefix || url.pathname.startsWith(taskPrefix + "/"));
+        (url.pathname === target || url.pathname.startsWith(target + "/"));
       var body = document.createElement(safe ? "a" : "div");
       body.className = "task-notification-link";
       if (safe) body.href = url.href;
       var reference = document.createElement("strong");
-      reference.textContent = (task.request_reference ? task.request_reference + ' · ' : '') + (task.title || 'Approval task');
+      reference.textContent = (task.request_reference ? task.request_reference + ' · ' : '') + (task.title || (update ? 'Request' : 'Approval task'));
       var label = document.createElement("span");
-      label.textContent = task.label;
+      label.textContent = (hasUpdates && hasApprovals ? (update ? "My Requests · " : "My Tasks · ") : "") + task.label;
       body.append(reference, label);
       item.append(body);
       list.append(item);

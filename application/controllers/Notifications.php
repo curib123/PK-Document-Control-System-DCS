@@ -15,12 +15,14 @@ class Notifications extends MY_Controller
     private function response(array $tasks, int $status = 200)
     {
         foreach ($tasks as &$task) {
+            $kind = $task['kind'] ?? 'approval';
             $task = [
+                'kind' => $kind,
                 'key' => $task['key'],
                 'title' => $task['title'],
                 'request_reference' => $task['reference'],
                 'label' => $task['label'],
-                'url' => site_url('my-tasks') . '?' . http_build_query([
+                'url' => site_url($kind === 'request' ? 'my-requests' : 'my-tasks') . '?' . http_build_query([
                     'request_category' => $task['tab'], 'q' => $task['reference']
                 ])
             ];
@@ -87,7 +89,10 @@ class Notifications extends MY_Controller
             return $this->response([], 401);
         $this->releaseSessionLock();
         $this->load->model('Notification_model');
-        return $this->response($this->Notification_model->pending_approvals($this->user));
+        $items = $this->Notification_model->pending_approvals($this->user);
+        if ($this->can('requests'))
+            $items = array_merge($items, $this->Notification_model->pending_request_updates($this->user, 100 - count($items)));
+        return $this->response($items);
     }
 
     public function retention()
@@ -116,7 +121,10 @@ class Notifications extends MY_Controller
         $this->releaseSessionLock();
         $this->load->model('Notification_model');
         try {
-            return $this->response($this->Notification_model->claim_approvals($this->user, $keys));
+            $items = $this->Notification_model->claim_approvals($this->user, $keys);
+            if ($this->can('requests'))
+                $items = array_merge($items, $this->Notification_model->claim_request_updates($this->user, $keys));
+            return $this->response($items);
         } catch (Throwable $error) {
             log_message('error', 'Task notification claim failed.');
             return $this->response([], 503);
