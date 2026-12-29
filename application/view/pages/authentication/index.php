@@ -100,8 +100,14 @@ $backgroundUrl = !empty($branding['background_image'])
                             Password
                         </label>
 
-                        <input class="form-control login-input" id="password" name="password" type="password"
-                            placeholder="Enter your password" autocomplete="current-password" required>
+                        <div class="position-relative">
+                            <input class="form-control login-input pe-5" id="password" name="password" type="password"
+                                placeholder="Enter your password" autocomplete="current-password" required>
+                            <button type="button" id="togglePassword" aria-controls="password" aria-label="Show password"
+                                class="btn position-absolute top-0 end-0 h-100 text-secondary" hidden>
+                                <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <button class="btn btn-primary login-submit w-100" type="submit">
@@ -144,6 +150,7 @@ $backgroundUrl = !empty($branding['background_image'])
     <?php if (count($contacts) > 1): ?>
         <script src="<?= base_url('assets/js/login-contacts.js?v=' . filemtime(FCPATH . 'assets/js/login-contacts.js')) ?>"></script>
     <?php endif; ?>
+    <script src="<?= base_url('assets/js/login-password.js?v=' . filemtime(FCPATH . 'assets/js/login-password.js')) ?>"></script>
     <script src="<?= base_url('assets/js/motion.js') ?>"></script>
     <?php $this->load->view('reusable_components/auth_alert'); ?>
 </body>

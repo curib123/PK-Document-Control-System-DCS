@@ -1107,6 +1107,10 @@ a {
   background: var(--ui-surface-soft);
 }
 
+.login-card #password::-ms-reveal {
+  display: none;
+}
+
 .login-card .login-input:focus {
   background: var(--surface);
 }
