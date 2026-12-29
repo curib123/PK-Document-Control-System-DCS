@@ -1,11 +1,9 @@
 #viewModal .activity-changes {
   width: 100%;
   table-layout: fixed;
-  font-size: .85rem;
 }
 #viewModal .activity-changes :is(th, td) {
   border-bottom: 1px solid var(--ui-line);
-  padding: .65rem .5rem;
   overflow-wrap: anywhere;
   vertical-align: top;
   white-space: pre-wrap;

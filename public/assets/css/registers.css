@@ -55,16 +55,16 @@
   table-layout: fixed;
   min-width: 0;
 }
-.record-register .table tr > :is(th, td) {
+.table.table-hover tr > :is(th, td) {
   min-width: 0;
   max-width: none;
   padding: 7px 8px;
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.record-register .table tr > :first-child { padding-left: 14px; }
-.record-register .table tr > :last-child { padding-right: 14px; }
-.record-register .table thead th { padding-block: 10px; color: var(--ui-ink-700); }
+.table.table-hover tr > :first-child { padding-left: 14px; }
+.table.table-hover tr > :last-child { padding-right: 14px; }
+.table.table-hover thead tr th { padding-block: 10px; color: var(--ui-ink-700); }
 .assignments-register .table thead th[data-column="assigned_date"] { text-align: left; }
 @container stackable (width > 880px) {
   .record-register .table thead th.table-actions-column { width: 182px; }

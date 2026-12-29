@@ -982,7 +982,7 @@
       panel.append(node("p", "activity-message", section.empty));
       return;
     }
-    var table = node("table", "activity-changes");
+    var table = node("table", "table table-hover activity-changes");
     table.setAttribute("aria-label", "Changed fields");
     var headings = table.createTHead().insertRow();
     ["Field", "Old value", "New value"].forEach(function (text) {

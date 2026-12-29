@@ -87,7 +87,7 @@ if ($documentCounts) {
             <?php else: ?>
               <p class="dashboard-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i>No accessible documents yet.</p>
             <?php endif; ?>
-            <table class="table mb-0 dashboard-breakdown-table" aria-label="Document distribution counts and percentages">
+            <table class="table table-hover align-middle dashboard-breakdown-table" aria-label="Document distribution counts and percentages">
               <thead>
                 <tr>
                   <th scope="col">Type</th>
