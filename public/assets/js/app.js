@@ -900,6 +900,11 @@
         })?.value || "";
     }
     var operation = select.value;
+    var assignmentNumber = select.form.querySelector("#assignmentRequestNumber");
+    if (assignmentNumber) {
+      assignmentNumber.disabled = operation !== "assignment";
+      assignmentNumber.parentElement.hidden = assignmentNumber.disabled;
+    }
     var required = {
       softcopy_id: [
         "softcopy_revise",

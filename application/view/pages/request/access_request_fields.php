@@ -36,8 +36,8 @@
 <div class="col-md-6"><label class="form-label" for="accessRequestTitle">Proposed Document Title</label>
   <input class="form-control" name="title" id="accessRequestTitle" maxlength="255" autocomplete="off">
 </div>
-<div class="col-md-6"><label class="form-label" for="accessRequestNumber">Document Number</label>
-  <input class="form-control" name="document_number" id="accessRequestNumber" maxlength="100" autocomplete="off">
+<div class="col-md-6" hidden><label class="form-label" for="assignmentRequestNumber">Document Number</label>
+  <input class="form-control" name="document_number" id="assignmentRequestNumber" maxlength="100" autocomplete="off" disabled>
 </div>
 <div class="col-md-6"><label class="form-label" for="accessRequestCategory">Category</label>
   <select class="form-select" name="category_id" id="accessRequestCategory" data-searchable autocomplete="off">
