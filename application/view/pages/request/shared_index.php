@@ -396,11 +396,11 @@ foreach ($rows as $row) {
   }
   $templateSteps = $isTemplate ? ($snapshot['steps'] ?? []) : [];
   $needsTemplate = $templateSteps && $row['current_node'] === $templateSteps[count($templateSteps) - 1]['key'];
-  $decisions = ['approved' => 'Approve', 'rejected' => 'Reject'];
-  if ($row['type'] === 'hardcopy_return' && $task && ($stepIndex ?? -1) === 0)
-    $decisions['approved'] = 'Confirm Return';
+  $decisions = ['rejected' => 'Reject'];
   if (!$isTemplate)
     $decisions['returned'] = 'Return';
+  $decisions['approved'] = $row['type'] === 'hardcopy_return' && $task && ($stepIndex ?? -1) === 0
+    ? 'Confirm Return' : 'Approve';
   if ($task && $row['status'] === 'submitted')
     foreach ($decisions as $decision => $label) {
       $reviewButtons[] = [

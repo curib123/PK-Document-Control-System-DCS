@@ -251,7 +251,6 @@ $showRecordViewer = !$isWorkflowBuilder && !in_array($content_view ?? '', [
                 <p class="doc-modal-footnote" id="viewDocumentFootnote" hidden><i class="fa-solid fa-lock"
                         aria-hidden="true"></i> Read-only details within your access permissions</p>
                 <div id="viewReviewActions" role="group" aria-label="Review decision" hidden></div>
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>

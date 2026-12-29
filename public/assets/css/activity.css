@@ -201,7 +201,6 @@
 #viewModal[data-view-domain="activity"] .modal-dialog { max-width: 860px; }
 #viewModal[data-view-domain="activity"] .doc-modal-body { padding: 0 22px; }
 #viewModal[data-view-domain="activity"] .modal-footer { padding: 10px 18px; gap: 8px; }
-#viewModal[data-view-domain="activity"] .doc-modal-footer > button { margin-left: auto; }
 #viewModal[data-view-domain="activity"] .status-success { background: var(--ui-green-100); color: var(--ui-green-700); }
 #viewModal[data-view-domain="activity"] .status-failed { background: var(--ui-brand-50); color: var(--ui-red-700); }
 .activity-facts {

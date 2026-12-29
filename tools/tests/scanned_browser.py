@@ -380,6 +380,13 @@ try:
             expect(modal.get_by_role('button', name='Submit Request')).to_have_attribute(
                 'formaction', re.compile('/my-requests/' + category + '/save-and-submit$'))
             expect(active_form.locator('[name=type]')).to_have_value(action)
+            if action == 'access':
+                expect(active_form.locator('[name=document_number]')).to_be_hidden()
+                assert not active_form.evaluate("form => new FormData(form).has('document_number')")
+                expect(active_form.locator('#accessRequestSoftcopy')).to_be_enabled()
+            elif action == 'assignment':
+                expect(active_form.locator('[name=document_number]')).to_be_visible()
+                expect(active_form.locator('[name=document_number]')).to_be_enabled()
         assert not errors, errors
         browser.close()
         print('PASS unified registers, filters, request modal, transfer handoffs, DCO review, document previews, folder allocations, and retention reminders')

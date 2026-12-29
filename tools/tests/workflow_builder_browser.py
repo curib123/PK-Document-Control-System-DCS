@@ -118,6 +118,8 @@ def exercise(page, base):
     page.get_by_role('link', name='Next page').click()
     trigger.click()
     expect(editor.locator('.modal-title')).to_have_text('Softcopy Request')
+    expect(editor.locator('[data-bs-dismiss="modal"]')).to_have_count(1)
+    expect(editor.locator('.modal-header .btn-close')).to_be_visible()
     page.go_back()
     expect(page.get_by_role('link', name='Next page')).to_be_visible()
     expect(page.locator('.modal-backdrop, .modal.show')).to_have_count(0)
@@ -130,6 +132,7 @@ def exercise(page, base):
     confirm_save(page)
     expect(editor).to_be_visible()
     assert 'page=2' in page.url and 'workflow=' not in page.url
+    expect(editor.locator('[data-bs-dismiss="modal"]')).to_have_count(1)
     editor.locator('.btn-close').click()
     page.get_by_role('link', name='Previous page').click()
     expect(editor).to_have_count(0)

@@ -303,7 +303,6 @@ $dt_folder_domain = $cfg['domain'];
                 <div class="modal-footer file-history-footer">
                     <span class="small text-secondary"><i class="fa-solid fa-lock me-1" aria-hidden="true"></i> Authorized
                         files only</span>
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
